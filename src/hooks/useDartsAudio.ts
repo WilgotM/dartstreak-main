@@ -4,6 +4,10 @@ import { useCallback, useEffect, useRef } from "react";
 export default function useDartsAudio(enabled: boolean) {
   const context = useRef<AudioContext | null>(null);
   const crowd = useRef<GainNode | null>(null);
+  const clips = useRef(new Map<string, AudioBuffer>());
+  const voice = useRef<AudioBufferSourceNode | null>(null);
+  const audible = useRef(enabled);
+  useEffect(() => { audible.current = enabled; }, [enabled]);
   const enable = useCallback(() => {
     try {
       const audio = context.current ?? new AudioContext();
@@ -26,6 +30,11 @@ export default function useDartsAudio(enabled: boolean) {
       if (enabled) { enable(); } else void context.current.suspend().catch(() => undefined);
     }
   }, [enable, enabled]);
+  useEffect(() => {
+    if (enabled) return;
+    try { voice.current?.stop(); } catch { /* Already stopped. */ }
+    voice.current = null;
+  }, [enabled]);
   useEffect(() => () => { void context.current?.close().catch(() => undefined); }, []);
   const hit = useCallback(() => {
     const audio = context.current;
@@ -45,5 +54,30 @@ export default function useDartsAudio(enabled: boolean) {
     crowd.current.gain.linearRampToValueAtTime(0.65, now + 0.35);
     crowd.current.gain.exponentialRampToValueAtTime(0.12, now + 2.5);
   }, [enabled]);
-  return { enable, hit, cheer };
+  // Plays bundled voice clips through the same context so a Start gesture also
+  // unlocks caller audio. A small LRU cache keeps decoded scores in memory.
+  const playClip = useCallback(async (url: string) => {
+    const audio = context.current;
+    if (!audible.current || !audio) return;
+    try {
+      if (audio.state === "suspended") await audio.resume().catch(() => undefined);
+      if (!audible.current || audio.state !== "running") return;
+      let buffer = clips.current.get(url);
+      if (!buffer) {
+        const response = await fetch(url);
+        if (!response.ok) return;
+        buffer = await audio.decodeAudioData(await response.arrayBuffer());
+        if (clips.current.size >= 24) clips.current.delete(clips.current.keys().next().value as string);
+        clips.current.set(url, buffer);
+      }
+      if (!audible.current || context.current !== audio || audio.state !== "running") return;
+      try { voice.current?.stop(); } catch { /* Already stopped. */ }
+      const source = audio.createBufferSource(); source.buffer = buffer;
+      const gain = audio.createGain(); gain.gain.value = 0.9;
+      source.connect(gain).connect(audio.destination);
+      source.onended = () => { if (voice.current === source) voice.current = null; };
+      voice.current = source; source.start();
+    } catch { /* Caller audio is optional. */ }
+  }, []);
+  return { enable, hit, cheer, playClip };
 }

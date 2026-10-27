@@ -4,6 +4,7 @@ import { advanceX01Match, bustX01Visit, chooseX01DartbotAim, createX01Match, thr
   type X01Dart, type X01Match, type X01Player, type X01Settings } from "@/lib/x01Match";
 
 export const X01_FLIGHT_MS = 260;
+export const X01_HUMAN_ADVANCE_MS = 2200;
 export const getX01ThrowDelay = (pace: X01Settings["pace"], first: boolean, checkout: boolean, random = Math.random): number => {
   const base = pace === "quick" ? 750 : pace === "relaxed" ? 2600 : 1700;
   return base + (first ? 700 : 0) + (checkout ? 450 : 0) + random() * 350;
@@ -69,6 +70,12 @@ export default function useX01Match(onImpact?: (dart: DartbotThrow) => void) {
   const reset = useCallback(() => {
     dispatch({ type: "reset" }); setBotDarts([]); setPaused(false); pending.current = null;
   }, []);
+
+  useEffect(() => {
+    if (!match || match.current !== "human" || match.phase !== "visitEnd" || paused || hidden) return;
+    const timer = window.setTimeout(advance, X01_HUMAN_ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [advance, hidden, match, paused]);
 
   useEffect(() => {
     if (!match || match.current !== "bot" || paused || hidden || match.phase === "legEnd" || match.phase === "matchEnd") return;

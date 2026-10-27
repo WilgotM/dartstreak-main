@@ -3,6 +3,7 @@ import type { DartKind } from "@/lib/trainingCheckout";
 
 export type X01Player = "human" | "bot";
 export type X01Rule = "straight" | "double" | "master";
+export type X01Caller = "off" | "russ-bray";
 export interface X01Settings {
   startScore: number;
   inRule: X01Rule;
@@ -16,11 +17,12 @@ export interface X01Settings {
   pace: "match" | "quick" | "relaxed";
   sound: boolean;
   hints: boolean;
+  caller: X01Caller;
 }
 export const DEFAULT_X01_SETTINGS: X01Settings = {
   startScore: 501, inRule: "straight", outRule: "double", format: "legs",
   legsToWin: 3, setsToWin: 3, starter: "human", nextStarter: "alternate",
-  levelId: 9, pace: "match", sound: true, hints: true,
+  levelId: 9, pace: "match", sound: true, hints: true, caller: "russ-bray",
 };
 export interface X01Dart { score: number; label: string; kind: DartKind | "M" }
 export const makeX01Dart = (value: number, multiplier: 1 | 2 | 3 = 1): X01Dart => {
@@ -160,23 +162,33 @@ export const findX01Visit = (match: X01Match, total: number, dartCount: number):
 };
 
 const checkoutCache = new Map<string, X01Dart[] | null>();
+// Broadcast-style finishes favour the doubles players practice most.
+const DOUBLE_ORDER = ["D20", "D16", "D12", "D8", "D10", "D4", "D18", "D14", "D6", "D2", "D1", "D3", "D5", "D7", "D9", "D11", "D13", "D15", "D17", "D19", "DB"];
+const doubleRank = new Map(DOUBLE_ORDER.map((label, index) => [label, index]));
+const finishRank = (dart: X01Dart) => dart.kind === "D" || dart.kind === "DB" ? doubleRank.get(dart.label) ?? DOUBLE_ORDER.length : DOUBLE_ORDER.length + 10;
+const betterRoute = (a: X01Dart[], b: X01Dart[]) =>
+  finishRank(a[a.length - 1]) - finishRank(b[b.length - 1]) || b[0].score - a[0].score;
 export const getX01Checkout = (remaining: number, dartsLeft: number, rule: X01Rule): X01Dart[] | null => {
   if (remaining <= 0 || remaining > 180 || dartsLeft < 1) return null;
   const key = `${remaining}:${dartsLeft}:${rule}`;
   if (checkoutCache.has(key)) return checkoutCache.get(key)!;
-  // Prefer fewer darts, common doubles and high scoring setup darts.
   const options = [...OPTIONS].filter(dart => dart.score > 0).sort((a, b) => b.score - a.score);
-  const search = (score: number, left: number): X01Dart[] | null => {
-    for (const dart of options) if (dart.score === score && matchesX01Rule(dart, rule)) return [dart];
-    if (left <= 1) return null;
+  const collect = (score: number, left: number, path: X01Dart[], routes: X01Dart[][]) => {
+    if (left === 1) {
+      for (const dart of options) if (dart.score === score && matchesX01Rule(dart, rule)) routes.push([...path, dart]);
+      return;
+    }
     for (const dart of options) {
       if (dart.score >= score || (rule !== "straight" && score - dart.score === 1)) continue;
-      const tail = search(score - dart.score, left - 1);
-      if (tail) return [dart, ...tail];
+      collect(score - dart.score, left - 1, [...path, dart], routes);
     }
-    return null;
   };
-  const route = search(remaining, dartsLeft);
+  let route: X01Dart[] | null = null;
+  for (let count = 1; count <= dartsLeft && !route; count++) {
+    const routes: X01Dart[][] = [];
+    collect(remaining, count, [], routes);
+    route = routes.sort(betterRoute)[0] ?? null;
+  }
   if (checkoutCache.size >= 1024) checkoutCache.clear();
   checkoutCache.set(key, route);
   return route;

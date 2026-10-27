@@ -274,7 +274,7 @@
       "s6Title": "6. Systeemcompetities en landgegevens",
       "title": "Privacybeleid",
       "dartbotTraining": "In Tic Tac Toe en Red Zone Survival simuleert Dartbot een tegenstander op je apparaat. Spelersnamen, het gekozen niveau en worpen worden tijdens de training in het tijdelijke spelgeheugen bewaard en gewist wanneer de pagina wordt gesloten of opnieuw geladen. Deze functie voegt geen serveropslag toe en stuurt geen trainingsgegevens naar een externe AI-dienst. De 3D-worpanimatie wordt op je apparaat gemaakt op basis van deze gesimuleerde worpen.",
-      "x01Training": "Bij X01-training worden de spelersnaam, wedstrijdinstellingen, dartscores en wedstrijdstatistieken in tijdelijk geheugen op je apparaat verwerkt om de wedstrijd te laten werken. Ze worden gewist wanneer je de pagina verlaat of herlaadt; deze functie voegt geen serveropslag toe. De bot, bordanimatie en gesynthetiseerde geluiden worden lokaal gemaakt. Er wordt geen microfoon, camera, externe AI-dienst of echte video-uitzending gebruikt."
+      "x01Training": "Bij X01-training worden de spelersnaam, wedstrijdinstellingen, dartscores en wedstrijdstatistieken in tijdelijk geheugen op je apparaat verwerkt om de wedstrijd te laten werken. Ze worden gewist wanneer je de pagina verlaat of herlaadt; deze functie voegt geen serveropslag toe. De bot, bordanimatie en gesynthetiseerde geluiden worden lokaal gemaakt. Er wordt geen microfoon, camera, externe AI-dienst of echte video-uitzending gebruikt. De optionele omroeperaudio is in de app opgenomen en wordt lokaal afgespeeld, zonder contact met derden."
     },
     "terms": {
       "li1": "Speel vals, manipuleer scores of gebruik geautomatiseerde bots.",
@@ -294,7 +294,7 @@
       "s4Title": "4. Intellectuele eigendom",
       "title": "Servicevoorwaarden",
       "dartbotTraining": "Dartbot-tegenstanders worden gesimuleerd om te oefenen. De getoonde gemiddelden zijn geschatte gemiddelden per drie pijlen voor gewone 501 met dubbel uit en beschrijven de moeilijkheid, geen gegarandeerde resultaten of scoreregel voor de training. Deze sessies zijn geen onlinewedstrijden tegen echte mensen.",
-      "x01Training": "De X01-uitzendmodus is een gesimuleerde oefenwedstrijd met sportieve graphics, geen live-tv-uitzending of wedstrijd tegen een andere persoon. DartStreak is niet verbonden aan Sky Sports. Je voert je eigen dartscores in; de gekozen regels voor openen, uitgooien en wedstrijdvorm bepalen het resultaat. Oefenresultaten hebben geen invloed op competities of ranglijsten."
+      "x01Training": "De X01-uitzendmodus is een gesimuleerde oefenwedstrijd met sportieve graphics, geen live-tv-uitzending of wedstrijd tegen een andere persoon. DartStreak is niet verbonden aan Sky Sports. Je voert je eigen dartscores in; de gekozen regels voor openen, uitgooien en wedstrijdvorm bepalen het resultaat. Oefenresultaten hebben geen invloed op competities of ranglijsten. De optionele omroeperstem is een door de community gemaakt audiopakket. DartStreak is niet verbonden aan, goedgekeurd door of geassocieerd met Russ Bray, de PDC of Sky Sports."
     }
   },
   "match": {
@@ -960,6 +960,12 @@
     "rulesHelp": "Double betekent dubbel of bullseye. Master betekent dubbel, triple of bullseye. Een bust maakt de hele beurt ongeldig, ook het openen. Wie als eerste het gekozen aantal legs of sets bereikt, wint; twee punten verschil is niet nodig.",
     "sound": "Dartgeluiden en publiek",
     "hints": "Suggesties voor uitgooien",
+    "caller": "Omroeper",
+    "callers": {
+      "off": "Uit",
+      "russBray": "Russ Bray"
+    },
+    "callerHelp": "Leest het puntentotaal van elke beurt voor en opent elke leg met ‘game on’.",
     "startMatch": "Wedstrijd starten",
     "physicalBoard": "Speel op je eigen dartbord. Voer je scores hier in. De wedstrijd blijft in dit tabblad.",
     "you": "Jij",
@@ -979,6 +985,7 @@
     "yourVisit": "Jouw beurt",
     "entryNeeded": "Openen vereist: {{rule}}",
     "checkout": "Uitgooien",
+    "noCheckout": "Niet uit te gooien",
     "dartsLeft": "{{count}} darts over",
     "inputMode": "Score-invoer",
     "wholeVisit": "Hele beurt",
@@ -993,7 +1000,8 @@
     "triple": "Triple",
     "bull": "Bull",
     "bustDescription": "Bust. Je score gaat terug naar het begin van deze beurt.",
-    "visitRecorded": "{{score}} punten. Klaar voor Dartbot?",
+    "visitRecorded": "{{score}} punten.",
+    "upNext": "{{name}} is de volgende",
     "checkoutRecorded": "{{score}} uitgegooid. Leg gewonnen!",
     "undo": "Ongedaan maken",
     "nextLeg": "Volgende leg",

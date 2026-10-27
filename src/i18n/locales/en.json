@@ -273,7 +273,7 @@
       "s6Title": "6. System Leagues and Country Data",
       "title": "Privacy Policy",
       "dartbotTraining": "In Tic Tac Toe and Red Zone Survival, Dartbot simulates an opponent on your device. Player names, selected difficulty and throws are kept in temporary game memory to run the session and are cleared when the page closes or reloads. This feature adds no server storage and sends no training data to an external AI service. The 3D throw animation is rendered on your device from these simulated throws.",
-      "x01Training": "In X01 practice, the player name, match settings, dart scores and match statistics are processed in temporary memory on your device to run the match. They are cleared when you leave or reload the page, and this feature adds no server storage. The bot, board animation and synthesized sound are generated locally. No microphone, camera, external AI service or actual video broadcast is used."
+      "x01Training": "In X01 practice, the player name, match settings, dart scores and match statistics are processed in temporary memory on your device to run the match. They are cleared when you leave or reload the page, and this feature adds no server storage. The bot, board animation and synthesized sound are generated locally. No microphone, camera, external AI service or actual video broadcast is used. The optional caller audio is bundled with the app and played locally, without contacting any third party."
     },
     "terms": {
       "li1": "Cheat, manipulate scores, or use automated bots.",
@@ -293,7 +293,7 @@
       "s4Title": "4. Intellectual Property",
       "title": "Terms of Service",
       "dartbotTraining": "Dartbot opponents are simulated for practice. Displayed averages are approximate three-dart averages for standard 501 double-out and describe difficulty, not guaranteed results or a training-game scoring rule. These sessions are not online matches against real people.",
-      "x01Training": "X01 broadcast mode is a simulated practice match with sports-inspired graphics, not a live TV broadcast or a match against another person. DartStreak is not affiliated with Sky Sports. You enter your own dart scores; the selected entry, finish and match-format rules determine the result. Practice results do not affect leagues or rankings."
+      "x01Training": "X01 broadcast mode is a simulated practice match with sports-inspired graphics, not a live TV broadcast or a match against another person. DartStreak is not affiliated with Sky Sports. You enter your own dart scores; the selected entry, finish and match-format rules determine the result. Practice results do not affect leagues or rankings. The optional caller voice is a community-made audio pack. DartStreak is not affiliated with, endorsed by or connected to Russ Bray, the PDC or Sky Sports."
     }
   },
   "match": {
@@ -959,6 +959,12 @@
     "rulesHelp": "Double means a double or bullseye. Master means a double, triple or bullseye. A bust cancels the entire visit, including entry. The first player to the selected number of legs or sets wins; no extra two-clear rule.",
     "sound": "Board sounds & crowd ambience",
     "hints": "Checkout suggestions",
+    "caller": "Caller",
+    "callers": {
+      "off": "Off",
+      "russBray": "Russ Bray"
+    },
+    "callerHelp": "Announces each visit total and opens every leg with “game on”.",
     "startMatch": "Start match",
     "physicalBoard": "Play on your own dartboard. Enter your scores here. The match stays in this tab.",
     "you": "You",
@@ -978,6 +984,7 @@
     "yourVisit": "Your visit",
     "entryNeeded": "Entry needed: {{rule}}",
     "checkout": "Checkout",
+    "noCheckout": "No checkout",
     "dartsLeft": "{{count}} darts left",
     "inputMode": "Score input",
     "wholeVisit": "Whole visit",
@@ -992,7 +999,8 @@
     "triple": "Triple",
     "bull": "Bull",
     "bustDescription": "Bust. Your score returns to the start of this visit.",
-    "visitRecorded": "{{score}} scored. Ready for Dartbot?",
+    "visitRecorded": "{{score}} scored.",
+    "upNext": "{{name}} up next",
     "checkoutRecorded": "{{score}} checkout. Leg won!",
     "undo": "Undo",
     "nextLeg": "Next leg",

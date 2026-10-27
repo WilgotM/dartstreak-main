@@ -10,6 +10,7 @@ import X01Scoreboard from "@/components/training/X01Scoreboard";
 import X01ScoreInput from "@/components/training/X01ScoreInput";
 import useX01Match, { X01_FLIGHT_MS } from "@/hooks/useX01Match";
 import useDartsAudio from "@/hooks/useDartsAudio";
+import useX01Caller from "@/hooks/useX01Caller";
 import { DEFAULT_X01_SETTINGS, x01Average, type X01Player } from "@/lib/x01Match";
 import { getDartbotLevel, simulateDartbotBull, type DartbotThrow } from "@/lib/trainingDartbot";
 import { toast } from "sonner";
@@ -33,6 +34,7 @@ export default function X01Arena({ initialPlayerName = "" }: { initialPlayerName
   const audio = useDartsAudio(sound && !game.paused);
   const { hit, cheer } = audio;
   const match = game.match;
+  useX01Caller(match, sound && !game.paused && (match?.settings.caller ?? settings.caller) === "russ-bray", audio.playClip);
   const name = playerName.trim() || t("x01.you");
   const statLabels = { legsWon: t("x01.stats.legsWon"), bestVisit: t("x01.stats.bestVisit"), highestCheckout: t("x01.stats.highestCheckout"), oneEighties: t("x01.stats.oneEighties") };
   const active = Boolean(match && match.phase !== "matchEnd") || Boolean(bull);

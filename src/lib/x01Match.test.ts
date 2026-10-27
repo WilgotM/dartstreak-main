@@ -101,6 +101,9 @@ describe("X01 reported visits and checkout choices", () => {
     }
     expect(getX01Checkout(169, 3, "double")).toBeNull();
     expect(getX01Checkout(180, 3, "master")?.map(dart => dart.label)).toEqual(["T20", "T20", "T20"]);
+    expect(getX01Checkout(41, 3, "double")?.map(dart => dart.label)).toEqual(["S1", "D20"]);
+    expect(getX01Checkout(15, 3, "double")?.map(dart => dart.label)).toEqual(["S7", "D4"]);
+    expect(getX01Checkout(170, 3, "double")?.map(dart => dart.label)).toEqual(["T20", "T20", "BULL"]);
   });
   it("uses the existing bot accuracy model with entry and finish-aware aiming", () => {
     const level = getDartbotLevel(9);

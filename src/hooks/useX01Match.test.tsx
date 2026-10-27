@@ -2,7 +2,7 @@
 import { StrictMode } from "react";
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import useX01Match, { getX01ThrowDelay, X01_FLIGHT_MS } from "@/hooks/useX01Match";
+import useX01Match, { getX01ThrowDelay, X01_FLIGHT_MS, X01_HUMAN_ADVANCE_MS } from "@/hooks/useX01Match";
 import { DEFAULT_X01_SETTINGS, makeX01Dart } from "@/lib/x01Match";
 import { simulateDartbotThrow } from "@/lib/trainingDartbot";
 
@@ -63,6 +63,25 @@ describe("X01 match lifecycle", () => {
     await tick(1); expect(result.current.match?.current).toBe("human"); expect(result.current.botDarts).toHaveLength(3);
     act(() => result.current.humanDarts([makeX01Dart(0), makeX01Dart(0), makeX01Dart(0)]));
     act(() => result.current.advance()); expect(result.current.botDarts).toHaveLength(0); expect(result.current.canUndo).toBe(false);
+  });
+  it("returns control to Dartbot after a human visit without a confirmation click", async () => {
+    const { result } = renderHook(() => useX01Match());
+    act(() => result.current.start(DEFAULT_X01_SETTINGS, "human"));
+    act(() => result.current.humanDarts([makeX01Dart(20, 3), makeX01Dart(20, 3), makeX01Dart(20, 3)]));
+    expect(result.current.match?.phase).toBe("visitEnd");
+    await tick(X01_HUMAN_ADVANCE_MS - 1); expect(result.current.match?.current).toBe("human");
+    await tick(1); expect(result.current.match?.current).toBe("bot");
+  });
+  it("keeps undo available while the human visit waits to advance", async () => {
+    const { result } = renderHook(() => useX01Match());
+    act(() => result.current.start(DEFAULT_X01_SETTINGS, "human"));
+    act(() => result.current.humanDarts([makeX01Dart(20, 3), makeX01Dart(20, 3), makeX01Dart(20, 3)]));
+    await tick(X01_HUMAN_ADVANCE_MS - 500);
+    act(() => result.current.undo());
+    expect(result.current.match?.phase).toBe("throwing");
+    expect(result.current.match?.players.human.remaining).toBe(501);
+    await tick(X01_HUMAN_ADVANCE_MS * 2);
+    expect(result.current.match?.current).toBe("human");
   });
   it("ignores human input during the bot turn and cancels a pending throw on unmount", async () => {
     const { result, unmount } = renderHook(() => useX01Match());

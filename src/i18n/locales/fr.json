@@ -274,7 +274,7 @@
       "s6Title": "6. Ligues système et données nationales",
       "title": "politique de confidentialité",
       "dartbotTraining": "Dans Tic Tac Toe et Red Zone Survival, Dartbot simule un adversaire sur votre appareil. Les noms des joueurs, la difficulté choisie et les lancers sont conservés dans la mémoire temporaire du jeu pendant la séance, puis effacés à la fermeture ou au rechargement de la page. Cette fonctionnalité n’ajoute aucun stockage sur le serveur et n’envoie aucune donnée d’entraînement à un service d’IA externe. L’animation des lancers en 3D est générée sur votre appareil à partir de ces lancers simulés.",
-      "x01Training": "Dans l’entraînement X01, le nom du joueur, les réglages, les scores des fléchettes et les statistiques sont traités dans la mémoire temporaire de votre appareil pour faire fonctionner le match. Ils sont effacés lorsque vous quittez ou rechargez la page ; cette fonction n’ajoute aucun stockage sur serveur. Le bot, l’animation de la cible et les sons synthétiques sont générés localement. Aucun microphone, caméra, service d’IA externe ni véritable diffusion vidéo n’est utilisé."
+      "x01Training": "Dans l’entraînement X01, le nom du joueur, les réglages, les scores des fléchettes et les statistiques sont traités dans la mémoire temporaire de votre appareil pour faire fonctionner le match. Ils sont effacés lorsque vous quittez ou rechargez la page ; cette fonction n’ajoute aucun stockage sur serveur. Le bot, l’animation de la cible et les sons synthétiques sont générés localement. Aucun microphone, caméra, service d’IA externe ni véritable diffusion vidéo n’est utilisé. L’audio optionnel de l’annonceur est intégré à l’application et lu localement, sans contacter de tiers."
     },
     "terms": {
       "li1": "Trichez, manipulez les scores ou utilisez des robots automatisés.",
@@ -294,7 +294,7 @@
       "s4Title": "4. Propriété intellectuelle",
       "title": "Conditions d'utilisation",
       "dartbotTraining": "Les adversaires Dartbot sont simulés pour l’entraînement. Les moyennes affichées sont des moyennes approximatives sur trois fléchettes en 501 classique avec sortie en double. Elles décrivent la difficulté, sans garantir de résultats ni définir une règle de score de l’entraînement. Ces séances ne sont pas des parties en ligne contre de vraies personnes.",
-      "x01Training": "Le mode de retransmission X01 est un match d’entraînement simulé avec des graphismes inspirés du sport, et non une diffusion TV en direct ni un match contre une autre personne. DartStreak n’est pas affilié à Sky Sports. Vous saisissez vos propres scores ; les règles d’entrée, de sortie et de format choisies déterminent le résultat. Les résultats d’entraînement n’affectent ni les ligues ni les classements."
+      "x01Training": "Le mode de retransmission X01 est un match d’entraînement simulé avec des graphismes inspirés du sport, et non une diffusion TV en direct ni un match contre une autre personne. DartStreak n’est pas affilié à Sky Sports. Vous saisissez vos propres scores ; les règles d’entrée, de sortie et de format choisies déterminent le résultat. Les résultats d’entraînement n’affectent ni les ligues ni les classements. La voix optionnelle de l’annonceur est un pack audio créé par la communauté. DartStreak n’est ni affilié, ni approuvé, ni associé à Russ Bray, à la PDC ou à Sky Sports."
     }
   },
   "match": {
@@ -960,6 +960,12 @@
     "rulesHelp": "Double signifie double ou bullseye. Master signifie double, triple ou bullseye. Un bust annule toute la volée, y compris l’entrée. Le premier à atteindre le nombre choisi de manches ou de sets gagne ; deux points d’écart ne sont pas nécessaires.",
     "sound": "Sons des fléchettes et du public",
     "hints": "Suggestions de fermeture",
+    "caller": "Annonceur",
+    "callers": {
+      "off": "Désactivé",
+      "russBray": "Russ Bray"
+    },
+    "callerHelp": "Annonce le score de chaque volée et ouvre chaque manche avec « game on ».",
     "startMatch": "Démarrer le match",
     "physicalBoard": "Jouez sur votre propre cible. Saisissez vos scores ici. Le match reste dans cet onglet.",
     "you": "Vous",
@@ -979,6 +985,7 @@
     "yourVisit": "Votre volée",
     "entryNeeded": "Entrée requise : {{rule}}",
     "checkout": "Fermeture",
+    "noCheckout": "Pas de fermeture",
     "dartsLeft": "{{count}} fléchettes restantes",
     "inputMode": "Saisie du score",
     "wholeVisit": "Volée complète",
@@ -993,7 +1000,8 @@
     "triple": "Triple",
     "bull": "Bull",
     "bustDescription": "Bust. Votre score revient à celui du début de la volée.",
-    "visitRecorded": "{{score}} points. Prêt pour Dartbot ?",
+    "visitRecorded": "{{score}} points.",
+    "upNext": "À suivre : {{name}}",
     "checkoutRecorded": "Fermeture à {{score}}. Manche gagnée !",
     "undo": "Annuler",
     "nextLeg": "Manche suivante",

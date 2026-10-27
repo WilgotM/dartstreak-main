@@ -85,6 +85,10 @@ export default function X01Setup({ settings, onChange, onStart, playerName, onNa
         <p>{t("x01.rulesHelp")}</p>
         <div className="x01-switch-row"><Label htmlFor="x01-sound">{t("x01.sound")}</Label><Switch id="x01-sound" checked={settings.sound} onCheckedChange={value => change("sound", value)} /></div>
         <div className="x01-switch-row"><Label htmlFor="x01-hints">{t("x01.hints")}</Label><Switch id="x01-hints" checked={settings.hints} onCheckedChange={value => change("hints", value)} /></div>
+        <SettingSelect id="x01-caller" label={t("x01.caller")} value={settings.caller}
+          options={[{ value: "russ-bray", label: t("x01.callers.russBray") }, { value: "off", label: t("x01.callers.off") }]}
+          onChange={value => change("caller", value as X01Settings["caller"])} />
+        <p>{t("x01.callerHelp")}</p>
         <p>{t("trainingDartbot.averageExplanation")}</p>
       </details>
       <Button type="submit" className="x01-primary x01-start-button" disabled={invalidScore || invalidRules}>{t("x01.startMatch")}<ArrowRight data-icon="inline-end" /></Button>
