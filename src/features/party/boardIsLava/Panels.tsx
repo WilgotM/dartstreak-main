@@ -2,7 +2,7 @@ import { useState } from "react";
 import { preload } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { Play, Undo2 } from "lucide-react";
-import DartPad from "@/features/x01/DartPad";
+import DartPad from "@/components/training/DartPad";
 import { useBoardState } from "@/features/scoring/useBoard";
 import PartyPanel, { type PanelProps } from "../PartyPanel";
 import PartyRoster, { type LobbyProps } from "../PartyRoster";
@@ -132,7 +132,7 @@ export function Editor({ game, mode, selected, onClose, onEntry, onUndo }: Edito
           />
           {editing && (
             <button type="button" className="ghost-pill" onClick={onUndo}>
-              <Undo2 aria-hidden size={17} /> {t("x01.undo")}
+              <Undo2 aria-hidden size={17} /> {t("dartControls.undo")}
             </button>
           )}
         </>

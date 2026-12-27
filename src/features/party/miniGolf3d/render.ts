@@ -1,3 +1,5 @@
+import { isTV } from "@/tv";
+import { createTVPacing } from "../renderPacing";
 import {
   DirectionalLight,
   Fog,
@@ -143,6 +145,7 @@ export function mountSky(
     forceWebGL: !navigator.gpu,
   });
   const canvas = renderer.domElement as HTMLCanvasElement;
+  const pacing = isTV ? createTVPacing() : null;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const resize = new ResizeObserver(() => {
     dirty = true;
@@ -150,6 +153,7 @@ export function mountSky(
   let active: ReturnType<typeof world>;
   let frame = 0,
     last = 0,
+    initialized = false,
     running = true,
     dirty = true,
     ready = false;
@@ -163,7 +167,7 @@ export function mountSky(
     cancelAnimationFrame(frame);
     resize.disconnect();
     active?.dispose();
-    if (canvas.isConnected) renderer.dispose();
+    if (initialized) renderer.dispose();
     canvas.remove();
   }
   function fail(error: unknown) {
@@ -185,24 +189,28 @@ export function mountSky(
     }
     const reduced = motion.matches;
     const changed = view !== previous || dirty;
-    if (!changed && (reduced || (view.mode === "menu" && now - last < 32))) return;
+    const idle = view.mode === "menu";
+    if (!changed && reduced) return;
+    if (pacing ? !pacing.due(now, idle, changed) : !changed && idle && now - last < 32)
+      return;
     try {
       if (dirty) {
         width = host.clientWidth;
         height = host.clientHeight;
         if (!width || !height) return;
-        const ratio = Math.min(
-          window.devicePixelRatio || 1,
-          2,
-          Math.sqrt(2700000 / (width * height)),
-        );
-        renderer.setPixelRatio(ratio);
-        renderer.setSize(width, height, false);
+        const ratio =
+          pacing?.ratio(width, height) ??
+          Math.min(
+            window.devicePixelRatio || 1,
+            2,
+            Math.sqrt(2700000 / (width * height)),
+          );
+        renderer.setDrawingBufferSize(width, height, ratio);
         dirty = false;
       }
       if (!active || active.hole !== view.hole) {
         active?.dispose();
-        active = world(view.hole, width < 800);
+        active = world(view.hole, isTV || width < 800);
       }
       // Extend the frustum behind the HUD rather than covering the ball
       // with the dartboard on a phone.
@@ -221,6 +229,7 @@ export function mountSky(
       }
       active.update(view, now, Math.min(0.08, (now - last) / 1000), reduced);
       renderer.render(active.scene, active.camera);
+      if (pacing) dirty = pacing.adapt(idle);
       last = now;
       previous = view;
       if (!ready) {
@@ -240,9 +249,11 @@ export function mountSky(
         renderer.dispose();
         return;
       }
+      initialized = true;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = PCFShadowMap;
-      canvas.dataset.renderer = "isWebGPUBackend" in renderer.backend ? "webgpu" : "webgl2";
+      canvas.dataset.renderer =
+        "isWebGPUBackend" in renderer.backend ? "webgpu" : "webgl2";
       host.appendChild(canvas);
       resize.observe(host);
       frame = requestAnimationFrame(draw);

@@ -334,10 +334,10 @@
 .lava-editor {
   gap: 13px;
 }
-.lava-editor .x01-dart-pad,
-.lava-editor .x01-number-pad,
-.lava-editor .x01-specials,
-.lava-editor .x01-segment[role="group"],
+.lava-editor .dart-pad,
+.lava-editor .dart-pad-number-pad,
+.lava-editor .dart-pad-specials,
+.lava-editor .dart-pad-segment[role="group"],
 .lava-entries {
   display: grid;
   gap: clamp(6px, 1dvh, 10px);
@@ -345,13 +345,13 @@
   padding: 0;
   background: transparent;
 }
-.lava-editor .x01-dart-pad {
+.lava-editor .dart-pad {
   grid-template-columns: 1fr;
 }
-.lava-editor .x01-dart-pad .x01-number-pad {
+.lava-editor .dart-pad .dart-pad-number-pad {
   grid-template-columns: repeat(5, minmax(0, 1fr));
 }
-.lava-editor .x01-dart-pad button,
+.lava-editor .dart-pad button,
 .lava-entries button {
   background: var(--surface);
   color: var(--ink);
@@ -362,17 +362,17 @@
   font-weight: 640;
   padding: 0;
 }
-.lava-editor .x01-segment button[role="radio"],
-.lava-editor .x01-specials button,
+.lava-editor .dart-pad-segment button[role="radio"],
+.lava-editor .dart-pad-specials button,
 .lava-entries button {
   font-size: 16px;
 }
-.lava-editor .x01-segment button[data-state="on"],
+.lava-editor .dart-pad-segment button[data-state="on"],
 .lava-entries button[aria-pressed="true"] {
   background: var(--mint);
   color: var(--canvas);
 }
-.lava-editor .x01-specials button:first-child {
+.lava-editor .dart-pad-specials button:first-child {
   color: #ffaa8b;
 }
 .lava-controls {
@@ -420,7 +420,7 @@
   .lava-icon:hover {
     background: #ffffff19;
   }
-  .lava-editor .x01-dart-pad button:hover,
+  .lava-editor .dart-pad button:hover,
   .lava-entries button:hover {
     box-shadow: inset 0 0 0 2px var(--mint);
   }

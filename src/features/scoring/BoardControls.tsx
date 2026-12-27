@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { useLayoutEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronRight, X } from "lucide-react";
@@ -9,13 +10,19 @@ import {
 } from "./useBoard";
 import "./board.css";
 
-export function BoardControls({ guest = false }: { guest?: boolean }) {
+export function BoardControls({
+  guest = false,
+  onClose,
+}: {
+  guest?: boolean;
+  onClose?: () => void;
+}) {
   const { t } = useTranslation();
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const { host, mode, status, darts } = useBoardState();
   const [address, setAddress] = useState(host);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!onClose);
   useLayoutEffect(() => {
     if (open) dialog.current?.showModal();
   }, [open]);
@@ -32,7 +39,7 @@ export function BoardControls({ guest = false }: { guest?: boolean }) {
   }[status];
   return (
     <>
-      <button
+      {!onClose && <button
         type="button"
         className={guest ? "board-menu" : "account-row"}
         aria-haspopup="dialog"
@@ -49,13 +56,16 @@ export function BoardControls({ guest = false }: { guest?: boolean }) {
           {manual ? t("scoring.off") : message}
           <ChevronRight aria-hidden size={18} />
         </span>
-      </button>
+      </button>}
       {open && (
         <dialog
           className="board-dialog"
           ref={dialog}
           aria-labelledby={id}
-          onClose={() => setOpen(false)}
+          onClose={() => {
+            setOpen(false);
+            onClose?.();
+          }}
         >
           <div className="board-panel">
             <header>
@@ -109,7 +119,7 @@ export function BoardControls({ guest = false }: { guest?: boolean }) {
                 {manual ? t("scoring.connect") : t("scoring.reconnect")}
               </button>
             </form>
-            {!manual && (
+            {!isTV && !manual && (
               <button
                 type="button"
                 className="ghost-pill"

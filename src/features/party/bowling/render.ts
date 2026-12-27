@@ -1,3 +1,5 @@
+import { isTV } from "@/tv";
+import { createTVPacing } from "../renderPacing";
 import {
   DirectionalLight,
   Group,
@@ -125,6 +127,7 @@ export function mountBowling(
     outputBufferType: UnsignedByteType,
   });
   const canvas = renderer.domElement as HTMLCanvasElement;
+  const pacing = isTV ? createTVPacing() : null;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   const resize = new ResizeObserver(() => {
     dirty = true;
@@ -193,29 +196,33 @@ export function mountBowling(
     const rolling = view.mode === "play" && !!view.play;
     const changed = dirty || view !== seen;
     const elapsed = now - last;
-    if (!changed && (reduced || (!rolling && elapsed < 31))) return;
+    if (!changed && reduced) return;
+    if (
+      pacing ? !pacing.due(now, !rolling, changed) : !changed && !rolling && elapsed < 31
+    )
+      return;
     try {
       if (dirty) {
         w = host.clientWidth;
         h = host.clientHeight;
         if (!w || !h) return;
-        renderer.setPixelRatio(
-          scale * Math.min(devicePixelRatio || 1, 2.25, Math.sqrt(2350000 / (w * h))),
-        );
-        renderer.setSize(w, h, false);
+        const ratio =
+          pacing?.ratio(w, h) ??
+          scale * Math.min(devicePixelRatio || 1, 2.25, Math.sqrt(2350000 / (w * h)));
+        renderer.setDrawingBufferSize(w, h, ratio);
         dirty = false;
       }
       if (!world3d || world3d.venue !== view.venue) {
         world3d?.dispose();
-        world3d = world(view.venue, w < 800, maple, resin);
+        world3d = world(view.venue, isTV || w < 800, maple, resin);
       }
       const dt = Math.min(0.06, elapsed / 1000);
       if (!reduced) clock += dt;
       world3d.update(view, w, h, clock, dt, now, reduced);
       world3d.shadow.needsUpdate = !!(changed || rolling);
       renderer.render(world3d.scene, world3d.camera);
-      // Lower fill cost only on sustained slow frames during an actual roll.
-      if (rolling && !reduced && !changed && elapsed < 180) {
+      if (pacing) dirty = pacing.adapt(!rolling);
+      else if (rolling && !reduced && !changed && elapsed < 180) {
         slow = Math.max(0, slow + (elapsed > 31 ? 1 : -1));
         if (slow >= 20 && scale > 0.72) {
           slow = 0;
@@ -244,7 +251,8 @@ export function mountBowling(
       initialised = true;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = PCFShadowMap;
-      canvas.dataset.renderer = "isWebGPUBackend" in renderer.backend ? "webgpu" : "webgl2";
+      canvas.dataset.renderer =
+        "isWebGPUBackend" in renderer.backend ? "webgpu" : "webgl2";
       host.appendChild(canvas);
       resize.observe(host);
       raf = requestAnimationFrame(frame);

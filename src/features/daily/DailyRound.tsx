@@ -96,7 +96,7 @@ function Visits({ scores, review }: { scores: number[]; review?: boolean }) {
               ))}
             </div>
             <strong>
-              <span className="sr-only">{t("x01.visitScore")} </span>
+              <span className="sr-only">{t("dartControls.visitScore")} </span>
               {visit.length
                 ? visit.reduce((sum, score) => sum + score, 0)
                 : "–"}
@@ -159,8 +159,8 @@ function Review({
               type="button"
               className="ghost-pill"
               onClick={undo}
-              aria-label={t("x01.undo")}
-              title={t("x01.undo")}
+              aria-label={t("dartControls.undo")}
+              title={t("dartControls.undo")}
             >
               <Undo2 aria-hidden="true" size={21} />
             </button>
@@ -310,7 +310,7 @@ export default function DailyRound(props: DailyRoundProps) {
               onClick={round.undo}
             >
               <Undo2 size={18} aria-hidden />
-              {t("x01.undo")}
+              {t("dartControls.undo")}
             </button>
           </section>
         ) : (

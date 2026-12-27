@@ -127,7 +127,7 @@
   .four-seat { overflow:hidden; }
   .four-number { height: 10.77em; }
   .four-panel .four-slots { font-size: 18px; }
-  .four-panel .x01-dart-pad button, .four-panel .x01-segment button[role="radio"] {font-size:16px;}
+  .four-panel .dart-pad button, .four-panel .dart-pad-segment button[role="radio"] {font-size:16px;}
   .four-pad {padding:16px 12px 9px;}
 }
 @media (max-width: 375px) {
@@ -232,7 +232,7 @@
   }
   .four-pad > h2 {margin:0 0 0 32px; font-size:23px; text-align:center;align-self:end;}
   .four-pad > .four-icon {top:2px;left:2px;}
-  .four-pad .x01-dart-pad {grid-area:1 / 2 / 4 / 3;}
+  .four-pad .dart-pad {grid-area:1 / 2 / 4 / 3;}
   .four-pad .four-undo {align-self:start;margin:0;}
   .four-panel .four-slots {font-size:16px;}
 }

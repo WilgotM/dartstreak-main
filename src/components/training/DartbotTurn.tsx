@@ -2,7 +2,7 @@ import { Bot } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import DartbotScores from "@/components/training/DartbotScores";
 import type { DartbotLevel } from "@/lib/trainingDartbot";
-import "@/features/x01/dartbot.css";
+import "@/components/training/dartbot.css";
 
 interface DartbotTurnProps {
   level: DartbotLevel;

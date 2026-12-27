@@ -68,14 +68,14 @@ export default function ScorePad({
   inactive,
 }: ScorePadProps) {
   const { t } = useTranslation();
-  const labels = [t("x01.single"), t("x01.double"), t("x01.triple")];
+  const labels = [t("dartControls.single"), t("dartControls.double"), t("dartControls.triple")];
   return (
-    <section className="daily-pad" aria-label={t("x01.inputMode")}>
+    <section className="daily-pad" aria-label={t("dartControls.inputMode")}>
       <div className="daily-pad-tools">
         <ToggleGroup
           type="single"
           className="daily-multipliers"
-          aria-label={t("x01.multiplier")}
+          aria-label={t("dartControls.multiplier")}
           value={String(multiplier)}
           onValueChange={(value) => {
             if (value) setMultiplier(Number(value) as Multiplier);
@@ -125,7 +125,7 @@ export default function ScorePad({
         <button
           type="button"
           onClick={() => record(50)}
-          aria-label={`${t("x01.bull")} 50`}
+          aria-label={`${t("dartControls.bull")} 50`}
         >
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
             <circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" />
@@ -137,8 +137,8 @@ export default function ScorePad({
           type="button"
           onClick={undo}
           disabled={!canUndo}
-          aria-label={t("x01.undo")}
-          title={t("x01.undo")}
+          aria-label={t("dartControls.undo")}
+          title={t("dartControls.undo")}
         >
           <Delete size={23} strokeWidth={1.75} aria-hidden="true" />
         </button>

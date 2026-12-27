@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronLeft, CircleHelp, Maximize, Minimize, Play } from "lucide-react";
@@ -12,7 +13,7 @@ import { Artwork, Title } from "@/features/party/fourInARow/Artwork";
 import { markColumn, startGame, type Side } from "@/features/party/fourInARow/game";
 import Match from "@/features/party/fourInARow/Match";
 import { Rules } from "@/features/party/fourInARow/Panels";
-import useX01Fullscreen from "@/hooks/useX01Fullscreen";
+import useGameFullscreen from "@/hooks/useGameFullscreen";
 import "@/features/party/fourInARow/scene.css";
 import "@/features/party/fourInARow/match.css";
 import "@/features/party/fourInARow/responsive.css";
@@ -79,14 +80,14 @@ function Lobby({ setup, onStart, onFullscreen }: LobbyProps) {
             </button>
           )}
         </div>
-        <button
+        {!isTV && (<button
           type="button"
           className="four-trial"
           onClick={() => onStart(true)}
           disabled={!!setup.error}
         >
           <Play aria-hidden size={16} /> {t("trainingLastOrders.setup.demo")}
-        </button>
+        </button>)}
       </div>
     </section>
   );
@@ -99,7 +100,7 @@ export default function TrainingFourInARow() {
   const [rules, setRules] = useState(false);
   const host = useRef(document.documentElement);
   const owned = useRef(false);
-  const { fullscreen, toggleFullscreen } = useX01Fullscreen(host);
+  const { fullscreen, toggleFullscreen } = useGameFullscreen(host);
   useEffect(
     () => () => {
       setManualOverride(false);

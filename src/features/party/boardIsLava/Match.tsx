@@ -1,3 +1,5 @@
+import { isTV } from "@/tv";
+import { BoardControls } from "@/features/scoring/BoardControls";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -165,7 +167,7 @@ export default function Match({
           game={game}
           onRestart={() => onRestart(trial)}
           onMenu={onMenu}
-          onEdit={match.canEdit ? () => edit() : undefined}
+          onEdit={!isTV && match.canEdit ? () => edit() : undefined}
           record={score > previousBest}
           best={solo ? Math.max(score, previousBest) : 0}
         />
@@ -190,7 +192,7 @@ export default function Match({
             <Slots
               game={game}
               manual={manual}
-              canEdit={match.canEdit}
+              canEdit={!isTV && match.canEdit}
               enter={enter}
               edit={edit}
             />
@@ -235,13 +237,19 @@ export default function Match({
               {problem === "stopped" && <p>{t("scoring.stoppedHelp")}</p>}
               {problem === "offline" && <p>{t("scoring.help")}</p>}
               {missing && <p>{t("trainingLastOrders.unreadHint")}</p>}
-              <button
+              {isTV ? (
+                <button type="button" className="pill" onClick={() => setOverlay("board")}>
+                  {t("trainingLastOrders.board")}
+                </button>
+              ) : (
+                <button
                 type="button"
                 className="pill"
                 onClick={missing ? () => setOverlay("fill") : match.toggleManual}
               >
                 {t(missing ? "trainingLastOrders.missing" : "scoring.disconnect")}
               </button>
+              )}
             </section>
           ) : waiting ? (
             <Handoff game={game} />
@@ -296,7 +304,8 @@ export default function Match({
           </button>
         </Panel>
       )}
-      {overlay === "board" && (
+      {overlay === "board" && isTV && <BoardControls onClose={close} />}
+      {overlay === "board" && !isTV && (
         <Panel title={t("trainingLastOrders.board")} onClose={close}>
           <p>{t("trainingLastOrders.boardHelp")}</p>
           {match.configured && (

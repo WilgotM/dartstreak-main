@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { local } from "@/lib/preferences";
@@ -6,7 +7,7 @@ import { connectBoard, type BoardDart, type BoardEvent } from "./autodarts";
 export type { BoardDart };
 const developmentBoard = import.meta.env.DEV && import.meta.env.MODE !== "test";
 export const boardAvailable =
-  developmentBoard || import.meta.env.VITE_AUTODARTS === "true";
+  isTV || developmentBoard || import.meta.env.VITE_AUTODARTS === "true";
 
 type Mode = "manual" | "board";
 type Status = Extract<BoardEvent, { type: "status" }>["status"];
@@ -41,7 +42,7 @@ const saved = local.get(addressKey) ?? "localhost:3180";
 let state: Snapshot = {
   manual: false,
   host: validAddress(saved) ? saved : "localhost:3180",
-  mode: boardAvailable && local.get(activeKey) === "true" ? "board" : "manual",
+  mode: isTV || (boardAvailable && local.get(activeKey) === "true") ? "board" : "manual",
   status: "offline",
   darts: [],
   unread: false,
@@ -69,7 +70,8 @@ function receive(event: BoardEvent) {
       receiver?.onClear?.();
     } else if (event.type === "unread") {
       publish({ unread: true });
-      if (receiver?.enabled) receiver.onUnread?.();
+      // TV has no entry pad to resolve an unread marker. Leave the slot open.
+      if (!isTV && receiver?.enabled) receiver.onUnread?.();
     } else {
       publish({ darts: [...state.darts, event.dart].slice(-3) });
       if (receiver?.enabled) receiver.onDart(event.dart);
@@ -100,11 +102,11 @@ function subscribe(listener: () => void) {
 }
 
 export function selectBoard(mode: Mode, host = state.host) {
-  if (!boardAvailable || !validAddress(host)) return;
+  if ((isTV && mode === "manual") || !boardAvailable || !validAddress(host)) return;
   stop?.();
   stop = undefined;
   local.set(addressKey, host);
-  local.set(activeKey, mode === "board" ? "true" : null);
+  if (!isTV) local.set(activeKey, mode === "board" ? "true" : null);
   publish({
     mode,
     manual: false,
@@ -118,7 +120,7 @@ export function selectBoard(mode: Mode, host = state.host) {
 
 // Manual corrections apply to the current game only. Keep the saved board.
 export function setManualOverride(manual: boolean) {
-  if (state.manual !== manual) publish({ manual });
+  if (!isTV && state.manual !== manual) publish({ manual });
 }
 
 export function useBoardState() {

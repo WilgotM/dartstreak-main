@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -13,7 +14,7 @@ import {
 } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { Logo } from "@/components/Logo";
-import useX01Fullscreen from "@/hooks/useX01Fullscreen";
+import useGameFullscreen from "@/hooks/useGameFullscreen";
 import usePartyPlayers from "@/features/party/usePartyPlayers";
 import { setManualOverride } from "@/features/scoring/useBoard";
 import { Lobby, Rules } from "@/features/party/bowling/Panels";
@@ -48,7 +49,7 @@ export default function TrainingBowling() {
   const owned = useRef(false);
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<View | null>(null);
-  const { fullscreen, toggleFullscreen } = useX01Fullscreen(root);
+  const { fullscreen, toggleFullscreen } = useGameFullscreen(root);
   const venue = venues[preview];
   const close = () => setDialog(null);
   const toggle = () => {
@@ -186,7 +187,7 @@ export default function TrainingBowling() {
               <ChevronLeft aria-hidden />
             </Link>
             <nav className="mg-tools" aria-label={t("trainingLastOrders.gameTools")}>
-              {setup.configured && (
+              {!isTV && setup.configured && (
                 <button
                   type="button"
                   className="mg-icon"

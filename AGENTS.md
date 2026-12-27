@@ -22,3 +22,10 @@ Before changing UI, open the closest existing screen and its CSS. Use `src/pages
 ## Verification
 
 Run `npm run lint` (includes translation checks), `npm test` and `npm run build`. For UI changes, compare the result with the reference screen at phone and desktop widths. Check both languages, keyboard focus and the main action.
+
+## Android TV
+
+- Maintain TV alongside phone and desktop for every UI change. Use `isTV` from `src/tv.ts` (`DartTV/1` user agent or `?tv=1` for local checks). Scope TV styling under `html.tv`. The target is 1280 × 720, with readable type, safe margins and no clipped scores.
+- Test both languages with only the four arrows, OK (Enter) and Back (Escape for dialogs). Cover entry, player selection, setup, play, results, replay and returning to the hub. Keep focus visible after route changes, loading and dialog dismissal. Use native buttons and links, and `data-tv-autofocus` for a preferred initial action. Keep dialogs scoped in `src/tvNavigation.ts`.
+- TV uses Autodarts scoring only. Preserve board status, reconnect, saved players and per-profile settings. Avoid pointer-only actions, manual scoring fallbacks on TV and auto-reloads during a match. Check updates when returning to the idle hub on dartstreak.pages.dev.
+- Check animated games at 720p on the target hardware. Aim for steady 60 fps, with a paced 30 fps fallback. Keep game time independent of render rate and release inactive renderers.

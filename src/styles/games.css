@@ -130,11 +130,6 @@
   .game-tic-tac-toe .game-art svg {
     width: 76%;
   }
-  .game-x01 .game-art svg {
-    width: 115%;
-    max-width: none;
-    transform: translateX(-5%);
-  }
   .game-last-orders .game-art img {
     width: 105%;
   }

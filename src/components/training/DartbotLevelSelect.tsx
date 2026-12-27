@@ -8,7 +8,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { DARTBOT_LEVELS } from "@/lib/trainingDartbot";
-import "@/features/x01/dartbot.css";
+import "@/components/training/dartbot.css";
 
 interface DartbotLevelSelectProps {
   levelId: number;

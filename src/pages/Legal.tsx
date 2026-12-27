@@ -57,7 +57,6 @@ export default function Legal() {
                 <>
                   {list([1, 2, 3, 7, 8, 10])}
                   <p>{copy("dartbotTraining")}</p>
-                  <p>{copy("x01Training")}</p>
                 </>
               )}
               {privacy && n === 3 && list([4, 5, 6, 9])}
@@ -82,7 +81,6 @@ export default function Legal() {
                   {list([1, 2, 3])}
                   <p>{copy("s3Text2")}</p>
                   <p>{copy("dartbotTraining")}</p>
-                  <p>{copy("x01Training")}</p>
                 </>
               )}
               {!privacy && n === 4 && list([4, 5])}

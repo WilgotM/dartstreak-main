@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import PracticeButton from "@/features/party/PracticeButton";
 import { useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
@@ -14,7 +15,7 @@ import Match from "@/features/party/lastOrders/Match";
 import { Panel, Rules } from "@/features/party/lastOrders/Panel";
 import { modes, type BarMode } from "@/features/party/lastOrders/game";
 import { setManualOverride, useBoardState } from "@/features/scoring/useBoard";
-import useX01Fullscreen from "@/hooks/useX01Fullscreen";
+import useGameFullscreen from "@/hooks/useGameFullscreen";
 import "@/features/party/lastOrders/scene.css";
 import "@/features/party/lastOrders/match.css";
 import "@/features/party/lastOrders/table.css";
@@ -109,7 +110,7 @@ function Lobby({ setup, onClose, onStart, onFullscreen }: LobbyProps) {
           </button>
         )}
       </div>
-      <button
+      {!isTV && (<button
         type="button"
         className="lo-try"
         disabled={!!setup.error}
@@ -117,7 +118,7 @@ function Lobby({ setup, onClose, onStart, onFullscreen }: LobbyProps) {
       >
         <Play aria-hidden size={16} fill="currentColor" />
         {t("trainingLastOrders.setup.demo")}
-      </button>
+      </button>)}
     </Panel>
   );
 }
@@ -180,7 +181,7 @@ export default function TrainingLastOrders() {
   const [demo, setDemo] = useState(false);
   const [rules, setRules] = useState(false);
   const host = useRef(document.documentElement);
-  const { fullscreen, toggleFullscreen } = useX01Fullscreen(host);
+  const { fullscreen, toggleFullscreen } = useGameFullscreen(host);
   const ownFullscreen = useRef(false);
   useEffect(
     () => () => {

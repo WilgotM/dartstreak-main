@@ -17,6 +17,9 @@ import PartyPlayerMenu from "./PartyPlayerMenu";
 import { loadPartyGroup, savePartyGroup } from "./partyNames";
 import usePartyPlayers from "./usePartyPlayers";
 
+const tv = vi.hoisted(() => ({ isTV: false }));
+vi.mock("@/tv", () => tv);
+
 const auth = vi.hoisted(() => ({
   profile: null as { display_name: string } | null,
 }));
@@ -40,6 +43,7 @@ beforeEach(async () => {
     },
   );
   auth.profile = null;
+  tv.isTV = false;
 });
 
 afterEach(() => {
@@ -79,7 +83,6 @@ it("saves a guest group once, then lets any two people play without losing the o
   expect(screen.getByText("Åsa, Kim, Sam")).toBeTruthy();
   expect(document.querySelector("a.game-tic-tac-toe")).toBeNull();
   expect(document.querySelector("a.game-4-in-a-row")).toBeNull();
-  expect(document.querySelector("a.game-x01")).toBeNull();
   click("3 spelare");
   fireEvent.click(screen.getByRole("checkbox", { name: "Kim spelar" }));
   click("Spara");
@@ -143,7 +146,7 @@ it("asks before entry if no group is saved and rejects too many players", () => 
   expect(save.disabled).toBe(true);
 });
 
-it.each(["x01", "4-in-a-row", "tic-tac-toe"])(
+it.each(["4-in-a-row", "tic-tac-toe"])(
   "blocks direct entry to %s for three people",
   (slug) => {
     savePartyGroup({ names: ["Jo", "Kim", "Mika"] });
@@ -241,4 +244,65 @@ it("ignores damaged storage and carries names across routes when writes are bloc
   expect(savePartyGroup({ names: ["Lina", "Tom"] })).toBe(false);
   const { result } = renderHook(() => usePartyPlayers("trainingMiniGolf"));
   expect(result.current.players.map((p) => p.name)).toEqual(["Lina", "Tom"]);
+});
+
+it("lets TV players choose a pair in turn order and keeps the others for later", () => {
+  tv.isTV = true;
+  savePartyGroup({ names: ["Liv", "Sam", "Jo"], inactive: ["Jo"] });
+  const menu = render(<PartyPlayerMenu />);
+  click("2 players");
+  expect(document.activeElement?.textContent).toContain("Liv");
+  click("Jo");
+  click("Save");
+  menu.unmount();
+  const view = render(
+    <MemoryRouter initialEntries={["/training/4-in-a-row"]}>
+      <Routes>
+        <Route element={<TrainingHub />}>
+          <Route path="/training/4-in-a-row" element={<button>Start</button>} />
+        </Route>
+      </Routes>
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole("alert")).toBeTruthy();
+  click("Clear selection");
+  click("Jo");
+  click("Liv");
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Sam" }).disabled).toBe(true);
+  click("Save");
+  expect(screen.getByText("Start")).toBeTruthy();
+  expect(loadPartyGroup().names).toEqual(["Jo", "Liv"]);
+  view.unmount();
+  render(<PartyPlayerMenu />);
+  click("2 players");
+  expect(screen.getByRole("button", { name: "Sam", pressed: false })).toBeTruthy();
+  click("Forget all names");
+  click("Close");
+  expect(loadPartyGroup().recent).toContain("Sam");
+  click("2 players");
+  click("Forget all names");
+  click("Save");
+  expect(loadPartyGroup()).toEqual({ names: [] });
+});
+
+it("adds unique names in a TV lobby and opens the keyboard only on request", async () => {
+  tv.isTV = true;
+  await i18n.changeLanguage("sv");
+  render(
+    <MemoryRouter initialEntries={["/training/bowling"]}>
+      <TrainingHub />
+    </MemoryRouter>,
+  );
+  expect(screen.queryByRole("textbox")).toBeNull();
+  click("Lägg till spelare");
+  const input = screen.getByRole("textbox", { name: "Nytt namn" });
+  expect(document.activeElement).toBe(input);
+  type(input, " Åsa ");
+  fireEvent.submit(input.closest("form"));
+  click("Lägg till spelare");
+  type(screen.getByRole("textbox"), "a\u030asa");
+  expect(screen.getByRole("alert")).toBeTruthy();
+  click("Avbryt");
+  click("Spara");
+  expect(loadPartyGroup().names).toEqual(["Åsa"]);
 });

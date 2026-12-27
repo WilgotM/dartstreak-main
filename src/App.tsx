@@ -37,7 +37,6 @@ const MiniGolf3D = lazy(() => import("@/pages/TrainingMiniGolf3D"));
 const FourInARow = lazy(() => import("@/pages/TrainingFourInARow"));
 const FleetHunter = lazy(() => import("@/pages/TrainingFleetHunter"));
 const BoardIsLava = lazy(() => import("@/pages/TrainingBoardIsLava"));
-const X01 = lazy(() => import("@/pages/TrainingX01"));
 const Legal = lazy(() => import("@/pages/Legal"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 
@@ -128,7 +127,6 @@ function AppRoutes() {
             <Route path="/training/4-in-a-row" element={<FourInARow />} />
             <Route path="/training/fleet-hunter" element={<FleetHunter />} />
             <Route path="/training/the-board-is-lava" element={<BoardIsLava />} />
-            <Route path="/training/x01" element={<X01 />} />
           </Route>
           {["/privacy", "/terms", "/contact"].map((path) => (
             <Route key={path} path={path} element={<Legal />} />

@@ -3,6 +3,10 @@ import { createRoot } from "react-dom/client";
 import { ready } from "@/i18n";
 import App from "@/App";
 import "@/index.css";
+import "@/styles/tv.css";
+import { isTV } from "@/tv";
+import { startTVNavigation } from "@/tvNavigation";
+import { watchTVUpdates } from "@/tvUpdates";
 import { initAnalytics } from "@/lib/analytics";
 
 // Retain links saved by the old hash-based PWA without consuming Supabase's OAuth fragment.
@@ -14,6 +18,12 @@ if (
 }
 // Retire the obsolete preference without touching the Supabase session.
 local.set("dartCursor", null);
+
+if (isTV) {
+  document.documentElement.classList.add("tv");
+  startTVNavigation();
+  watchTVUpdates();
+}
 
 void ready.then(() => {
   initAnalytics();

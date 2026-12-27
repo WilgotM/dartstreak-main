@@ -1,3 +1,5 @@
+import { isTV } from "@/tv";
+import { BoardControls } from "@/features/scoring/BoardControls";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, PencilLine, RefreshCw, Settings2, Undo2 } from "lucide-react";
@@ -47,7 +49,7 @@ export default function Match({
   const edit = (index: number, previous = false) => setOverlay({ index, previous });
   const entry = typeof overlay === "object" ? overlay : null;
   const visit = entry?.previous ? prior : game;
-  const canEdit = !missing && ((!bot && !!darts.length) || !!prior?.darts.length);
+  const canEdit = !isTV && !missing && ((!bot && !!darts.length) || !!prior?.darts.length);
   const showBoard = match.configured && !demo;
   const exit = () => (result ? onMenu() : setOverlay("menu"));
   const demoReady = !bot && !done && !result;
@@ -95,8 +97,8 @@ export default function Match({
             {showSlots && (
               <Slots
                 game={game}
-                add={manual || (!!problem && !waiting && !done)}
-                onSelect={bot || missing ? undefined : (index) => edit(index)}
+                add={!isTV && (manual || (!!problem && !waiting && !done))}
+                onSelect={isTV || bot || missing ? undefined : (index) => edit(index)}
               />
             )}
           </div>
@@ -151,13 +153,19 @@ export default function Match({
                   ? t("trainingLastOrders.unread", { index: darts.length + 1 })
                   : t("scoring." + problem)}
               </strong>
-              <button
+              {isTV ? (
+                <button type="button" className="pill" onClick={() => setOverlay("board")}>
+                  {t("trainingLastOrders.board")}
+                </button>
+              ) : (
+                <button
                 type="button"
                 className="pill"
                 onClick={() => (missing ? edit(darts.length) : match.toggleManual())}
               >
                 {t(missing ? "trainingLastOrders.missing" : "scoring.disconnect")}
               </button>
+              )}
             </>
           ) : demo ? (
             <button
@@ -245,8 +253,8 @@ export default function Match({
             type="button"
             className="four-icon four-backstep"
             disabled={!match.canUndo}
-            aria-label={t("x01.undo")}
-            title={t("x01.undo")}
+            aria-label={t("dartControls.undo")}
+            title={t("dartControls.undo")}
             onClick={match.undo}
           >
             <Undo2 aria-hidden />
@@ -295,7 +303,8 @@ export default function Match({
           </button>
         </Panel>
       )}
-      {overlay === "board" && (
+      {overlay === "board" && isTV && <BoardControls onClose={close} />}
+      {overlay === "board" && !isTV && (
         <Panel title={t("trainingLastOrders.board")} onClose={close}>
           <p>
             {t(

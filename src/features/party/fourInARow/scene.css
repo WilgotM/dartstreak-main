@@ -216,17 +216,17 @@
 .four-pad-targets small { display:block; font-size:min(3vw, 14px); color:#b9ddea; white-space:nowrap; }
 .four-pad-targets { display:grid; grid-template-columns:repeat(7,1fr); margin: 8px 0 14px; font: 520 22px/1.4 var(--display); }
 .four-pad-targets [data-full="true"] { color:var(--muted-ink); text-decoration:line-through; }
-.four-panel .x01-dart-pad, .four-panel .x01-segment[role="group"], .four-panel .x01-dart-pad .x01-number-pad, .four-panel .x01-specials {
+.four-panel .dart-pad, .four-panel .dart-pad-segment[role="group"], .four-panel .dart-pad .dart-pad-number-pad, .four-panel .dart-pad-specials {
   display:grid;
   gap:clamp(5px,.9dvh,10px);
 }
-.four-panel .x01-segment[role="group"], .four-panel .x01-specials {
+.four-panel .dart-pad-segment[role="group"], .four-panel .dart-pad-specials {
   grid-template-columns:repeat(3,minmax(0,1fr));
   padding:0;
   background:none;
 }
-.four-panel .x01-dart-pad .x01-number-pad {grid-template-columns:repeat(5,minmax(0,1fr));}
-.four-panel .x01-dart-pad button, .four-panel .x01-segment button[role="radio"] {
+.four-panel .dart-pad .dart-pad-number-pad {grid-template-columns:repeat(5,minmax(0,1fr));}
+.four-panel .dart-pad button, .four-panel .dart-pad-segment button[role="radio"] {
   border-radius:12px;
   min-height:clamp(44px,6.6dvh,59px);
   height:auto;
@@ -238,12 +238,12 @@
   font-size: 17px;
   font-weight: 600;
 }
-.four-panel .x01-segment button[role="radio"][data-state="on"] {background:var(--mint);color:#071429;}
-.four-panel .x01-specials button:first-child { color:#ffa1ad; }
-.four-panel .x01-specials button:last-child { color:var(--yellow); }
+.four-panel .dart-pad-segment button[role="radio"][data-state="on"] {background:var(--mint);color:#071429;}
+.four-panel .dart-pad-specials button:first-child { color:#ffa1ad; }
+.four-panel .dart-pad-specials button:last-child { color:var(--yellow); }
 .four-undo { justify-content:center; border:0; color:var(--muted-ink); margin-top:8px; min-height:44px; }
 @media (hover:hover) {
   .four-icon:enabled:hover, .four-back:hover { background:#e9f3ff18; color:white; }
   .four-trial:hover, .four-options > button:hover, .four-undo:hover { color:var(--mint); }
-  .four-panel .x01-dart-pad button:hover, .four-launch .ghost-pill:hover { border-color: var(--mint); }
+  .four-panel .dart-pad button:hover, .four-launch .ghost-pill:hover { border-color: var(--mint); }
 }

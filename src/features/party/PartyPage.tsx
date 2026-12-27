@@ -178,7 +178,7 @@ export default function PartyPage({
         {stage !== "setup" && <BoardFallback />}
         {fullscreenError && (
           <p className="party-error" role="alert">
-            {t("x01.fullscreenUnavailable")}
+            {t("dartControls.fullscreenUnavailable")}
           </p>
         )}
         {children}

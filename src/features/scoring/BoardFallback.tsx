@@ -1,3 +1,5 @@
+import { isTV } from "@/tv";
+import { BoardControls } from "./BoardControls";
 import { useTranslation } from "react-i18next";
 import { setManualOverride, useBoardState } from "./useBoard";
 import "./board.css";
@@ -30,6 +32,7 @@ export function BoardFallback({
     takeout: t("scoring.takeout"),
     calibrating: t("scoring.calibrating"),
   }[status];
+  if (isTV) return <BoardControls guest />;
   return (
     <div className="board-fallback">
       <span role="status">{label}</span>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeX01Dart as hit } from "@/lib/x01Match";
+import { makePadDart as hit } from "@/lib/padDart";
 import { chooseAim } from "./aim";
 import {
   columns,

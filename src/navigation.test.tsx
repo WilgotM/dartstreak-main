@@ -68,11 +68,21 @@ it("keeps the navigation mounted and clickable after cancelling the profile dial
   );
   expect(screen.queryByRole("alertdialog")).toBeNull();
   fireEvent.click(nav.querySelector('a[href="/training"]')!);
-  await screen.findByText("X01", {}, { timeout: 4000 });
+  await waitFor(
+    () => expect(document.querySelector('a[href="/training/mini-golf"]')).toBeTruthy(),
+    { timeout: 4000 },
+  );
+  expect(document.querySelector('[href="/training/x01"]')).toBeNull();
   expect(screen.getByRole("navigation")).toBe(nav);
   fireEvent.click(nav.querySelector('a[href="/profile"]')!);
   await screen.findByText("Alice");
   expect(screen.getByRole("navigation")).toBe(nav);
+});
+
+it("shows the missing page for a retired game link", async () => {
+  window.history.replaceState(null, "", "/training/x01");
+  render(<App />);
+  await waitFor(() => expect(document.querySelector("main.error-view")).toBeTruthy());
 });
 
 it("does not block a local game while the account is loading", async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { DARTBOARD_NUMBERS } from "@/lib/trainingDartbot";
-import { makeX01Dart } from "@/lib/x01Match";
+import { makePadDart } from "@/lib/padDart";
 import { chooseAim } from "./aim";
 import {
   boardDart,
@@ -79,7 +79,7 @@ describe("The Board Is Lava", () => {
       for (const m of [1, 2, 3] as const) {
         const d = target(n, m);
         expect(pointDart(d)).toEqual(d);
-        expect(padDart(makeX01Dart(n, m))).toEqual(d);
+        expect(padDart(makePadDart(n, m))).toEqual(d);
         expect(
           boardDart({
             score: n * m,
@@ -91,9 +91,9 @@ describe("The Board Is Lava", () => {
         ).toEqual(d);
       }
     }
-    expect(padDart(makeX01Dart(25))).toEqual(target(25));
-    expect(padDart(makeX01Dart(50))).toEqual(target(25, 2));
-    expect(padDart(makeX01Dart(0))).toEqual(target(0));
+    expect(padDart(makePadDart(25))).toEqual(target(25));
+    expect(padDart(makePadDart(50))).toEqual(target(25, 2));
+    expect(padDart(makePadDart(0))).toEqual(target(0));
     expect(pointDart({ x: 0, y: 1.01 }).sector).toBe(0);
     expect(pointDart({ x: 0, y: 0 }).sector).toBe(25);
     expect(pointDart({ x: 0.06, y: 0 }).multiplier).toBe(1);

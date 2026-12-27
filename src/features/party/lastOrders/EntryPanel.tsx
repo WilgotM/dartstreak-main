@@ -1,7 +1,7 @@
 import { Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import DartPad from "@/features/x01/DartPad";
-import type { X01Dart } from "@/lib/x01Match";
+import DartPad from "@/components/training/DartPad";
+import type { PadDart } from "@/lib/padDart";
 import { Caps, Mug, Sign } from "./Artwork";
 import { beforeDart, glassSize, perfectMin, type LastOrdersGame } from "./game";
 import { Panel } from "./Panel";
@@ -12,7 +12,7 @@ interface EntryProps {
   index: number;
   previousTurn?: boolean;
   onSelect: (index: number) => void;
-  onRecord: (index: number, dart: X01Dart) => void;
+  onRecord: (index: number, dart: PadDart) => void;
   onUndo: () => void;
   onClose: () => void;
 }
@@ -83,7 +83,7 @@ export default function EntryPanel({
       </p>
       <DartPad disabled={false} onDarts={([dart]) => onRecord(index, dart)} />
       <button type="button" className="lo-action" disabled={!game.previous} onClick={onUndo}>
-        <Undo2 aria-hidden size={18} /> {t("x01.undo")}
+        <Undo2 aria-hidden size={18} /> {t("dartControls.undo")}
       </button>
     </Panel>
   );

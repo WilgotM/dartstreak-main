@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { useEffect, useState } from "react";
 import { ArrowRight, RotateCcw, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -32,7 +33,7 @@ export default function BullDecider({
     onDart: ({ point }) => {
       setWaiting(true);
       if (!point) {
-        setNeedsPoint(true);
+        if (!isTV) setNeedsPoint(true);
         return;
       }
       setThrows([...throws, point]);

@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { Footer } from "@/components/AppLayout";
 import { BoardControls } from "@/features/scoring/BoardControls";
 import {
@@ -10,7 +11,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { ChevronRight } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import DartProfile from "@/features/x01/DartProfile";
 import PartyBoard from "@/features/party/PartyBoard";
 import usePartyNames from "@/features/party/usePartyNames";
 import { partyLimit } from "@/features/party/partyNames";
@@ -53,21 +53,6 @@ export default function TrainingHub() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const games = [
-    {
-      slug: "x01",
-      title: "X01",
-      description: t("trainingHub.cards.x01.description"),
-      art: (
-        <svg viewBox="0 0 320 260">
-          <g transform="translate(21 221) rotate(-33)">
-            <DartProfile />
-          </g>
-          <g transform="translate(51 255) rotate(-33)" opacity=".6">
-            <DartProfile />
-          </g>
-        </svg>
-      ),
-    },
     {
       slug: "tic-tac-toe",
       title: t("trainingTicTacToe.title"),
@@ -132,16 +117,18 @@ export default function TrainingHub() {
     "fleet-hunter",
     "last-orders",
   ].includes(slug);
-  if (slug && limit(slug)) return <Navigate to="/training" replace />;
-  if (slug && (roster.names.length || hasLobby))
+  if (!isTV && slug && limit(slug)) return <Navigate to="/training" replace />;
+  if (slug && (isTV ? roster.names.length && !limit(slug) : roster.names.length || hasLobby))
     return <Outlet context={roster.group} />;
   return (
     <div className="game-hub page-width">
       <header className="game-heading">
         <h1 className="page-title">{t("titan.games")}</h1>
+        {isTV && <BoardControls guest />}
         <PlayerMenu
           roster={roster}
-          slug={roster.names.length ? undefined : slug}
+          key={slug}
+          slug={isTV || !roster.names.length ? slug : undefined}
           onCancel={
             slug ? () => navigate("/training", { replace: true }) : undefined
           }
@@ -149,7 +136,7 @@ export default function TrainingHub() {
       </header>
       <div className="game-list">
         {games.map(({ slug, title, description, art }) => {
-          const reason = limit(slug);
+          const reason = !isTV && limit(slug);
           const className = "game-link game-" + slug;
           const content = (
             <>
@@ -180,7 +167,7 @@ export default function TrainingHub() {
           );
         })}
       </div>
-      {!user && <BoardControls guest />}
+      {!isTV && !user && <BoardControls guest />}
       {!user && (
         <Link className="text-action" to="/auth">
           {t("auth.login")}

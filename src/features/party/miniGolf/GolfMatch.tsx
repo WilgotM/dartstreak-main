@@ -1,3 +1,5 @@
+import { isTV } from "@/tv";
+import { BoardControls } from "@/features/scoring/BoardControls";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ListOrdered, Music2, Settings2, Volume2, VolumeX } from "lucide-react";
@@ -139,8 +141,8 @@ export default function GolfMatch<H extends Hole>({
                   {t("trainingLastOrders.missing")}
                 </button>
               ) : (
-                <button type="button" onClick={match.toggleManual}>
-                  {t("scoring.disconnect")}
+                <button type="button" onClick={isTV ? () => setOverlay("board") : match.toggleManual}>
+                  {t(isTV ? "trainingLastOrders.board" : "scoring.disconnect")}
                 </button>
               )}
             </div>
@@ -185,14 +187,14 @@ export default function GolfMatch<H extends Hole>({
               </button>
             </>
           )}
-          <button
+          {!isTV && (<button
             type="button"
             className="mg-correct"
             disabled={!match.canCorrect}
             onClick={() => setOverlay("edit")}
           >
             {t("trainingLastOrders.correctDart")}
-          </button>
+          </button>)}
         </div>
       </footer>
       {overlay === "card" && <Scorecard variant={variant} game={game} onClose={close} />}
@@ -221,7 +223,8 @@ export default function GolfMatch<H extends Hole>({
           }}
         />
       )}
-      {overlay === "board" && (
+      {overlay === "board" && isTV && <BoardControls onClose={close} />}
+      {overlay === "board" && !isTV && (
         <Panel title={t("trainingLastOrders.board")} onClose={close}>
           <p>{t("trainingLastOrders.boardHelp")}</p>
           {match.configured && (

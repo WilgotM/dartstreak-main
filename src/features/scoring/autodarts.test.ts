@@ -43,6 +43,16 @@ const triple = { segmentNumber: 20, multiplier: 3, coordsX: 0, coordsY: 0.6 };
 const single = { segmentNumber: 6, multiplier: 1 };
 
 describe("local board events", () => {
+  it("waits while Board Manager is still starting its cameras", () => {
+    const { socket, events, stop } = listen();
+    socket.state("starting", [], "starting");
+    expect(events.at(-1)).toMatchObject({ status: "connecting" });
+    socket.state("started", [], "throw");
+    expect(events.at(-1)).toMatchObject({ status: "ready" });
+    stop();
+  });
+
+
   it("checks a silent manager once and waits for active detection", async () => {
     const request = vi.fn(async () =>
       Response.json({

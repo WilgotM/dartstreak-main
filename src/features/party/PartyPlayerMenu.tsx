@@ -13,6 +13,8 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { isTV } from "@/tv";
+import TVPlayerEditor from "./TVPlayerEditor";
 import { useAuth } from "@/hooks/useAuth";
 import DartbotSetup from "@/components/training/DartbotSetup";
 import { DEFAULT_DARTBOT_LEVEL } from "@/lib/trainingDartbot";
@@ -112,14 +114,12 @@ function PlayerEditor({
     >
       <Dialog.Title>{t("trainingLastOrders.roster")}</Dialog.Title>
       <Dialog.Description>{t("party.players.hint")}</Dialog.Description>
-      {slug !== "x01" && (
-        <DartbotSetup
-          enabled={bot}
-          levelId={levelId}
-          onEnabledChange={setBot}
-          onLevelChange={setLevelId}
-        />
-      )}
+      <DartbotSetup
+        enabled={bot}
+        levelId={levelId}
+        onEnabledChange={setBot}
+        onLevelChange={setLevelId}
+      />
       <ol ref={list}>
         {rows.map(({ name, id, active }, index) => {
           const label = t("trainingRedZone.setup.playerDefault", {
@@ -279,6 +279,7 @@ export function PlayerMenu({
 }) {
   const { t } = useTranslation();
   const { names, save, group } = roster;
+  const Editor = isTV ? TVPlayerEditor : PlayerEditor;
   const [open, setOpen] = useState(!!slug);
   const closeButton = useRef<HTMLButtonElement>(null);
   const count = t("party.players.count", { count: names.length });
@@ -329,8 +330,14 @@ export function PlayerMenu({
       <Dialog.Portal>
         <Dialog.Overlay className="player-overlay">
           <Dialog.Content
-            className="player-dialog"
+            className={isTV ? "player-dialog tv-player-dialog" : "player-dialog"}
             onOpenAutoFocus={(event) => {
+              if (isTV) {
+                event.preventDefault();
+                (event.currentTarget as HTMLElement)
+                  .querySelector<HTMLButtonElement>(".tv-pool button")?.focus();
+                return;
+              }
               // Reviewing a saved list should not open the phone keyboard.
               if (!names.length) {
                 event.preventDefault();
@@ -343,7 +350,7 @@ export function PlayerMenu({
               closeButton.current?.focus();
             }}
           >
-            <PlayerEditor
+            <Editor
               group={group}
               slug={slug}
               onSave={(next) => {

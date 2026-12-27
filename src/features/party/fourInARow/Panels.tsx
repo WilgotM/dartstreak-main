@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Undo2 } from "lucide-react";
-import DartPad from "@/features/x01/DartPad";
+import DartPad from "@/components/training/DartPad";
 import PartyPanel, { type PanelProps } from "../PartyPanel";
 import { routes, targets, total, turnOver, type Dart, type Game } from "./game";
 
@@ -53,7 +53,7 @@ export function Slots({ game, onSelect, active, add }: SlotsProps) {
           : dart.score === 0
             ? t("trainingDartbot.miss")
             : dart.score === 50
-              ? t("x01.bull")
+              ? t("dartControls.bull")
               : dart.label;
         const editable =
           onSelect && (dart || (add && index === game.darts.length && !turnOver(game)));
@@ -152,7 +152,7 @@ export function Entry({
       {onUndo && (
         <button type="button" className="four-undo" onClick={onUndo}>
           <Undo2 aria-hidden size={18} />
-          {t("x01.undo")}
+          {t("dartControls.undo")}
         </button>
       )}
     </Panel>

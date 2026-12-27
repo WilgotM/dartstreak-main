@@ -14,7 +14,7 @@ export default function DartbotScores({
           dart?.score === 0 || dart?.label === "MISS"
             ? t("trainingDartbot.miss")
             : dart?.label === "BULL"
-              ? t("x01.bull")
+              ? t("dartControls.bull")
               : dart?.label;
         return (
           <li key={index}>

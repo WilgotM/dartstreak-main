@@ -1,3 +1,5 @@
+import { isTV } from "@/tv";
+import { BoardControls } from "@/features/scoring/BoardControls";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Music2, Pencil, Volume2, VolumeX, Settings2 } from "lucide-react";
@@ -110,9 +112,9 @@ export default function Match({
                   <>
                     {problem === "stopped" && <p>{t("scoring.stoppedHelp")}</p>}
                     {problem === "offline" && <p>{t("scoring.help")}</p>}
-                    <button type="button" className="pill" onClick={session.toggleManual}>
-                      {t("scoring.disconnect")}
-                    </button>
+                    <button type="button" onClick={isTV ? () => setDialog("board") : session.toggleManual}>
+                  {t(isTV ? "trainingLastOrders.board" : "scoring.disconnect")}
+                </button>
                   </>
                 )}
               </div>
@@ -154,7 +156,7 @@ export default function Match({
               </button>
             </>
           )}
-          <button
+          {!isTV && (<button
             type="button"
             className="fh-correct"
             title={t("trainingLastOrders.correctDart")}
@@ -164,7 +166,7 @@ export default function Match({
           >
             <Pencil aria-hidden size={18} />
             <span>{t("trainingLastOrders.correctDart")}</span>
-          </button>
+          </button>)}
         </div>
       </footer>
       {dialog === "settings" && (
@@ -172,7 +174,8 @@ export default function Match({
           <div className="fh-options">{settings}</div>
         </Panel>
       )}
-      {dialog === "board" && (
+      {dialog === "board" && isTV && <BoardControls onClose={close} />}
+      {dialog === "board" && !isTV && (
         <Panel title={t("trainingLastOrders.board")} onClose={close}>
           <p>{t("trainingLastOrders.boardHelp")}</p>
           {session.configured && (

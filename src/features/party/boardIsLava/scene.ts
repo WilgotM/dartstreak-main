@@ -1,3 +1,5 @@
+import { isTV } from "@/tv";
+import { createTVPacing } from "../renderPacing";
 import {
   AmbientLight,
   DirectionalLight,
@@ -38,6 +40,7 @@ export function mountScene(
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
   camera.position.z = 5;
+  const pacing = isTV ? createTVPacing() : null;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
   // Both maps are local images. Match CSS and the lobby's image preload.
   const loader = new TextureLoader().setCrossOrigin(undefined);
@@ -45,6 +48,7 @@ export function mountScene(
   let loaded = 0;
   let frame = 0;
   let paused = false;
+  let dirty = true;
   let ready = false;
   const start = openedAt / 1000;
   let lastFrame = 0;
@@ -94,7 +98,15 @@ export function mountScene(
   key.position.set(-2, 3, 4);
   const bounce = new DirectionalLight(0xff6226, 3.4);
   bounce.position.set(1, -2, 0.2);
-  scene.add(board, floor, embers, shards.mesh, key, bounce, new AmbientLight(0xffeee0, 1.3));
+  scene.add(
+    board,
+    floor,
+    embers,
+    shards.mesh,
+    key,
+    bounce,
+    new AmbientLight(0xffeee0, 1.3),
+  );
   const { mesh: dart, setColor } = makeDart(current.color);
   const darts = [dart, dart.clone(), dart.clone()];
   scene.add(...darts);
@@ -122,13 +134,19 @@ export function mountScene(
     camera.top = dy / radius;
     camera.bottom = (dy - rect.height) / radius;
     camera.updateProjectionMatrix();
+    dirty = true;
     const scale =
+      pacing?.ratio(rect.width, rect.height) ??
       Math.min(
         window.devicePixelRatio || 1,
         2,
         Math.sqrt(2300000 / (rect.width * rect.height)),
       ) * quality;
-    renderer.setSize(Math.round(rect.width * scale), Math.round(rect.height * scale), false);
+    renderer.setSize(
+      Math.round(rect.width * scale),
+      Math.round(rect.height * scale),
+      false,
+    );
     embers.material.uniforms.pixelSize.value = Math.max(0.54, (radius * scale) / 280);
     requestDraw();
   }
@@ -161,12 +179,19 @@ export function mountScene(
       }
     }
     current = next;
+    dirty = true;
     paused = stopped;
     requestDraw();
   }
 
-  function draw() {
+  function draw(timestamp: number) {
     frame = 0;
+    if (pacing && !pacing.due(timestamp, false, dirty || motion.matches || paused)) {
+      requestDraw();
+      return;
+    }
+    dirty = false;
+    if (pacing?.adapt(false)) resize();
     const time = now();
     const elapsed = time - start;
     const reduced = motion.matches;
@@ -243,16 +268,19 @@ export function mountScene(
       onReady(true);
     }
     if (!reduced && !paused && !document.hidden) {
-      // Ignore tab switches and one-off shader compilation. On sustained
-      // frame pressure reduce pixel work without changing the hit geometry.
-      const dt = time - lastFrame;
-      slowFrames = dt > 0.026 && dt < 0.2 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
-      if (quality > 0.65 && slowFrames > 35) {
-        quality *= 0.8;
-        slowFrames = 0;
-        resize();
+      if (!pacing) {
+        // Ignore tab switches and one-off shader compilation. On sustained
+        // frame pressure reduce pixel work without changing the hit geometry.
+        const dt = time - lastFrame;
+        slowFrames =
+          dt > 0.026 && dt < 0.2 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+        if (quality > 0.65 && slowFrames > 35) {
+          quality *= 0.8;
+          slowFrames = 0;
+          resize();
+        }
+        lastFrame = time;
       }
-      lastFrame = time;
       requestDraw();
     }
   }

@@ -1,6 +1,6 @@
 import type { BoardDart } from "@/features/scoring/autodarts";
 import { DARTBOARD_NUMBERS, scoreDartbotPoint } from "@/lib/trainingDartbot";
-import type { X01Dart } from "@/lib/x01Match";
+import type { PadDart } from "@/lib/padDart";
 import type { PartyPlayer } from "../usePartyPlayers";
 
 export const levels = { novice: 3, intermediate: 2, expert: 1 } as const;
@@ -137,7 +137,7 @@ export function boardDart({ segment, multiplier, point }: BoardDart): Dart {
     : dart;
 }
 
-export function padDart({ kind, score }: X01Dart): Dart {
+export function padDart({ kind, score }: PadDart): Dart {
   const multiplier = kind === "T" ? 3 : kind === "D" || kind === "DB" ? 2 : 1;
   return target(score / multiplier, multiplier);
 }

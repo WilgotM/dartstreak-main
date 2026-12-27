@@ -200,19 +200,19 @@
 .lo-pad-event strong {
   color: var(--gold);
 }
-.lo-pad .x01-dart-pad, .lo-pad .x01-segment[role="group"], .lo-pad .x01-dart-pad .x01-number-pad, .lo-pad .x01-specials {
+.lo-pad .dart-pad, .lo-pad .dart-pad-segment[role="group"], .lo-pad .dart-pad .dart-pad-number-pad, .lo-pad .dart-pad-specials {
   display: grid;
   gap: clamp(5px, .95dvh, 10px);
 }
-.lo-pad .x01-segment[role="group"], .lo-pad .x01-specials {
+.lo-pad .dart-pad-segment[role="group"], .lo-pad .dart-pad-specials {
   grid-template-columns: repeat(3, 1fr);
   background: none;
   padding: 0;
 }
-.lo-pad .x01-dart-pad .x01-number-pad {
+.lo-pad .dart-pad .dart-pad-number-pad {
   grid-template-columns: repeat(5, 1fr);
 }
-.lo-pad .x01-number-pad button, .lo-pad .x01-specials button, .lo-pad .x01-segment button[role="radio"] {
+.lo-pad .dart-pad-number-pad button, .lo-pad .dart-pad-specials button, .lo-pad .dart-pad-segment button[role="radio"] {
   border-radius: 12px;
   min-height: clamp(44px, 6.5dvh, 60px);
   height: auto;
@@ -224,26 +224,26 @@
   color: var(--cream);
   padding: .12em .2em 0;
 }
-.lo-pad .x01-segment button[role="radio"] {
+.lo-pad .dart-pad-segment button[role="radio"] {
   font-size: clamp(16px, 3vw, 19px);
   background: #1c0b03;
 }
-.lo-pad .x01-segment button[role="radio"][data-state="on"] {
+.lo-pad .dart-pad-segment button[role="radio"][data-state="on"] {
   background: var(--gold);
   border-color: #fff2bc;
   color: var(--brown);
 }
-.lo-pad .x01-specials button:first-child {
+.lo-pad .dart-pad-specials button:first-child {
   color: #ff9890;
   background: #43150c;
 }
-.lo-pad .x01-specials button:last-child {
+.lo-pad .dart-pad-specials button:last-child {
   color: #aafe8f;
   background: #173516;
 }
 @media (hover: hover) {
   .lo-controls button:enabled:hover::before, .lo-action:enabled:hover,
-  .lo-settings-panel button:not(.lo-icon):hover, .lo-pad .x01-dart-pad button:hover, .lo-slots button:enabled:hover {
+  .lo-settings-panel button:not(.lo-icon):hover, .lo-pad .dart-pad button:hover, .lo-slots button:enabled:hover {
     filter: brightness(1.22);
     box-shadow: inset 0 0 0 2px #fff2c6;
   }
@@ -394,7 +394,7 @@
     font-size: 10px;
     margin: 0;
   }
-  .lo-pad .x01-dart-pad {
+  .lo-pad .dart-pad {
     grid-area: 1 / 2 / 6 / 3;
   }
   .lo-pad .lo-action, .lo-pad .lo-pad-event {

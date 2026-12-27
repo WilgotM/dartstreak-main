@@ -104,6 +104,10 @@ function boardReader(
     const event = marker(state.event);
     const status = marker(state.status);
     const darts = Array.isArray(state.throws) ? state.throws : undefined;
+    if (status === "starting" || (!status && event === "starting")) {
+      update({ type: "status", status: "connecting" });
+      return;
+    }
     if (status.startsWith("calibrat")) {
       update({ type: "status", status: "calibrating" });
       return;

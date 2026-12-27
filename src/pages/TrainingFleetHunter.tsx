@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { ChevronLeft, CircleHelp, Maximize, Minimize } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { local } from "@/lib/preferences";
-import useX01Fullscreen from "@/hooks/useX01Fullscreen";
+import useGameFullscreen from "@/hooks/useGameFullscreen";
 import usePartyPlayers from "@/features/party/usePartyPlayers";
 import { setManualOverride } from "@/features/scoring/useBoard";
 import { sizes, levels, type Options } from "@/features/party/fleetHunter/fleet";
@@ -33,7 +33,7 @@ export default function TrainingFleetHunter() {
   const [rules, setRules] = useState(false);
   const [match, setMatch] = useState<{ id: number; seed: number } | null>(null);
   const host = useRef(document.documentElement);
-  const { fullscreen, toggleFullscreen } = useX01Fullscreen(host);
+  const { fullscreen, toggleFullscreen } = useGameFullscreen(host);
   const owned = useRef(false);
   useEffect(
     () => () => {

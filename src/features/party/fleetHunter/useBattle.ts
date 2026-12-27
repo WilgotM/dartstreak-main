@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { useEffect, useReducer, useState } from "react";
 import { useBoard, useBoardState, setManualOverride } from "@/features/scoring/useBoard";
 import useMatchScreen from "../useMatchScreen";
@@ -84,7 +85,7 @@ export default function useBattle(
   const manual = idle && !automatic && !done;
   const canPass =
     idle && !!game.darts.length && (!automatic || (!physical && !waiting && !problem));
-  const canCorrect = !!game.previous && !effect && !queued;
+  const canCorrect = !isTV && !!game.previous && !effect && !queued;
   return {
     game,
     effect,

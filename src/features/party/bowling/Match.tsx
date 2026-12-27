@@ -1,3 +1,5 @@
+import { isTV } from "@/tv";
+import { BoardControls } from "@/features/scoring/BoardControls";
 import {
   useEffect,
   useLayoutEffect,
@@ -149,7 +151,7 @@ export default function Match({
           onMenu={onMenu}
           onCard={showCard}
           onReplay={canReplay ? match.replay : undefined}
-          onEdit={canEdit ? () => setDialog("edit") : undefined}
+          onEdit={!isTV && canEdit ? () => setDialog("edit") : undefined}
         />
       ) : (
         <>
@@ -207,6 +209,11 @@ export default function Match({
                 {problem === "stopped" && <p>{t("scoring.stoppedHelp")}</p>}
                 {problem === "offline" && <p>{t("scoring.help")}</p>}
                 {missing && <p>{t("trainingLastOrders.unreadHint")}</p>}
+                {isTV ? (
+                <button type="button" className="pill" onClick={() => setDialog("board")}>
+                  {t("trainingLastOrders.board")}
+                </button>
+              ) : (
                 <button
                   type="button"
                   className="pill"
@@ -214,6 +221,7 @@ export default function Match({
                 >
                   {t(missing ? "trainingLastOrders.missing" : "scoring.disconnect")}
                 </button>
+              )}
               </div>
             ) : waiting || bot || match.canAdvance ? (
               <div role="status" className="bowl-feedback">
@@ -261,7 +269,7 @@ export default function Match({
               <button type="button" onClick={match.advance}>
                 {t("trainingLastOrders.nextPlayer")}
               </button>
-            ) : (
+            ) : !isTV && (
               <button
                 type="button"
                 disabled={!preview || (!match.manual && !automatic)}
@@ -270,9 +278,9 @@ export default function Match({
                 {t("trainingMiniGolf.miss")}
               </button>
             )}
-            <button type="button" disabled={!canEdit} onClick={() => setDialog("edit")}>
+            {!isTV && (<button type="button" disabled={!canEdit} onClick={() => setDialog("edit")}>
               {t("trainingLastOrders.correctDart")}
-            </button>
+            </button>)}
           </footer>
         </>
       )}
@@ -286,7 +294,8 @@ export default function Match({
           {settings}
         </Panel>
       )}
-      {dialog === "board" && (
+      {dialog === "board" && isTV && <BoardControls onClose={close} />}
+      {dialog === "board" && !isTV && (
         <Panel title={t("trainingLastOrders.board")} onClose={close}>
           <p>{t("trainingLastOrders.boardHelp")}</p>
           <button

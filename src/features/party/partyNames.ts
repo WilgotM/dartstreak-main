@@ -2,17 +2,34 @@ import { local } from "@/lib/preferences";
 import { DARTBOT_LEVELS } from "@/lib/trainingDartbot";
 
 export const MAX_PARTY_PLAYERS = 8;
+export const MAX_RECENT_PLAYERS = 24;
 export const MAX_PARTY_NAME_LENGTH = 24;
 const storageKey = "dartstreak.party.players.v1";
 
 export interface PartyGroup {
   names: string[];
   inactive?: string[];
+  recent?: string[];
   botLevelId?: number;
 }
 let temporary: PartyGroup | undefined;
 
 export const nameKey = (name: string) => name.trim().normalize().toLowerCase();
+
+export function recentPlayers(names: string[]) {
+  const seen = new Set<string>();
+  const pool: string[] = [];
+  for (const value of names) {
+    if (typeof value !== "string") continue;
+    const name = value.trim();
+    if (!name || name.length > MAX_PARTY_NAME_LENGTH || seen.has(nameKey(name)))
+      continue;
+    seen.add(nameKey(name));
+    pool.push(name);
+    if (pool.length === MAX_RECENT_PLAYERS) break;
+  }
+  return pool;
+}
 
 export function duplicateNames(names: string[]) {
   return new Set(names.map(nameKey)).size !== names.length;
@@ -23,7 +40,6 @@ export function activeNames(group: PartyGroup) {
 }
 
 export function partyCapacity(slug: string) {
-  if (slug === "x01") return { minimum: 1, maximum: 1 };
   if (slug === "tic-tac-toe" || slug === "4-in-a-row")
     return { minimum: 2, maximum: 2 };
   return {
@@ -36,7 +52,7 @@ export function partyLimit(slug: string, count: number, bot = false) {
   if (!count) return;
   const { minimum, maximum } = partyCapacity(slug);
   if (count > maximum)
-    return maximum === 1 ? "party.players.solo" : "party.players.pair";
+    return "party.players.pair";
   if (!bot && count < minimum) return "party.players.minimum";
 }
 
@@ -61,6 +77,8 @@ export function loadPartyGroup(): PartyGroup {
         !duplicateNames(names)
       ) {
         const group: PartyGroup = { names: names.map((name) => name.trim()) };
+        if (Array.isArray(data.recent))
+          group.recent = recentPlayers(data.recent);
         if (
           Array.isArray(inactive) &&
           group.names.some((name) => !inactive.includes(name))

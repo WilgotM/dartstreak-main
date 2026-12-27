@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
 import { Logo } from "@/components/Logo";
-import useX01Fullscreen from "@/hooks/useX01Fullscreen";
+import useGameFullscreen from "@/hooks/useGameFullscreen";
 import { local } from "@/lib/preferences";
 import { setManualOverride } from "@/features/scoring/useBoard";
 import usePartyPlayers from "@/features/party/usePartyPlayers";
@@ -63,7 +63,7 @@ export default function TrainingBoardIsLava() {
   const [match, setMatch] = useState<MatchOptions | null>(null);
   const recentStarts = useRef<number[] | null>(null);
   const host = useRef(document.documentElement);
-  const { fullscreen, toggleFullscreen } = useX01Fullscreen(host);
+  const { fullscreen, toggleFullscreen } = useGameFullscreen(host);
   const owned = useRef(false);
   const playButton = useRef<HTMLButtonElement>(null);
   const audio = useLavaAudio();

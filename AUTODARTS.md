@@ -74,7 +74,7 @@ Autodarts använder pilens koordinater när de finns. Om bara fältet rapportera
 2. Öppna Dartstreak på samma dator. Öppna inställningen ovan. Ange `localhost:3180` eller datorns lokala IP-adress och port. Ange inga kontouppgifter. Adress och anslutningsval sparas lokalt i webbläsaren.
 3. Välj **Anslut Autodarts**. Tillåt webbläsaren att ansluta till det lokala nätverket om den frågar. Redo visar anslutningsstatus. Bekräfta att verkliga kast visas i panelen innan du spelar. Prova två likadana träffar, en miss och utplockning. En tom panel efter utplockning är väntad.
 4. Kontrollera tre omgångar mot egen räkning i anslutningspanelen innan du startar en ligarunda. Prova att ångra och byta till manuell inmatning. I en riktig liga fortsätter femminuterstimern även vid avbrott.
-5. Kontrollera bullens riktning och avstånd, utplockning efter en pil, X01-bust och checkout, tidig ruta i Tic-Tac-Toe och en farlig träff i Red Zone. Kontrollera att Dartbots tur inte påverkas av egna kast.
+5. Kontrollera bullens riktning och avstånd, utplockning efter en pil, tidig ruta i Tic-Tac-Toe och en farlig träff i Red Zone. Kontrollera att Dartbots tur inte påverkas av egna kast.
 6. Prova ett nätavbrott under en omgång. Efter återanslutning används den första ögonblicksbilden som utgångsläge. Kontrollera poängen och fyll i eventuella saknade kast manuellt.
 
 ## Tekniska begränsningar

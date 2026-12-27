@@ -4,7 +4,7 @@ import DartbotBoardScene from "@/components/training/DartbotBoardScene";
 import DartbotScores from "@/components/training/DartbotScores";
 import { cn } from "@/lib/utils";
 import type { DartbotLevel, DartbotThrow } from "@/lib/trainingDartbot";
-import "@/features/x01/dartbot.css";
+import "@/components/training/dartbot.css";
 
 const NO_DANGER = new Set<number>();
 
@@ -19,7 +19,6 @@ interface DartbotBoard3DProps {
   className?: string;
 }
 
-// Keep the shared training-game API while using the same SVG scene as X01.
 export default function DartbotBoard3D({
   darts,
   level,

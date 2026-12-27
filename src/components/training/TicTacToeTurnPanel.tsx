@@ -107,7 +107,7 @@ export default function TicTacToeTurnPanel({
               25
             </button>
             <button disabled={locked} onClick={() => add(50)}>
-              {t("x01.bull")}
+              {t("dartControls.bull")}
             </button>
             <button
               className="circle-button"

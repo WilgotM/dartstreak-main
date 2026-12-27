@@ -5,6 +5,6 @@
   white-space: nowrap;
   font-weight: 550;
 }
-:is(.party-name, .roster-person, .four-player, .lo-player-field, .x01-player) input:not(:focus) {
+:is(.party-name, .roster-person, .four-player, .lo-player-field) input:not(:focus) {
   text-overflow: ellipsis;
 }

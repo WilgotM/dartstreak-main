@@ -1,9 +1,9 @@
 import { memo } from "react";
 import { DartboardSvg } from "@/components/training/DartboardSvg";
-import DartProfile from "@/features/x01/DartProfile";
+import DartProfile from "@/components/training/DartProfile";
 import { DARTBOT_FLIGHT_MS } from "@/lib/dartbotTiming";
 import type { DartbotThrow } from "@/lib/trainingDartbot";
-import "@/features/x01/dartbot.css";
+import "@/components/training/dartbot.css";
 
 interface DartbotBoardSceneProps {
   darts: DartbotThrow[];

@@ -15,7 +15,7 @@ import {
 
 function hitLabel(dart: Pour, t: TFunction) {
   if (!dart.hit.score) return t("trainingDartbot.miss");
-  if (dart.hit.score === 50) return t("x01.bull");
+  if (dart.hit.score === 50) return t("dartControls.bull");
   return dart.hit.label;
 }
 

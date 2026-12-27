@@ -1,10 +1,12 @@
+import { isTV } from "@/tv";
+import { BoardControls } from "@/features/scoring/BoardControls";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Settings2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import EntryPanel from "./EntryPanel";
 import { DARTBOT_THROW_INTERVAL_MS, DARTBOT_TURN_PAUSE_MS } from "@/lib/dartbotTiming";
 import { dartbotTurnForm, getDartbotLevel, simulateDartbotThrow } from "@/lib/trainingDartbot";
-import type { X01Dart } from "@/lib/x01Match";
+import type { PadDart } from "@/lib/padDart";
 import type { PartyPlayer } from "../usePartyPlayers";
 import { Panel } from "./Panel";
 import { DartSlots, Scoreboard } from "./Scoreboard";
@@ -45,7 +47,7 @@ type Overlay =
   | { index: number; previous?: boolean }
   | null;
 
-function manualHit(dart: X01Dart) {
+function manualHit(dart: PadDart) {
   const isDouble = dart.kind === "D" || dart.kind === "DB";
   const segment =
     dart.kind === "M" ? null : dart.score / (dart.kind === "T" ? 3 : isDouble ? 2 : 1);
@@ -145,7 +147,7 @@ export default function Match({ players, mode, paused, demo, onRestart, onMenu }
     board.cancelTakeout();
     close();
   };
-  const record = (index: number, dart: X01Dart) => {
+  const record = (index: number, dart: PadDart) => {
     const hit = manualHit(dart);
     if (entry?.previous && game.previousTurn) {
       const corrected = correctDart(game.previousTurn, index, hit);
@@ -164,7 +166,7 @@ export default function Match({ players, mode, paused, demo, onRestart, onMenu }
   };
 
   const selectDart = (index: number) => setOverlay({ index });
-  const onSelect = botLevel || board.blocked ? undefined : selectDart;
+  const onSelect = isTV || botLevel || board.blocked ? undefined : selectDart;
   const selectPrevious = (index: number) => setOverlay({ index, previous: true });
   const announcement = won ? game : reveal;
   const options = (
@@ -220,9 +222,15 @@ export default function Match({ players, mode, paused, demo, onRestart, onMenu }
                     {t("trainingLastOrders.missing")}
                   </button>
                 )}
+                {isTV ? (
+                <button type="button" className="pill" onClick={() => setOverlay("board")}>
+                  {t("trainingLastOrders.board")}
+                </button>
+              ) : (
                 <button type="button" onClick={board.toggleManual}>
                   {t("scoring.disconnect")}
                 </button>
+              )}
               </div>
             </div>
           )
@@ -304,14 +312,14 @@ export default function Match({ players, mode, paused, demo, onRestart, onMenu }
         >
           {t("trainingLastOrders.nextPlayer")}
         </button>
-        <button
+        {!isTV && (<button
           type="button"
           className="lo-correct"
           disabled={!game.previous}
           onClick={() => setOverlay("correct")}
         >
           {t("trainingLastOrders.correctDart")}
-        </button>
+        </button>)}
       </footer>
 
       {overlay === "options" && (
@@ -351,11 +359,12 @@ export default function Match({ players, mode, paused, demo, onRestart, onMenu }
             </>
           )}
           <button type="button" className="lo-primary" onClick={undo}>
-            {t("x01.undo")}
+            {t("dartControls.undo")}
           </button>
         </Panel>
       )}
-      {overlay === "board" && (
+      {overlay === "board" && isTV && <BoardControls onClose={close} />}
+      {overlay === "board" && !isTV && (
         <Panel title={t("trainingLastOrders.board")} onClose={close}>
           <p>{t("trainingLastOrders.boardHelp")}</p>
           {board.configured && (

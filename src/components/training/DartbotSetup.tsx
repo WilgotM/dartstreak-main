@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Bot, Users } from "lucide-react";
 import DartbotLevelSelect from "@/components/training/DartbotLevelSelect";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import "@/features/x01/dartbot.css";
+import "@/components/training/dartbot.css";
 
 interface DartbotSetupProps {
   enabled: boolean;

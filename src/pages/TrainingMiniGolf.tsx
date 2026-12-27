@@ -19,7 +19,7 @@ import { Lobby, Rules } from "@/features/party/miniGolf/Panels";
 import Match from "@/features/party/miniGolf/Match";
 import { preloadLandscape } from "@/features/party/miniGolf/landscape";
 import { setManualOverride } from "@/features/scoring/useBoard";
-import useX01Fullscreen from "@/hooks/useX01Fullscreen";
+import useGameFullscreen from "@/hooks/useGameFullscreen";
 import "@/features/party/miniGolf/scene.css";
 import "@/features/party/miniGolf/field.css";
 import "@/features/party/miniGolf/match.css";
@@ -48,7 +48,7 @@ export default function TrainingMiniGolf() {
   const [match, setMatch] = useState(0);
   const [round, setRound] = useState(defaultTour);
   const host = useRef(document.documentElement);
-  const { fullscreen, toggleFullscreen } = useX01Fullscreen(host);
+  const { fullscreen, toggleFullscreen } = useGameFullscreen(host);
   const owned = useRef(false);
   useEffect(() => {
     void preloadLandscape();

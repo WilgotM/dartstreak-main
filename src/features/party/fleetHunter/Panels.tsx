@@ -125,7 +125,7 @@ export function Editor({ game, missing, selected, onClose, onEntry, onUndo }: Ed
         {!missing && (
           <button type="button" className="ghost-pill" disabled={!onUndo} onClick={onUndo}>
             <Undo2 aria-hidden size={18} />
-            {t("x01.undo")}
+            {t("dartControls.undo")}
           </button>
         )}
       </div>

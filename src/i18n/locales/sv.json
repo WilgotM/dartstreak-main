@@ -272,8 +272,7 @@
       "s6Text": "När du väljer land kan vi automatiskt placera dig i en global liga och en liga för ditt land. Systemligor använder fasta tidszoner per liga för veckosäsonger.",
       "s6Title": "6. Systemligor och landdata",
       "title": "Integritetspolicy",
-      "dartbotTraining": "Ligans medlemmar ser dina resultat. Webbläsaren minns din senaste liga. Vid röstinmatning kan webbläsarens taltjänst behandla ljud. Partyspel fungerar även utan konto.",
-      "x01Training": "Vid X01-träning behandlas spelarnamn, matchinställningar, kastpoäng och matchstatistik i tillfälligt minne på din enhet för att genomföra matchen. De rensas när du lämnar eller laddar om sidan, och funktionen tillför ingen serverlagring. Boten, tavlans animation och syntetiska ljud skapas lokalt. Ingen mikrofon, kamera, extern AI-tjänst eller faktisk videosändning används. Det valfria uppläsarljudet är inbäddat i appen och spelas upp lokalt, utan att någon tredje part kontaktas."
+      "dartbotTraining": "Ligans medlemmar ser dina resultat. Webbläsaren minns din senaste liga. Vid röstinmatning kan webbläsarens taltjänst behandla ljud. Partyspel fungerar även utan konto."
     },
     "terms": {
       "li1": "Fuska, manipulera poäng eller använda automatiserade bottar.",
@@ -292,8 +291,7 @@
       "s3Title": "3. Användaruppförande",
       "s4Title": "4. Immateriella rättigheter",
       "title": "Användarvillkor",
-      "dartbotTraining": "Dartbot-motståndare simuleras för träning. De visade snitten är ungefärliga trepilssnitt för vanlig 501 med dubbel ut och beskriver svårighetsgraden, inte garanterade resultat eller en poängregel för träningsläget. Dessa pass är inte onlinematcher mot riktiga personer.",
-      "x01Training": "I X01 registrerar du dina kast mot Dartbot. Resultatet påverkar inte ligan. Uppläsarrösten är skapad av användare."
+      "dartbotTraining": "Dartbot-motståndare simuleras för träning. De visade snitten är ungefärliga trepilssnitt för vanlig 501 med dubbel ut och beskriver svårighetsgraden, inte garanterade resultat eller en poängregel för träningsläget. Dessa pass är inte onlinematcher mot riktiga personer."
     }
   },
   "match": {
@@ -659,11 +657,6 @@
         "badge": "Taktisk duell",
         "description": "Tvåspelarläge där ni låser rutor med smart boardkontroll och exakt checkout-spel.",
         "title": "Tic-Tac-Toe Darts"
-      },
-      "x01": {
-        "badge": "X01",
-        "title": "X01 mot Dartbot",
-        "description": "Spela 301 eller 501 mot Dartbot. Välj nivå och gå först till noll."
       }
     },
     "kicker": "Välj träningsläge",
@@ -1160,137 +1153,16 @@
     "sideView": "Snett från sidan",
     "lastThrow": "Dartbots senaste tur."
   },
-  "x01": {
-    "setupTitle": "Din match. Dina regler.",
-    "setupDescription": "Spela 301 eller 501 mot Dartbot. Välj nivå och gå först till noll.",
-    "matchSettings": "Matchinställningar",
-    "playerName": "Spelarnamn",
-    "startScore": "Startpoäng",
-    "customScore": "Egen startpoäng",
-    "scoreRange": "Välj ett heltal från 2 till 10 001.",
-    "inRule": "Ingångsregel",
-    "outRule": "Avslutsregel",
-    "format": "Matchformat",
-    "legsPerSet": "Legs för att vinna ett set",
-    "legsToWin": "Legs för att vinna",
-    "setsToWin": "Sets för att vinna",
-    "starter": "Första kastet",
-    "nextStarter": "Nästa leg börjar",
-    "pace": "Kasttempo",
-    "broadcastSettings": "Sändningsinställningar",
-    "rulesHelp": "Double innebär dubbel eller bullseye. Master innebär dubbel, trippel eller bullseye. Bust nollställer hela omgången, även ingången. Först till valt antal legs eller sets vinner; ingen extra regel om två i marginal.",
-    "sound": "Kastljud och publikljud",
-    "hints": "Checkout-förslag",
-    "caller": "Uppläsare",
-    "callers": {
-      "off": "Av",
-      "russBray": "Russ Bray"
-    },
-    "callerHelp": "Läser upp poängen för varje omgång och inleder varje ben med ”game on”.",
-    "startMatch": "Starta match",
-    "physicalBoard": "Spela på din egen darttavla. Registrera poängen här. Matchen finns bara i den här fliken.",
-    "you": "Du",
-    "firstTo": "Först till {{count}}",
-    "sets": "Sets",
-    "legs": "Legs",
-    "paused": "Pausad",
-    "matchOver": "Matchen är slut",
-    "legOver": "Leget är slut",
-    "bust": "Bust",
-    "yourTurn": "Din tur",
-    "scoreboard": "Matchens resultattavla",
-    "averageShort": "SNITT",
-    "remaining": "Kvarvarande poäng",
-    "notIn": "Inte inne",
-    "legNumber": "Leg {{number}}",
-    "yourVisit": "Din omgång",
-    "entryNeeded": "Ingång krävs: {{rule}}",
-    "checkout": "Checkout",
-    "noCheckout": "Ingen checkout",
-    "dartsLeft": "{{count}} pilar kvar",
+  "dartControls": {
     "inputMode": "Poänginmatning",
-    "wholeVisit": "Hel omgång",
-    "perDart": "Per pil",
     "visitScore": "Omgångspoäng",
-    "record": "Registrera",
-    "checkoutDarts": "Pilar för checkout",
-    "invalidVisit": "Omgången är inte möjlig med dessa regler. Kontrollera summan och antalet pilar för checkout, eller registrera varje pil.",
-    "multiplier": "Multiplikator",
+    "undo": "Ångra",
     "single": "Enkel",
     "double": "Dubbel",
     "triple": "Trippel",
+    "multiplier": "Multiplikator",
     "bull": "Bull",
-    "bustDescription": "Bust. Poängen återställs till början av omgången.",
-    "visitRecorded": "{{score}} poäng.",
-    "upNext": "{{name}} härnäst",
-    "checkoutRecorded": "Checkout på {{score}}. Du vann leget!",
-    "undo": "Ångra",
-    "nextLeg": "Nästa leg",
-    "botTurn": "Dartbots tur",
-    "broadcastBoard": "Dartbots tavla",
-    "pause": "Pausa match",
-    "resume": "Fortsätt",
-    "mute": "Stäng av ljud",
-    "unmute": "Slå på ljud",
-    "fullscreen": "Helskärm",
-    "exitFullscreen": "Avsluta helskärm",
-    "fullscreenUnavailable": "Helskärm stöds inte i den här webbläsaren. Matchvyn fyller fortfarande sidan.",
-    "bullOff": "Kasta om bullen",
-    "bullInstructions": "Kasta en pil mot bullen på din egen tavla och markera träffen här. Sedan kastar Dartbot. Bullseye slår yttre bull; annars vinner den närmaste.",
-    "bullTie": "Lika. Båda kastar igen.",
-    "startsResult": "{{name}} börjar kasta.",
-    "markBull": "Markera var din pil träffade tavlan.",
-    "throwAgain": "Kasta igen",
-    "legWinner": "{{name}} vinner leget",
-    "pauseDescription": "Matchen är pausad. Dartbot pausar även när fliken är dold.",
-    "matchWinner": "{{name}} vinner matchen",
-    "matchStats": "Matchstatistik",
-    "average": "Snitt per tre pilar",
-    "rematch": "Revansch",
-    "changeSettings": "Ändra inställningar",
-    "leaveTitle": "Lämna matchen?",
-    "leaveDescription": "Träningsmatchen finns i tillfälligt minne. Dina framsteg försvinner när du lämnar sidan.",
-    "keepPlaying": "Spela vidare",
-    "leaveMatch": "Lämna match",
-    "entry": {
-      "straight": "Straight in",
-      "double": "Double in",
-      "master": "Master in"
-    },
-    "finish": {
-      "straight": "Straight out",
-      "double": "Double out",
-      "master": "Master out"
-    },
-    "formats": {
-      "legs": "Legs",
-      "sets": "Sets"
-    },
-    "starters": {
-      "human": "Du",
-      "bot": "Dartbot",
-      "random": "Slumpa",
-      "bull": "Kasta om bullen"
-    },
-    "nextStarters": {
-      "alternate": "Växelvis",
-      "winner": "Legvinnaren",
-      "loser": "Legförloraren"
-    },
-    "paces": {
-      "match": "Matchtempo",
-      "quick": "Snabbt",
-      "relaxed": "Lugnt"
-    },
-    "stats": {
-      "legsWon": "Vunna legs",
-      "bestVisit": "Bästa omgång",
-      "highestCheckout": "Högsta checkout",
-      "oneEighties": "180-kast"
-    },
-    "invalidRules": "Startpoängen kan inte spelas ut med valda ingångs- och avslutsregler. Ändra poängen eller reglerna.",
-    "removeDarts": "Ta ut pilarna för att fortsätta",
-    "throwBull": "Kasta en pil mot bull"
+    "fullscreenUnavailable": "Helskärm stöds inte i den här webbläsaren. Matchvyn fyller fortfarande sidan."
   },
   "titan": {
     "games": "Partyspel",
@@ -1331,8 +1203,12 @@
       "count": "{{count}} spelare",
       "count_one": "{{count}} spelare",
       "hint": "Kryssa i vilka som spelar. Listan sparas på den här enheten och följer med till nästa spel.",
+      "recent": "Senaste spelare",
+      "tvHint": "Välj spelare i kastordning. Den här profilen minns namnen.",
+      "newName": "Nytt namn",
+      "deselect": "Avmarkera alla",
+      "forget": "Glöm alla namn",
       "active": "{{player}} spelar",
-      "solo": "X01 är för en spelare mot Dartbot. Ni är {{count}}.",
       "pair": "Högst två spelare. Ni är {{count}}.",
       "minimum": "Välj minst två spelare eller spela mot Dartbot.",
       "botSolo": "Välj en spelare för att möta Dartbot.",
@@ -1369,16 +1245,6 @@
     "draw": "Oavgjort",
     "roundWinner": "{{player}} vinner omgången!",
     "guideHint": "Tryck på ett tal för att se utgångar. Tryck på en markerad ruta för att ta den."
-  },
-  "xgame": {
-    "moreScores": "Fler",
-    "moreOptions": "Fler alternativ",
-    "quickScores": "Snabbval för poäng",
-    "deleteDigit": "Ta bort sista siffran",
-    "setWinner": "{{name}} vinner setet",
-    "nextSet": "Nästa set",
-    "oneDartLeft": "1 pil kvar",
-    "bullKeyboard": "Flytta pilen med piltangenterna. Tryck på Enter för att markera kastet."
   },
   "daily": {
     "autodarts": "Autodarts är redo. Du spelar utan kamera.",

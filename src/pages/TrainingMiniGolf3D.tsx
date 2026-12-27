@@ -20,7 +20,7 @@ import { AppLayout } from "@/components/AppLayout";
 import { Logo } from "@/components/Logo";
 import usePartyPlayers from "@/features/party/usePartyPlayers";
 import { setManualOverride } from "@/features/scoring/useBoard";
-import useX01Fullscreen from "@/hooks/useX01Fullscreen";
+import useGameFullscreen from "@/hooks/useGameFullscreen";
 import { Lobby, Panel } from "@/features/party/miniGolf/Panels";
 import GolfMatch from "@/features/party/miniGolf/GolfMatch";
 import { tours, adventure } from "@/features/party/miniGolf3d/adventure";
@@ -83,7 +83,7 @@ export default function TrainingMiniGolf3D() {
   const root = useRef(document.documentElement);
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<View | null>(null);
-  const { fullscreen, toggleFullscreen } = useX01Fullscreen(root);
+  const { fullscreen, toggleFullscreen } = useGameFullscreen(root);
   const owned = useRef(false);
   const start = (manual = false) => {
     setManualOverride(manual);
