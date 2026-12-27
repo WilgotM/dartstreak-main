@@ -1,0 +1,395 @@
+.mg-scene .mg-menu {
+  width: min(95%, 960px);
+  padding-top: max(env(safe-area-inset-top), 12px);
+}
+.mg-menu h1 {
+  width: clamp(174px, 29dvh, 315px);
+  margin-bottom: -9px;
+}
+.mg-menu .mg-choices {
+  padding: clamp(24px, 3.8dvh, 42px) clamp(14px, 3.3vw, 44px) 25px;
+}
+.mg-choices .mg-length,
+.mg-choices .mg-difficulty {
+  margin: 0 auto;
+  width: min(100%, 570px);
+  gap: clamp(6px, 1vw, 14px);
+}
+.mg-choices .mg-length {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.mg-length button,
+.mg-difficulty button {
+  min-height: clamp(44px, 5.6dvh, 62px);
+  font-size: clamp(17px, 2.1vw, 24px);
+}
+.mg-destinations {
+  margin-top: clamp(20px, 3dvh, 34px);
+}
+.mg-route,
+.mg-route > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mg-route {
+  margin: 0 auto 10px;
+}
+.mg-route h2 {
+  font-size: clamp(22px, 2.3vw, 29px);
+}
+.mg-route button {
+  min-height: 44px;
+  font-size: 18px;
+  padding: 3px 12px 0;
+  border-radius: 12px;
+}
+.mg-worlds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(152px, 46%), 1fr));
+  gap: 16px 12px;
+}
+.mg-worlds button {
+  position: relative;
+  border: 4px solid white;
+  padding: 0;
+  overflow: hidden;
+  font-size: clamp(18px, 2vw, 24px);
+  border-radius: 18px;
+}
+.mg-worlds button[aria-pressed="true"] {
+  border-color: #ffcb3d;
+}
+.mg-worlds button[data-current="true"] {
+  outline: 3px solid #377526;
+  outline-offset: 1px;
+}
+.mg-worlds button img {
+  width: 100%;
+  aspect-ratio: 1.55;
+  object-fit: cover;
+  transition: transform 0.35s var(--ease);
+}
+.mg-worlds button strong {
+  display: block;
+  position: relative;
+  background: inherit;
+  font-weight: 830;
+  padding: 0.32em 0 0.11em;
+}
+.mg-worlds button span {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  height: 29px;
+  width: 29px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  font-weight: 850;
+  border-radius: 50%;
+  background: #ffcf37;
+  color: #613a06;
+  border: 2px solid white;
+  box-shadow: 0 2px 3px #14253f66;
+}
+@media (hover: hover) {
+  .mg-worlds button:hover img {
+    transform: scale(1.08);
+  }
+}
+.mg-choices .mg-pick {
+  margin-top: 12px;
+  font-size: 20px;
+}
+.mg-menu .mg-choices h3 {
+  margin: 2px auto 12px;
+  font-size: 21px;
+}
+.mg-menu .mg-choices .mg-description {
+  font-size: 17px;
+  margin: 17px auto 12px;
+  min-height: 0;
+}
+.mg-choices .mg-go {
+  min-height: 54px;
+  width: min(100%, 320px);
+  font-size: 25px;
+}
+.mg-stops {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.mg-stops button {
+  flex: 1 1 88px;
+  min-height: 58px;
+  border-radius: 12px;
+  background: white;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 750;
+  box-shadow: 0 3px #c8daa4;
+}
+.mg-stops button[aria-pressed="true"] {
+  background: #ffcb3d;
+  color: #613a06;
+  box-shadow: 0 3px #dc9527;
+}
+.mg-stops img {
+  width: 100%;
+  height: 50px;
+  object-fit: cover;
+}
+.mg-stops span {
+  display: block;
+  padding: 4px 1px 2px;
+}
+.mg-stops button:only-child {
+  position: relative;
+  cursor: default;
+}
+.mg-stops button:only-child img {
+  height: 84px;
+  object-position: 50% 53%;
+}
+.mg-stops button:only-child span {
+  position: absolute;
+  bottom: 6px;
+  left: 8px;
+  padding: 5px 9px 2px;
+  border-radius: 8px;
+  background: #fffbea;
+  color: #295e25;
+  font-size: 20px;
+}
+.mg-stops + .mg-course-list {
+  max-height: clamp(155px, 100dvh - 409px, 385px);
+}
+.mg-course-list[data-world="candy"] {
+  --edge: #bf3171;
+  --grass: #ff7aae;
+  --lane: #ffd3d7;
+}
+.mg-course-list[data-world="desert"] {
+  --edge: #a84b28;
+  --grass: #fa9f31;
+  --lane: #ffe380;
+}
+.mg-course-list[data-world="neon"] {
+  --edge: #252264;
+  --grass: #9151fa;
+  --lane: #69f3ff;
+}
+.mg-match[data-world="candy"] {
+  --box: #52204e;
+  --mark: #ffdb91;
+  --active: #9e2764;
+  --faint: #ffe1ed;
+}
+.mg-match[data-world="desert"] {
+  --box: #532c26;
+  --mark: #ffe896;
+  --active: #924423;
+  --faint: #ffe9cf;
+}
+.mg-match[data-world="candy"] .mg-play {
+  background: #ffc9ea url("/mini-golf/candy-bg.svg") center/100% 100% no-repeat;
+}
+.mg-match[data-world="desert"] .mg-play {
+  background: #ffc56f url("/mini-golf/desert-bg.svg") center/100% 100% no-repeat;
+}
+.mg-match[data-world="candy"] .mg-controls,
+.mg-match[data-world="desert"] .mg-controls {
+  background: var(--box);
+}
+.mg-card th[data-world="candy"] {
+  color: #ffb5d8;
+}
+.mg-card th[data-world="desert"] {
+  color: #ffce86;
+}
+.mg-card th[data-world="neon"] {
+  color: #92f4ff;
+}
+.mg-travel {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  animation: mg-cross 1.9s var(--ease) both;
+  background: var(--box);
+  pointer-events: none;
+}
+.mg-travel img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: mg-fly 1.9s var(--ease) both;
+}
+.mg-travel > div {
+  position: relative;
+  text-align: center;
+  align-self: end;
+  width: 100%;
+  padding: 12vh 0 8vh;
+  background: linear-gradient(transparent, #0b0c3dd9);
+  animation: mg-arrive 0.55s var(--ease) both;
+}
+.mg-travel span {
+  font-size: clamp(18px, 2vw, 32px);
+  font-weight: 680;
+}
+.mg-travel strong {
+  display: block;
+  font-size: clamp(46px, 8vw, 114px);
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-weight: 900;
+  text-shadow: 0 0.06em #1c2452;
+}
+@keyframes mg-fly {
+  from {
+    transform: scale(1.4) translateY(8%);
+  }
+  65% {
+    transform: scale(1.02);
+  }
+  to {
+    transform: scale(1.12);
+  }
+}
+@keyframes mg-cross {
+  from {
+    opacity: 0;
+  }
+  13%,
+  76% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes mg-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(50px);
+  }
+}
+@media (max-width: 780px) {
+  .mg-scene .mg-menu {
+    padding-top: max(44px, env(safe-area-inset-top));
+    width: min(96%, 540px);
+  }
+  .mg-menu h1 {
+    width: clamp(158px, 42vw, 210px);
+  }
+  .mg-menu .mg-choices {
+    padding: 23px 10px 19px;
+  }
+  .mg-worlds {
+    gap: 13px 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .mg-worlds button {
+    border-radius: 14px;
+    font-size: 18px;
+  }
+  .mg-worlds button img {
+    aspect-ratio: 2;
+  }
+  .mg-worlds button span {
+    width: 25px;
+    height: 25px;
+    font-size: 16px;
+  }
+  .mg-length button,
+  .mg-difficulty button {
+    font-size: clamp(15px, 4.4vw, 19px);
+  }
+  .mg-route {
+    gap: 6px;
+  }
+  .mg-route button {
+    font-size: 16px;
+    padding-inline: 9px;
+  }
+  .mg-menu .mg-choices h3 {
+    font-size: 19px;
+  }
+  .mg-menu .mg-choices .mg-description {
+    font-size: 16px;
+    margin: 14px auto 8px;
+  }
+  .mg-choices .mg-go {
+    min-height: 48px;
+    width: 84%;
+    font-size: 22px;
+  }
+  .mg-stops button {
+    flex-basis: 40%;
+  }
+  .mg-stops img {
+    height: 34px;
+  }
+  .mg-stops button:only-child img {
+    height: 65px;
+  }
+  .mg-stops + .mg-course-list {
+    max-height: clamp(144px, 100dvh - 412px, 370px);
+  }
+  .mg-match[data-world="candy"] .mg-play,
+  .mg-match[data-world="desert"] .mg-play {
+    background-size: 140% 100%;
+  }
+}
+.mg-match:is([data-world="candy"], [data-world="desert"]) .mg-aim svg > circle:first-child {
+  fill: #361d46;
+  fill-opacity: 0.27;
+}
+.mg-match:is([data-world="candy"], [data-world="desert"]) .mg-aim text {
+  stroke-width: 2;
+}
+.mg-flight {
+  position: absolute;
+  width: 100%;
+  height: 80%;
+  top: 0;
+  filter: drop-shadow(0 2px 3px #26164b66);
+  animation: mg-trail 1.4s both;
+}
+.mg-flight g {
+  offset-path: path("M-25 210Q177 -71 434 142");
+  animation: mg-drive 1s ease-out both;
+}
+.mg-flight path {
+  stroke-dashoffset: 500;
+  animation: mg-dashes 1s linear both;
+}
+@keyframes mg-dashes {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes mg-drive {
+  to {
+    offset-distance: 100%;
+  }
+}
+@keyframes mg-trail {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  22%,
+  64% {
+    opacity: 1;
+  }
+}

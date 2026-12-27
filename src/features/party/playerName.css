@@ -1,0 +1,10 @@
+.party-player-name {
+  line-height: 48px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 550;
+}
+:is(.party-name, .roster-person, .four-player, .lo-player-field, .x01-player) input:not(:focus) {
+  text-overflow: ellipsis;
+}

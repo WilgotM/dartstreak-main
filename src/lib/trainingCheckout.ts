@@ -60,7 +60,7 @@ const buildDartOptions = (): DartOption[] => {
   return options;
 };
 
-const DART_OPTIONS = buildDartOptions();
+export const DART_OPTIONS = buildDartOptions();
 
 const routeEase = (route: DartOption[]): number => route.reduce((sum, option) => sum + option.easeWeight, 0);
 

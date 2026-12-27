@@ -1,0 +1,129 @@
+import { useLayoutEffect, useId, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { ChevronRight, X } from "lucide-react";
+import {
+  boardAvailable,
+  selectBoard,
+  useBoardState,
+  validAddress,
+} from "./useBoard";
+import "./board.css";
+
+export function BoardControls({ guest = false }: { guest?: boolean }) {
+  const { t } = useTranslation();
+  const id = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { host, mode, status, darts } = useBoardState();
+  const [address, setAddress] = useState(host);
+  const [open, setOpen] = useState(false);
+  useLayoutEffect(() => {
+    if (open) dialog.current?.showModal();
+  }, [open]);
+  if (!boardAvailable) return null;
+  const manual = mode === "manual";
+  const message = {
+    ready: t("scoring.ready"),
+    offline: t("scoring.offline"),
+    stopped: t("scoring.stopped"),
+    connecting: t("scoring.connecting"),
+    calibrating: t("scoring.calibrating"),
+    takeout: t("scoring.takeout"),
+    unknown: t("scoring.unknown"),
+  }[status];
+  return (
+    <>
+      <button
+        type="button"
+        className={guest ? "board-menu" : "account-row"}
+        aria-haspopup="dialog"
+        onClick={() => {
+          setAddress(host);
+          setOpen(true);
+        }}
+      >
+        <span>{t("scoring.name")}</span>
+        <span
+          className="board-value"
+          data-connected={!manual && status === "ready"}
+        >
+          {manual ? t("scoring.off") : message}
+          <ChevronRight aria-hidden size={18} />
+        </span>
+      </button>
+      {open && (
+        <dialog
+          className="board-dialog"
+          ref={dialog}
+          aria-labelledby={id}
+          onClose={() => setOpen(false)}
+        >
+          <div className="board-panel">
+            <header>
+              <h2 id={id}>{t("scoring.title")}</h2>
+              <button
+                type="button"
+                aria-label={t("common.close")}
+                onClick={() => dialog.current?.close()}
+              >
+                <X size={20} />
+              </button>
+            </header>
+            <div className="board-readout" role="status">
+              <span>{manual ? t("scoring.manual") : message}</span>
+              {!manual && (
+                <strong>{darts.map((d) => d.label).join("  ") || "–"}</strong>
+              )}
+            </div>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                if (validAddress(address.trim()))
+                  selectBoard("board", address.trim());
+              }}
+            >
+              <label>
+                {t("scoring.address")}
+                <input
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  value={address}
+                  onChange={(event) => setAddress(event.target.value)}
+                />
+              </label>
+              <p>
+                {!validAddress(address.trim())
+                  ? t("scoring.invalid")
+                  : !manual && status === "offline"
+                    ? t("scoring.help")
+                    : !manual && status === "stopped"
+                      ? t("scoring.stoppedHelp")
+                      : t("scoring.hint")}
+              </p>
+              <button
+                type="submit"
+                className="pill"
+                disabled={!validAddress(address.trim())}
+              >
+                {manual ? t("scoring.connect") : t("scoring.reconnect")}
+              </button>
+            </form>
+            {!manual && (
+              <button
+                type="button"
+                className="ghost-pill"
+                onClick={() => {
+                  selectBoard("manual");
+                  dialog.current?.close();
+                }}
+              >
+                {t("scoring.forget")}
+              </button>
+            )}
+          </div>
+        </dialog>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,314 @@
+.rz-lives > button {
+  font-size: 17px;
+}
+.rz-game {
+  display: grid;
+  max-width: 1500px;
+  margin: clamp(24px, 5dvh, 68px) auto 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "face heading" "face controls" "face players" "history history";
+  grid-template-rows: auto auto 1fr auto;
+  align-items: start;
+  gap: 29px clamp(36px, 8vw, 104px);
+}
+.rz-heading {
+  grid-area: heading;
+}
+.rz-heading > div {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted-ink);
+  line-height: 1.2;
+}
+.rz-heading p {
+  color: var(--mint);
+}
+.rz-heading > div > span {
+  border-left: 1px solid var(--hairline);
+  padding-left: 11px;
+}
+.rz-heading .party-tool {
+  margin-left: auto;
+}
+.rz-heading h2 {
+  margin-top: 10px;
+}
+.rz-face {
+  grid-area: face;
+  width: min(100%, max(230px, 62svh));
+  justify-self: center;
+}
+.rz-face .dartbot-stage {
+  width: min(100%, 47dvh);
+}
+.rz-face .dartbot-board {
+  gap: 6px;
+}
+.rz-numbers {
+  display: grid;
+  gap: 9px;
+  margin-top: 22px;
+}
+.rz-numbers > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+.rz-numbers dt {
+  color: var(--muted-ink);
+  line-height: 1.3;
+  font-size: 14px;
+  max-width: 50%;
+  flex-shrink: 0;
+}
+.rz-numbers dd {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 11px;
+  text-align: right;
+  font-weight: 550;
+  line-height: 1.15;
+}
+.rz-numbers dd > span {
+  color: var(--signal);
+}
+.rz-numbers dd > span[data-new="true"] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rz-controls {
+  grid-area: controls;
+  text-align: center;
+  display: grid;
+  gap: 11px;
+}
+.rz-controls .pill {
+  min-height: 58px;
+  font-size: 18px;
+}
+.rz-controls > p,
+.rz-bot-turn p {
+  color: var(--muted-ink);
+  font-size: 14px;
+  margin-top: 8px;
+  line-height: 1.3;
+}
+.rz-danger-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.rz-danger-buttons button {
+  min-height: 55px;
+  background: var(--surface);
+  color: var(--signal);
+  border-radius: 16px;
+  font-size: 17px;
+  letter-spacing: -0.025em;
+  font-weight: 550;
+  padding: 8px;
+  line-height: 1.14;
+}
+.rz-bot-turn {
+  padding-block: 18px;
+  min-height: 125px;
+}
+.rz-bot-turn p {
+  color: var(--ink);
+  margin-top: 20px;
+  font-size: 16px;
+}
+.rz-players {
+  grid-area: players;
+}
+.rz-history {
+  grid-area: history;
+}
+.rz-history h3,
+.rz-players h3 {
+  font-weight: 550;
+  font-size: 17px;
+  letter-spacing: -0.025em;
+  margin-bottom: 10px;
+}
+.rz-players li,
+.rz-history li,
+.rz-history summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid var(--hairline);
+  padding-block: 10px;
+  min-height: 48px;
+  line-height: 1.3;
+}
+.rz-history li strong,
+.rz-players li strong,
+.rz-history summary strong {
+  font-weight: 520;
+}
+.rz-players [aria-current] strong {
+  color: var(--mint);
+}
+.rz-state,
+.rz-history li span,
+.rz-history summary span {
+  color: var(--muted-ink);
+  text-align: right;
+  margin-left: auto;
+  font-size: 14px;
+}
+.rz-state {
+  max-width: 42%;
+  flex-shrink: 0;
+}
+.rz-hearts {
+  display: inline-flex;
+  gap: 2px;
+  color: var(--mint);
+}
+.rz-hearts svg[fill="none"] {
+  color: var(--muted-ink);
+}
+.rz-players li > .party-dot {
+  width: 10px;
+  height: 10px;
+}
+.rz-history p {
+  color: var(--muted-ink);
+  font-size: 14px;
+}
+.rz-history details > p {
+  padding-bottom: 12px;
+}
+.rz-history summary {
+  cursor: pointer;
+  list-style: none;
+}
+.rz-history summary::-webkit-details-marker {
+  display: none;
+}
+.rz-history summary strong {
+  flex-shrink: 0;
+  max-width: 40%;
+}
+.rz-history summary svg {
+  color: var(--muted-ink);
+  transition: transform 0.18s;
+}
+.rz-history [open] summary svg {
+  transform: rotate(180deg);
+}
+.rz-history ul {
+  font-size: 14px;
+  padding: 0 0 16px 16px;
+}
+.rz-history li {
+  min-height: 40px;
+}
+
+@media (hover: hover) {
+  .rz-danger-buttons button:hover {
+    background: #342324;
+  }
+}
+@media (min-width: 801px) {
+  .rz-game,
+  .rz-controls .pill,
+  .rz-danger-buttons button {
+    font-size: clamp(18px, 1.55vw, 26px);
+  }
+  .rz-heading > div,
+  .rz-numbers dt,
+  .rz-controls > p,
+  .rz-bot-turn p {
+    font-size: clamp(16px, 1.25vw, 22px);
+  }
+}
+@media (max-width: 800px) and (orientation: portrait), (max-width: 680px) {
+  .party:has(.rz-game) {
+    max-width: 540px;
+  }
+  .rz-game {
+    margin-top: 9px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "heading" "face" "controls" "players" "history";
+    grid-template-rows: auto;
+    gap: 18px;
+  }
+  .rz-heading h2 {
+    margin-top: 1px;
+    font-size: clamp(26px, 6vw, 35px);
+  }
+  .rz-face {
+    width: 100%;
+  }
+  .rz-face .party-board,
+  .rz-face .dartbot-stage {
+    width: min(95%, max(225px, 37dvh));
+    margin: 0 auto;
+  }
+  .rz-face .dartbot-stage {
+    width: min(95%, max(210px, 32dvh));
+  }
+  .rz-face .dartbot-board {
+    gap: 5px;
+  }
+  .rz-face .dartbot-heading strong {
+    font-size: 14px;
+  }
+  .rz-numbers {
+    margin-top: 14px;
+    gap: 7px;
+  }
+  .rz-controls {
+    gap: 8px;
+  }
+  .rz-controls .pill {
+    min-height: 50px;
+    font-size: 17px;
+  }
+  .rz-controls > p {
+    margin-top: 5px;
+  }
+  .rz-danger-buttons button {
+    min-height: 49px;
+    font-size: 16px;
+  }
+  .rz-players {
+    margin-top: 7px;
+  }
+  .rz-bot-turn {
+    padding-block: 6px;
+    min-height: 86px;
+  }
+}
+@media (max-width: 370px) {
+  .rz-game {
+    gap: 13px;
+  }
+  .rz-heading > div {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .rz-heading > div > span {
+    padding-left: 7px;
+  }
+  .rz-state {
+    font-size: 13px;
+  }
+  .rz-hearts {
+    gap: 0;
+  }
+  .rz-hearts svg {
+    width: 12px;
+  }
+  .rz-players li {
+    gap: 7px;
+  }
+}

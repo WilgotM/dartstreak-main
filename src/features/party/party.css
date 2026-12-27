@@ -1,0 +1,631 @@
+.party {
+  --signal: #fa9288;
+  width: min(var(--content), 100% - var(--gutter) * 2);
+  margin-inline: auto;
+  outline: 0;
+  overflow-wrap: anywhere;
+}
+.party:not([data-stage="setup"]),
+.party[data-fullscreen="true"] {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+.party:not([data-stage="setup"]) {
+  width: min(1540px, 100% - clamp(12px, 3vw, 48px) * 2);
+}
+.party-toolbar,
+.party-tools,
+.party-tool,
+.party-label,
+.party-name,
+.party-color-toggle {
+  display: flex;
+  align-items: center;
+}
+.party-toolbar {
+  min-height: 78px;
+  gap: 20px;
+}
+.party-toolbar h1 {
+  font-size: 19px;
+  font-weight: 580;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+.party:not([data-stage="setup"]) .party-toolbar {
+  border-bottom: 1px solid var(--hairline);
+}
+.party-tools {
+  margin-left: auto;
+  gap: 24px;
+}
+.party-tools > .circle-button {
+  margin-right: -12px;
+}
+.party-tool {
+  color: var(--muted-ink);
+  gap: 7px;
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+.party-tool > svg {
+  width: 18px;
+  height: 18px;
+}
+.party-back {
+  margin-left: -5px;
+  gap: 3px;
+}
+.party-back > svg {
+  width: 21px;
+  height: 21px;
+}
+.party-error {
+  color: var(--signal);
+  font-size: 14px;
+}
+.party-rules[role="dialog"] {
+  max-width: 550px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  padding: clamp(20px, 4vw, 32px);
+  border-radius: 24px;
+  gap: 12px;
+}
+.party-rules h2 {
+  font-size: 24px;
+  line-height: 1.1;
+  padding-right: 32px;
+  letter-spacing: -0.04em;
+}
+.party-rules > button {
+  display: grid;
+  place-items: center;
+  top: 10px;
+  right: 10px;
+  width: 42px;
+  height: 42px;
+}
+.party-rules ol {
+  display: grid;
+  gap: 12px;
+  list-style: decimal;
+  padding-left: 20px;
+  font-size: 15px;
+}
+.party-rules li {
+  padding-left: 5px;
+}
+.party-rules li::marker {
+  color: var(--mint);
+}
+.party-rules p {
+  font-size: 15px;
+  color: var(--muted-ink);
+  line-height: 1.4;
+}
+.party-rules details {
+  border-top: 1px solid var(--hairline);
+  margin-top: 4px;
+  padding-top: 12px;
+}
+.party-rules summary {
+  color: var(--mint);
+  cursor: pointer;
+}
+.party-rules dt {
+  font-weight: 550;
+  margin-top: 12px;
+}
+.party-rules dd {
+  font-size: 14px;
+  color: var(--muted-ink);
+}
+
+.party-setup {
+  max-width: 990px;
+  margin: clamp(22px, 5dvh, 68px) auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(365px, 1fr);
+  align-items: start;
+  gap: clamp(40px, 8vw, 112px);
+}
+.party-intro > p {
+  margin-top: 17px;
+  color: var(--muted-ink);
+  font-size: 18px;
+  line-height: 1.45;
+  max-width: 380px;
+  text-wrap: pretty;
+}
+.party-illustration {
+  width: min(81%, 292px);
+  margin: clamp(32px, 5dvh, 62px) 0 0 5%;
+}
+.party-form {
+  display: grid;
+  gap: 23px;
+  min-width: 0;
+}
+.party-field {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+}
+.party-label {
+  justify-content: space-between;
+  gap: 8px;
+}
+.party-label .text-action {
+  margin-block: -11px;
+  font-size: 14px;
+}
+.party-field h2,
+.party-field label,
+.party-form .dartbot-setup legend {
+  color: var(--muted-ink);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.party-label > span,
+.party-field > p:not(.party-error) {
+  color: var(--muted-ink);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.party-label > span {
+  text-align: right;
+}
+.party-name {
+  background: var(--surface);
+  border-radius: 14px;
+  border: 1px solid transparent;
+  min-width: 0;
+  padding-right: 5px;
+}
+.party-name:focus-within {
+  border-color: var(--mint);
+}
+.party-name input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 10px 0 0;
+  font-size: 16px;
+  background: none;
+  color: var(--ink);
+  border: 0;
+  outline: 0;
+  box-shadow: none;
+}
+.party-name input:focus-visible {
+  box-shadow: none;
+}
+.party-name input:disabled {
+  opacity: 0.8;
+}
+.party-color-toggle {
+  gap: 4px;
+  padding-inline: 15px 11px;
+  color: var(--muted-ink);
+  min-height: 44px;
+}
+.party-color-toggle > span,
+.party-dot,
+.party-marker {
+  display: inline-block;
+  border-radius: 50%;
+  flex: none;
+}
+.party-color-toggle > span {
+  width: 19px;
+  height: 19px;
+}
+.party-dot {
+  width: 0.56em;
+  height: 0.56em;
+  vertical-align: middle;
+}
+.party-marker {
+  width: 23px;
+  height: 23px;
+  color: var(--canvas);
+  text-align: center;
+  line-height: 23px;
+  font-weight: 650;
+  font-size: 13px;
+}
+.party-palette[role="dialog"] {
+  background: var(--surface);
+  padding: 8px;
+  width: min(248px, 100vw - 24px);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  border-radius: 20px;
+  border: 1px solid var(--hairline);
+}
+.party-palette button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+}
+.party-palette button > span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--canvas);
+}
+.party-palette [aria-pressed="true"] > span {
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+}
+.party-segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  background: var(--surface);
+  padding: 4px;
+  border-radius: 16px;
+  gap: 4px;
+}
+.party-segments > button {
+  min-height: 44px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: -0.017em;
+  line-height: 1.16;
+}
+.party-segments > button[aria-pressed="true"] {
+  color: var(--canvas);
+  background: var(--mint);
+}
+.party-start.pill {
+  min-height: 54px;
+  margin-top: 7px;
+}
+
+/* Shared scoring face. Red is reserved for unsafe sectors, including their double and treble bands. */
+.party-board {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  user-select: none;
+}
+.party-board[role="button"] {
+  cursor: crosshair;
+  border-radius: 50%;
+}
+.party-sector {
+  fill: #27292f;
+}
+.party-sector:nth-of-type(even) {
+  fill: #42454c;
+}
+.party-sector path {
+  transition: fill 0.25s;
+}
+.party-sector path + path {
+  fill: #676b73;
+}
+.party-sector text {
+  fill: var(--ink);
+  font-size: 8.25px;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+.party-sector[data-red="true"] {
+  fill: #ee796e;
+}
+.party-sector[data-red="true"] path + path {
+  fill: #b94139;
+}
+.party-sector[data-red="true"] text {
+  fill: var(--signal);
+  font-weight: 720;
+}
+
+.party-bull {
+  max-width: min(1480px, 158svh);
+  margin: clamp(35px, 8dvh, 112px) auto 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 28px clamp(36px, 7vw, 98px);
+  align-items: center;
+  grid-template-areas: "face heading" "face control";
+}
+.party-bull-heading {
+  grid-area: heading;
+  align-self: end;
+}
+.party-bull-heading h2,
+.rz-heading h2,
+.ttt-result h2 {
+  font-size: clamp(31px, 4vw, 66px);
+  letter-spacing: -0.052em;
+  line-height: 1.08;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.party-bull-heading p,
+.party-bull-status p {
+  color: var(--muted-ink);
+  margin-top: 10px;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.party-bull-face {
+  grid-area: face;
+  width: min(100%, 64dvh);
+  justify-self: center;
+}
+.party-bull-control {
+  grid-area: control;
+  align-self: start;
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.party-bull-status h3 {
+  font-size: 24px;
+  font-weight: 570;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+.party-bull-status .party-dot,
+.rz-heading .party-dot {
+  margin: 0 0.45em 0.13em 0;
+}
+.party-bull-result {
+  color: var(--mint);
+}
+.party-bull-actions .pill {
+  width: 100%;
+}
+.party-bull-actions > div {
+  display: flex;
+  gap: 24px;
+}
+.party-bull-actions .pill + div {
+  margin-top: 10px;
+}
+.party-bull-ranking p {
+  font-size: 14px;
+  color: var(--muted-ink);
+  margin-bottom: 6px;
+}
+.party-bull-ranking li {
+  border-top: 1px solid var(--hairline);
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  padding-block: 9px;
+  gap: 10px;
+}
+.party-bull-ranking li strong {
+  font-weight: 550;
+  line-height: 1.2;
+}
+.party-bull-ranking li > span:last-child {
+  color: var(--muted-ink);
+  margin-left: auto;
+  text-align: right;
+  font-size: 14px;
+  flex: 0 0 auto;
+  max-width: 53%;
+}
+
+@media (hover: hover) {
+  .party-tool:not(:disabled):hover {
+    color: var(--ink);
+  }
+  .party-segments button[aria-pressed="false"]:hover {
+    background: #ffffff0a;
+  }
+}
+@media (min-width: 801px) and (max-height: 820px) {
+  .party-setup {
+    margin-top: 12px;
+  }
+  .party-form {
+    gap: 18px;
+  }
+  .party-toolbar {
+    min-height: 64px;
+  }
+  .party-illustration {
+    width: min(72%, 250px);
+    margin-top: 30px;
+  }
+}
+@media (max-width: 980px) {
+  .party-tools {
+    gap: 14px;
+  }
+  .party:not([data-stage="setup"]) .party-tools .party-tool span {
+    display: none;
+  }
+  .party:not([data-stage="setup"]) .party-tools > * {
+    min-width: 44px;
+    justify-content: center;
+  }
+}
+@media (max-width: 800px) {
+  .party:not(:has(.grid-play, .rz-game)) {
+    max-width: 540px;
+  }
+  .party-toolbar {
+    min-height: 52px;
+    gap: 6px;
+  }
+  .party-toolbar h1 {
+    font-size: 16px;
+  }
+  .party-tools {
+    gap: 7px;
+  }
+  .party:not([data-stage="setup"]) .party-tools {
+    gap: 0;
+    margin-right: -10px;
+  }
+  .party:not([data-stage="setup"]) .party-tools .circle-button {
+    margin-right: 0;
+  }
+  .party:not([data-stage="setup"]) .party-back {
+    width: 44px;
+    justify-content: center;
+    margin-left: -12px;
+    flex-shrink: 0;
+  }
+  .party-back span {
+    display: none;
+  }
+  .party-setup {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    margin-top: 10px;
+  }
+  .party-intro {
+    display: grid;
+    grid-template-columns: 1fr minmax(74px, 26%);
+    column-gap: 16px;
+  }
+  .party-intro h1 {
+    font-size: clamp(28px, 7.7vw, 36px);
+    align-self: end;
+  }
+  .party-intro p {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .party-illustration {
+    grid-area: 1 / 2 / span 2;
+    align-self: center;
+    width: 100%;
+    margin: 0;
+  }
+  .party-form {
+    gap: 17px;
+  }
+  .party-start.pill {
+    margin-top: 4px;
+    min-height: 50px;
+  }
+  .party-bull {
+    margin-top: 22px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "heading" "status" "face" "actions" "ranking";
+    gap: 15px;
+  }
+  .party-bull-heading,
+  .party-bull-status {
+    text-align: center;
+  }
+  .party-bull-heading h2 {
+    font-size: 30px;
+  }
+  .party-bull-heading p,
+  .party-bull-status p {
+    font-size: 14px;
+    margin-top: 5px;
+  }
+  .party-bull-face {
+    width: min(100%, max(260px, 44dvh));
+  }
+  .party-bull-control {
+    display: contents;
+  }
+  .party-bull-status {
+    grid-area: status;
+  }
+  .party-bull-status h3 {
+    font-size: 21px;
+  }
+  .party-bull-actions {
+    grid-area: actions;
+  }
+  .party-bull-actions > div {
+    justify-content: center;
+  }
+  .party-bull-ranking {
+    grid-area: ranking;
+  }
+}
+@media (max-width: 520px) {
+  .party-setup {
+    margin-top: 4px;
+    gap: 18px;
+  }
+  .party-form {
+    gap: 14px;
+  }
+  .party-name input {
+    height: 44px;
+  }
+  .party-field {
+    gap: 7px;
+  }
+  .party-label .text-action {
+    margin-right: -3px;
+  }
+  .party-toolbar {
+    min-height: 46px;
+  }
+  .party-form .dartbot-setup button[role="radio"],
+  .party-form .party-segments > button {
+    min-height: 40px;
+  }
+}
+@media (max-width: 360px) {
+  .party-intro {
+    column-gap: 10px;
+  }
+  .party-form .dartbot-setup button[role="radio"] {
+    padding-inline: 3px;
+    gap: 4px;
+  }
+  .party-form .dartbot-setup button[role="radio"] svg {
+    display: none;
+  }
+  .party-toolbar h1 {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 801px) {
+  .party-bull-heading p,
+  .party-bull-status p {
+    font-size: clamp(17px, 1.45vw, 24px);
+  }
+  .party-bull-status h3 {
+    font-size: clamp(24px, 2vw, 36px);
+  }
+}
+@media (max-height: 660px) {
+  .party:not([data-stage="setup"]) .party-toolbar {
+    min-height: 48px;
+  }
+}
+@media (min-width: 701px) and (max-height: 550px) {
+  .party[data-stage="match"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .party[data-stage="match"] > .board-trigger {
+    max-width: 160px;
+    margin-left: 16px;
+  }
+  .party[data-stage="match"] > :is(.grid-play, .rz-game, .party-error) {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+}

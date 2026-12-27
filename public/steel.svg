@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 310 300">
+<defs>
+<linearGradient id="ss" x2="0" y2="1">
+<stop offset="0" stop-color="#191919"/>
+<stop offset="0.12" stop-color="#858585"/>
+<stop offset="0.19" stop-color="#fff"/>
+<stop offset="0.24" stop-color="#acacac"/>
+<stop offset="0.39" stop-color="#474747"/>
+<stop offset="0.66" stop-color="#111"/>
+<stop offset="0.81" stop-color="#262626"/>
+<stop offset="0.95" stop-color="#777"/>
+<stop offset="1" stop-color="#222"/>
+</linearGradient>
+<g id="rib">
+<rect width="5.6" height="38" rx="1.5" fill="url(#ss)"/>
+<path d="M1 2v29" stroke="#fff" opacity=".29"/>
+</g>
+<g id="darts">
+<path fill="url(#ss)" d="M0 0L45 -3H91Q93 -11 121 -18H360V18H121Q93 11 91 3H45Z"/>
+<rect x="121" y="-17" width="355" height="34" fill="#121212"/>
+<use href="#rib" x="122" y="-19"/>
+<use href="#rib" x="129" y="-19"/>
+<use href="#rib" x="136" y="-19"/>
+<use href="#rib" x="143" y="-19"/>
+<use href="#rib" x="150" y="-19"/>
+<use href="#rib" x="157" y="-19"/>
+<use href="#rib" x="164" y="-19"/>
+<use href="#rib" x="171" y="-19"/>
+<use href="#rib" x="178" y="-19"/>
+<use href="#rib" x="185" y="-19"/>
+<use href="#rib" x="192" y="-19"/>
+<use href="#rib" x="199" y="-19"/>
+<use href="#rib" x="206" y="-19"/>
+<use href="#rib" x="213" y="-19"/>
+<use href="#rib" x="220" y="-19"/>
+<use href="#rib" x="227" y="-19"/>
+<use href="#rib" x="234" y="-19"/>
+<use href="#rib" x="241" y="-19"/>
+<use href="#rib" x="248" y="-19"/>
+<use href="#rib" x="255" y="-19"/>
+<use href="#rib" x="262" y="-19"/>
+<use href="#rib" x="269" y="-19"/>
+<use href="#rib" x="276" y="-19"/>
+<use href="#rib" x="283" y="-19"/>
+<use href="#rib" x="290" y="-19"/>
+<use href="#rib" x="297" y="-19"/>
+<use href="#rib" x="304" y="-19"/>
+<use href="#rib" x="311" y="-19"/>
+<use href="#rib" x="318" y="-19"/>
+<use href="#rib" x="325" y="-19"/>
+<use href="#rib" x="332" y="-19"/>
+<use href="#rib" x="339" y="-19"/>
+<use href="#rib" x="346" y="-19"/>
+<use href="#rib" x="353" y="-19"/>
+<use href="#rib" x="360" y="-19"/>
+<use href="#rib" x="367" y="-19"/>
+<use href="#rib" x="374" y="-19"/>
+<use href="#rib" x="381" y="-19"/>
+<use href="#rib" x="388" y="-19"/>
+<use href="#rib" x="395" y="-19"/>
+<use href="#rib" x="402" y="-19"/>
+<use href="#rib" x="409" y="-19"/>
+<use href="#rib" x="416" y="-19"/>
+<use href="#rib" x="423" y="-19"/>
+<use href="#rib" x="430" y="-19"/>
+<use href="#rib" x="437" y="-19"/>
+<use href="#rib" x="444" y="-19"/>
+<use href="#rib" x="451" y="-19"/>
+<use href="#rib" x="458" y="-19"/>
+<use href="#rib" x="465" y="-19"/>
+</g>
+</defs>
+<g transform="translate(24 228) rotate(-49)">
+<use href="#darts"/>
+<use href="#darts" x="42" y="52"/>
+<use href="#darts" x="15" y="104"/>
+</g>
+</svg>

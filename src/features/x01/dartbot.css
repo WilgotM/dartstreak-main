@@ -1,0 +1,224 @@
+/* Shared by the three training games. The board needs no render loop. */
+.dartbot-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+}
+.dartbot-scene > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.dartbot-scene > svg:last-child {
+  overflow: visible;
+}
+.dartbot-scene .dartbot-face {
+  max-width: none;
+}
+.dartbot-scene .dartbot-face > text {
+  display: none;
+}
+.dartbot-flight {
+  animation: dartbot-land cubic-bezier(0.27, 0.58, 0.47, 0.86) both;
+}
+.dartbot-contact {
+  animation: dartbot-impact 200ms ease-out both;
+}
+@keyframes dartbot-land {
+  0% {
+    opacity: 0;
+    transform: translate(69px, -7px) scale(1.7);
+  }
+  24% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+@keyframes dartbot-impact {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dartbot-flight,
+  .dartbot-contact {
+    animation: none;
+  }
+}
+
+.dartbot-setup,
+.dartbot-level,
+.dartbot-board,
+.dartbot-turn {
+  min-width: 0;
+  color: var(--ink, #f6f6f8);
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+.dartbot-setup > legend,
+.dartbot-level label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted-ink, #999b9f);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.dartbot-setup > [role="group"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  padding: 4px;
+  border-radius: 16px;
+  background: var(--surface, #1d1e22);
+}
+.dartbot-setup button[role="radio"] {
+  height: auto;
+  min-height: 44px;
+  padding: 8px;
+  gap: 8px;
+  border-radius: 12px;
+  color: var(--ink, #f6f6f8);
+  font-weight: 550;
+  line-height: 1.15;
+  white-space: normal;
+}
+.dartbot-setup button[role="radio"][data-state="on"] {
+  background: var(--mint, #a6dace);
+  color: #101113;
+}
+.dartbot-setup button svg,
+.dartbot-heading svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.dartbot-setup > .dartbot-level {
+  margin-top: 20px;
+}
+.dartbot-level button[role="combobox"] {
+  min-height: 48px;
+  height: auto;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  padding: 12px 14px;
+  background: var(--surface, #1d1e22);
+  border: 0;
+  border-radius: 14px;
+  color: inherit;
+  gap: 6px;
+  text-align: left;
+}
+.dartbot-level button[role="combobox"] > span {
+  display: block;
+  overflow: visible;
+  white-space: normal;
+}
+.dartbot-level button[role="combobox"] > svg {
+  flex: none;
+}
+.dartbot-level p {
+  margin-top: 8px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted-ink, #999b9f);
+}
+.dartbot-menu[role="listbox"] {
+  max-width: calc(100vw - 24px);
+  max-height: min(390px, var(--radix-select-content-available-height));
+  background: var(--surface, #1d1e22);
+  color: var(--ink, #f6f6f8);
+  border: 1px solid var(--hairline, #ffffff1a);
+  border-radius: 16px;
+}
+.dartbot-menu [role="option"] {
+  padding-block: 10px;
+  border-radius: 10px;
+  min-height: 42px;
+}
+.dartbot-menu [role="option"][data-highlighted] {
+  background: #ffffff0d;
+}
+.dartbot-menu [role="option"][data-state="checked"] {
+  color: var(--mint, #a6dace);
+}
+.dartbot-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.dartbot-heading strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.dartbot-heading svg {
+  color: var(--mint, #a6dace);
+}
+.dartbot-heading span,
+.dartbot-board p,
+.dartbot-scores span {
+  color: var(--muted-ink, #999b9f);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.dartbot-turn,
+.dartbot-board {
+  display: grid;
+  gap: 12px;
+}
+.dartbot-turn p {
+  font-size: 0.9375rem;
+}
+.dartbot-board[data-framed="true"] {
+  border-block: 1px solid var(--hairline, #ffffff1a);
+  padding-block: 18px;
+}
+.dartbot-board p {
+  text-align: center;
+}
+.dartbot-board p[data-active="true"] {
+  color: var(--mint, #a6dace);
+}
+.dartbot-stage {
+  position: relative;
+  width: min(92%, 380px);
+  aspect-ratio: 1;
+  margin: 4px auto;
+}
+.dartbot-scores {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+.dartbot-board .dartbot-scores {
+  margin-top: 14px;
+}
+.dartbot-scores li {
+  display: grid;
+  gap: 3px;
+  justify-items: center;
+  text-align: center;
+}
+.dartbot-scores li + li {
+  border-inline-start: 1px solid var(--hairline, #ffffff1a);
+}
+.dartbot-scores strong {
+  color: var(--ink, #f6f6f8);
+  font-weight: 570;
+  font-size: 1.25rem;
+  line-height: 1.25;
+}

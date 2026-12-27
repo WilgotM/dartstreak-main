@@ -30,8 +30,7 @@ const AlertDialogContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>
 >(({ className, ...props }, ref) => (
   <AlertDialogPortal>
-    <AlertDialogOverlay />
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4">
+    <AlertDialogOverlay className="flex items-center justify-center overflow-y-auto p-4">
       <AlertDialogPrimitive.Content
         ref={ref}
         className={cn(
@@ -40,7 +39,7 @@ const AlertDialogContent = React.forwardRef<
         )}
         {...props}
       />
-    </div>
+    </AlertDialogOverlay>
   </AlertDialogPortal>
 ));
 AlertDialogContent.displayName = AlertDialogPrimitive.Content.displayName;

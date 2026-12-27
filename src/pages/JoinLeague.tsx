@@ -1,96 +1,80 @@
-import { useCallback, useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
+import { useState, type FormEvent } from "react";
+import { Link, useParams, useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { supabase } from "@/integrations/supabase/client";
+import { ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
-import { Loader2 } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { parseInvite } from "@/features/leagues/model";
+import "@/styles/leagues.css";
 
 export default function JoinLeague() {
-    const { code } = useParams<{ code: string }>();
-    const { user, loading: authLoading } = useAuth();
-    const navigate = useNavigate();
-    const { t } = useTranslation();
-    const [joining, setJoining] = useState(false);
-
-    const joinLeague = useCallback(async () => {
-        if (!code || !user) return;
-
-        setJoining(true);
-
-        try {
-            // Find league by invite code
-            const { data: league, error: leagueError } = await supabase
-                .from("leagues")
-                .select("id, name")
-                .eq("invite_code", code.toUpperCase())
-                .single();
-
-            if (leagueError || !league) {
-                toast.error(t("dashboard.couldNotFindLeague"));
-                navigate("/dashboard");
-                return;
-            }
-
-            // Check if already a member
-            const { data: existingMember } = await supabase
-                .from("league_members")
-                .select("id")
-                .eq("league_id", league.id)
-                .eq("user_id", user.id)
-                .single();
-
-            if (existingMember) {
-                toast.info(t("dashboard.alreadyInLeague"));
-                navigate(`/league/${league.id}`);
-                return;
-            }
-
-            // Join the league
-            const { error: joinError } = await supabase
-                .from("league_members")
-                .insert({
-                    league_id: league.id,
-                    user_id: user.id,
-                });
-
-            if (joinError) {
-                toast.error(t("dashboard.couldNotJoinLeague"));
-                navigate("/dashboard");
-                return;
-            }
-
-            toast.success(t("dashboard.welcomeTo", { name: league.name }));
-            navigate(`/league/${league.id}`);
-        } catch (error) {
-            console.error("Join error:", error);
-            toast.error(t("dashboard.couldNotJoinLeague"));
-            navigate("/dashboard");
-        }
-    }, [code, user, navigate, t]);
-
-    useEffect(() => {
-        if (!authLoading && !user) {
-            // Store the invite code and redirect to auth
-            sessionStorage.setItem("pendingLeagueCode", code || "");
-            navigate("/auth");
-            return;
-        }
-
-        if (user && code && !joining) {
-            void joinLeague();
-        }
-    }, [authLoading, user, code, joining, navigate, joinLeague]);
-
-    return (
-        <AppLayout>
-            <div className="min-h-screen flex items-center justify-center">
-                <div className="app-surface rounded-3xl px-8 py-10 text-center">
-                    <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-4" />
-                    <p className="text-foreground text-lg">{t("common.loading")}</p>
-                </div>
-            </div>
-        </AppLayout>
+  const { code } = useParams();
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const client = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const join = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (busy) return;
+    const invite = parseInvite(
+      String(new FormData(e.currentTarget).get("code")),
     );
+    if (!invite) return toast.error(t("dashboard.enterInviteCode"));
+    setBusy(true);
+    try {
+      const { data: league, error } = await supabase
+        .from("leagues")
+        .select("id,name")
+        .ilike("invite_code", invite)
+        .eq("is_system", false)
+        .maybeSingle();
+      if (error) throw error;
+      if (!league) return toast.error(t("dashboard.couldNotFindLeague"));
+      const { error: joinError } = await supabase
+        .from("league_members")
+        .insert({ user_id: user!.id, league_id: league.id });
+      if (joinError && joinError.code !== "23505") throw joinError;
+      void client.invalidateQueries({ queryKey: ["leagues", user!.id] });
+      void client.invalidateQueries({
+        queryKey: ["standings", user!.id, league.id],
+      });
+      navigate("/league/" + league.id, { replace: true });
+    } catch {
+      toast.error(t("dashboard.couldNotJoinLeague"));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <AppLayout>
+      <section className="narrow-page season-form">
+        <Link to="/leagues" className="text-action">
+          <ChevronLeft size={17} />
+          {t("common.back")}
+        </Link>
+        <h1 className="page-title">{t("dashboard.joinLeague")}</h1>
+        <p className="subtle">{t("dashboard.enterInviteCode")}</p>
+        <form className="titan-form" onSubmit={join}>
+          <label className="field">
+            {t("dashboard.inviteCode")}
+            <input
+              name="code"
+              autoComplete="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              defaultValue={code}
+            />
+          </label>
+          <button className="pill" disabled={busy}>
+            {busy ? t("common.loading") : t("dashboard.joinButton")}
+          </button>
+        </form>
+      </section>
+    </AppLayout>
+  );
 }

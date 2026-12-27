@@ -1,0 +1,430 @@
+.league-view,
+.leagues-page {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 88px);
+  padding-top: clamp(54px, 8vh, 108px);
+}
+.league-hero {
+  position: relative;
+  min-height: 580px;
+}
+.league-copy {
+  position: relative;
+  z-index: 1;
+}
+.league-copy p {
+  color: var(--muted-ink);
+  font-size: 17px;
+}
+.league-copy p::first-letter {
+  text-transform: uppercase;
+}
+.league-copy h1 {
+  font-weight: 560;
+  font-size: clamp(48px, 5vw, 78px);
+  letter-spacing: -0.061em;
+  line-height: 1.01;
+  max-width: 5.7em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin: 15px 0;
+}
+.league-copy .pill {
+  margin-top: 15px;
+}
+.steel-darts {
+  position: absolute;
+  width: min(119%, 570px);
+  max-width: none;
+  left: -14%;
+  top: 274px;
+  transform: rotate(180deg);
+  pointer-events: none;
+  mask-image:
+    linear-gradient(0deg, #000 52%, transparent 98%),
+    linear-gradient(to right, #000 65%, transparent);
+  mask-composite: intersect;
+  animation: appear 0.7s var(--ease);
+}
+.league-board {
+  min-width: 0;
+  position: relative;
+}
+.league-board::before {
+  content: "";
+  position: absolute;
+  left: clamp(-44px, -3vw, -18px);
+  top: 0;
+  width: 1px;
+  min-height: 505px;
+  height: 100%;
+  background: var(--hairline);
+}
+.board-heading,
+.board-heading h2 a,
+.board-heading button,
+.panel-row,
+.league-line,
+.league-tools,
+.past-week,
+.previous summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.board-heading {
+  margin-bottom: 10px;
+}
+.board-heading h2 {
+  min-width: 0;
+  font-size: clamp(23px, 2.4vw, 32px);
+  font-weight: 620;
+  line-height: 1.16;
+  letter-spacing: -0.052em;
+}
+.board-heading h2 a {
+  justify-content: flex-start;
+  gap: 6px;
+  min-height: 44px;
+}
+.board-heading h2 span,
+.league-line span {
+  overflow-wrap: anywhere;
+}
+.board-heading h2 svg,
+.board-heading button,
+.league-line svg,
+.previous summary {
+  color: var(--muted-ink);
+}
+.board-heading button {
+  min-height: 44px;
+  font-size: 15px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.standings {
+  width: 100%;
+  font-size: clamp(16px, 1.3vw, 19px);
+  text-align: right;
+  table-layout: fixed;
+}
+.standings th {
+  font-size: 14px;
+  color: var(--muted-ink);
+  font-weight: 440;
+  border-bottom: 1px solid var(--hairline);
+  height: 52px;
+}
+.standings th:first-child {
+  width: 7%;
+}
+.standings th:nth-child(2) {
+  width: 40%;
+}
+.standings th:nth-child(3) {
+  width: 15%;
+}
+.standings :is(td, th):nth-child(-n + 2) {
+  text-align: left;
+}
+.standings td {
+  height: 64px;
+}
+.standings td:first-child {
+  color: var(--muted-ink);
+}
+.standings .lead-score,
+.standings .is-self a {
+  font-weight: 620;
+}
+.standings .is-self td,
+.standings .is-self small {
+  color: var(--mint);
+}
+.league-player {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.league-player a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-block: 10px;
+}
+.league-player small {
+  font-size: 12px;
+}
+.league-player button {
+  display: grid;
+  place-items: center;
+  color: var(--muted-ink);
+  height: 42px;
+  min-width: 32px;
+}
+.previous {
+  margin-top: 20px;
+  font-size: 15px;
+}
+.previous summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 48px;
+}
+.previous summary::-webkit-details-marker {
+  display: none;
+}
+.previous[open] svg {
+  transform: rotate(180deg);
+}
+.past-week {
+  min-height: 44px;
+}
+.past-week span:first-child {
+  color: var(--muted-ink);
+  white-space: nowrap;
+}
+.past-week span:nth-child(2) {
+  margin-left: auto;
+  overflow-wrap: anywhere;
+}
+.score-reveal {
+  animation: rise 0.4s var(--ease);
+}
+.score-reveal h1 {
+  color: var(--mint);
+  font-weight: 510;
+  font-size: clamp(64px, 8vw, 100px);
+}
+.score-reveal h1 span {
+  font-size: 0.55em;
+}
+.league-tools {
+  margin-top: 29px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.league-groups {
+  display: grid;
+  gap: 42px;
+}
+.league-groups h2 {
+  color: var(--muted-ink);
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+.league-line {
+  border-top: 1px solid var(--hairline);
+  padding-block: 18px;
+  font-size: 22px;
+  font-weight: 550;
+  letter-spacing: -0.038em;
+}
+.league-line small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted-ink);
+  margin-top: 4px;
+  letter-spacing: -0.01em;
+}
+.panel-row {
+  gap: 16px;
+}
+.league-panel[role="dialog"] {
+  border-radius: 24px;
+  padding: 28px;
+  gap: 25px;
+  background: #1b1c20;
+  max-width: 435px;
+  max-height: min(86dvh, 810px);
+  overflow: auto;
+}
+.league-panel h2 {
+  font-size: 24px;
+  letter-spacing: -0.045em;
+}
+.league-panel small,
+.panel-row small,
+.league-panel dt {
+  font-size: 14px;
+  color: var(--muted-ink);
+}
+.league-panel dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 9px;
+  font-size: 14px;
+}
+.league-panel dd {
+  text-align: right;
+}
+.seasons-list {
+  max-height: 155px;
+  overflow: auto;
+}
+.seasons-list a {
+  padding-block: 10px;
+}
+.invite-value {
+  font-size: 28px;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  user-select: all;
+}
+.danger-link {
+  justify-self: start;
+  color: #ff9596;
+}
+.pill.danger {
+  background: #ff9596;
+}
+.season-form .text-action {
+  justify-self: start;
+}
+@media (hover: hover) {
+  .league-line:hover,
+  .league-player a:hover,
+  .previous summary:hover,
+  .board-heading a:hover,
+  .board-heading button:hover,
+  .league-player button:hover {
+    color: var(--mint);
+  }
+}
+@media (min-width: 901px) {
+  .league-view {
+    overflow: visible;
+  }
+  .titan-shell:has(.league-view) {
+    overflow: clip;
+  }
+}
+@media (max-width: 900px) {
+  .league-view,
+  .leagues-page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    padding-top: 25px;
+    max-width: 590px;
+  }
+  .league-board::before {
+    display: none;
+  }
+  .league-hero {
+    min-height: 185px;
+  }
+  .league-copy {
+    max-width: 65%;
+  }
+  .league-copy h1 {
+    font-size: clamp(38px, 11vw, 56px);
+    max-width: 5.7em;
+    margin: 10px 0 7px;
+    line-height: 1.04;
+    letter-spacing: -0.054em;
+  }
+  .league-copy p {
+    font-size: 15px;
+  }
+  .league-copy .pill {
+    font-size: 15px;
+    min-height: 45px;
+    padding-inline: 23px;
+    margin-top: 14px;
+  }
+  .steel-darts {
+    width: min(73vw, 380px);
+    left: auto;
+    right: calc(-1 * var(--gutter));
+    top: -85px;
+    transform: translateX(24%);
+    mask-image: linear-gradient(to bottom, transparent 1%, black 24%);
+  }
+  .titan-shell:has(.league-view) {
+    overflow: clip;
+  }
+  .score-reveal h1 {
+    font-size: 65px;
+  }
+  .standings td {
+    height: 48px;
+  }
+  .board-heading {
+    margin: 0 0 3px;
+  }
+  .board-heading button {
+    font-size: 13px;
+  }
+  .standings th {
+    font-size: 13px;
+    height: 41px;
+  }
+  .league-tools .pill,
+  .league-tools .ghost-pill {
+    min-height: 46px;
+    padding-inline: 20px;
+    font-size: 15px;
+  }
+  .league-tools {
+    margin-top: 22px;
+  }
+  .leagues-page {
+    gap: 38px;
+  }
+  .league-groups {
+    gap: 30px;
+  }
+  .league-line {
+    font-size: 20px;
+    padding-block: 16px;
+  }
+  .league-player {
+    gap: 5px;
+  }
+}
+@media (min-width: 591px) and (max-width: 900px) {
+  .steel-darts {
+    right: 0;
+    transform: none;
+    top: -50px;
+    width: 320px;
+  }
+}
+@media (max-width: 460px) {
+  .standings {
+    font-size: 15px;
+  }
+  .standings th:nth-child(2) {
+    width: 37%;
+  }
+  .standings th:nth-child(3) {
+    width: 16%;
+  }
+  .previous {
+    margin-top: 8px;
+  }
+  .league-player button {
+    min-width: 24px;
+  }
+}
+@media (max-width: 360px) {
+  .standings th {
+    font-size: 11px;
+  }
+  .standings {
+    font-size: 14px;
+  }
+  .standings .league-player small {
+    display: none;
+  }
+  .board-heading h2 {
+    font-size: 20px;
+  }
+  .league-copy h1 {
+    font-size: 34px;
+  }
+}

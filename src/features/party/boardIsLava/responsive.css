@@ -1,0 +1,549 @@
+@media (max-width: 1050px) {
+  .lava-app {
+    --lava-left: max(14px, env(safe-area-inset-left));
+    --lava-right: max(14px, env(safe-area-inset-right));
+    --lava-top: max(14px, env(safe-area-inset-top));
+    --lava-bottom: max(14px, env(safe-area-inset-bottom));
+  }
+  .lava-menu {
+    --u: min(1.13dvh, 0.95vw);
+  }
+  .lava-turn {
+    min-width: 170px;
+  }
+  .lava-commands button {
+    padding-inline: 0.62em;
+  }
+}
+@media (max-height: 650px) {
+  .lava-app {
+    --lava-top: max(10px, env(safe-area-inset-top));
+    --lava-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .lava-match {
+    --hud: 0.77px;
+  }
+  .lava-turn {
+    border-radius: 11px;
+  }
+  .lava-turn p {
+    margin: 0.55em 0.75em 0.32em;
+  }
+  .lava-turn > span {
+    margin: 0 0.85em 0.54em;
+  }
+  .lava-menu {
+    padding-block: 14px;
+  }
+  .lava-scores button {
+    min-height: 46px;
+  }
+  .lava-scores {
+    gap: 4px;
+  }
+  .lava-notice {
+    padding: 18px;
+    max-width: 55%;
+  }
+  .lava-notice strong {
+    font-size: 24px;
+  }
+}
+@media (5/4 < aspect-ratio < 8/5) {
+  .lava-match {
+    --rail: min(20vw, calc(240 * var(--hud)));
+  }
+}
+@media (max-aspect-ratio: 5/4) {
+  .lava-app {
+    --lava-top: max(16px, env(safe-area-inset-top));
+    --lava-left: max(16px, env(safe-area-inset-left));
+    --lava-right: max(16px, env(safe-area-inset-right));
+    --lava-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .lava-menu {
+    --u: min(1.12vw, 1.08dvh);
+    width: min(92%, 780px);
+    padding-block: max(82px, calc(env(safe-area-inset-top) + 60px))
+      max(68px, calc(env(safe-area-inset-bottom) + 50px));
+  }
+  .lava-menu h1 {
+    width: min(86%, 62dvh);
+  }
+  .lava-menu > p {
+    font-size: clamp(19px, 3vw, 26px);
+    margin-block: 32px 25px;
+  }
+  .lava-brand {
+    right: 50%;
+    transform: translateX(50%);
+  }
+  .lava-levels strong {
+    font-size: clamp(17px, 3.8vw, 27px);
+  }
+  .lava-levels button {
+    border-radius: 15px;
+  }
+  .lava-gems {
+    height: clamp(23px, 5vw, 36px);
+  }
+  .lava-menu .lava-play {
+    margin-top: 32px;
+  }
+  .lava-turn {
+    width: min(48vw, 282px);
+  }
+  .lava-match {
+    --hud: clamp(0.85px, 0.1dvh, 1.14px);
+  }
+  .lava-match .lava-stage {
+    --upper: calc(var(--lava-top) + 137 * var(--hud));
+    --lower: calc(var(--lava-bottom) + max(128px, 141 * var(--hud)));
+    --diameter: min(80vw, 59dvh, max(0px, (100dvh - var(--upper) - var(--lower)) * 0.8));
+    padding-block: var(--upper) var(--lower);
+  }
+  .lava-scores {
+    bottom: calc(var(--lava-bottom) + max(64px, 72 * var(--hud)));
+    left: var(--lava-left);
+    right: var(--lava-right);
+    width: auto;
+    margin-inline: -3px;
+    max-height: none;
+    display: flex;
+    scroll-snap-type: x proximity;
+    gap: 8px;
+  }
+  .lava-scores li {
+    flex: 1 0 max(169px, calc(178 * var(--hud)));
+    scroll-snap-align: center;
+  }
+  .lava-scores li:only-child {
+    margin: auto;
+    flex: 0 1 266px;
+  }
+  .lava-scores button {
+    min-height: 49px;
+    gap: 0 7px;
+    padding: 4px 10px 5px 6px;
+  }
+  .lava-scores .lava-avatar {
+    width: 36px;
+    height: 36px;
+  }
+  .lava-dock {
+    right: var(--lava-right);
+    grid-template-columns: auto auto;
+    justify-content: center;
+  }
+  .lava-commands {
+    align-self: stretch;
+  }
+  .lava-slots > div button {
+    height: max(48px, calc(57 * var(--hud)));
+  }
+  .lava-feedback,
+  .lava-loss {
+    font-size: clamp(34px, 8.9vw, 85px);
+  }
+  .lava-handoff > div {
+    min-height: 22dvh;
+  }
+  .lava-notice {
+    max-width: min(460px, 87%);
+  }
+}
+@media (max-width: 580px) and (max-aspect-ratio: 5/4) {
+  .lava-app {
+    --lava-left: max(12px, env(safe-area-inset-left));
+    --lava-right: max(12px, env(safe-area-inset-right));
+    --lava-top: max(12px, env(safe-area-inset-top));
+    --lava-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .lava-menu h1 {
+    width: 100%;
+  }
+  .lava-menu > p {
+    max-width: 310px;
+    font-size: 20px;
+    line-height: 1.24;
+    margin: 28px auto 23px;
+  }
+  .lava-menu {
+    width: min(90%, 420px);
+  }
+  .lava-levels {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+  .lava-levels button {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 1fr 1fr;
+    column-gap: 6px;
+    row-gap: 2px;
+    text-align: left;
+    height: auto;
+    min-height: 67px;
+    padding: 12px 18px 9px;
+  }
+  .lava-levels button[aria-pressed="true"] {
+    transform: none;
+  }
+  .lava-gems {
+    grid-area: 1/2/3/3;
+    height: 28px;
+    gap: 2px;
+    margin: 0;
+  }
+  .lava-levels strong {
+    align-self: end;
+    font-size: 23px;
+  }
+  .lava-levels button > span:last-child {
+    align-self: start;
+    font-size: 16px;
+  }
+  .lava-menu .lava-play {
+    width: 100%;
+    margin-top: 26px;
+    font-size: 23px;
+  }
+  .lava-turn {
+    width: min(58vw, 230px);
+    min-width: 0;
+  }
+  .lava-turn strong {
+    font-size: 20px;
+  }
+  .lava-turn p {
+    margin: 0.55em 0.78em 0.4em;
+  }
+  .lava-turn > span {
+    margin: 0 0.92em 0.62em;
+  }
+  .lava-match .lava-tools .lava-icon:not(:last-child) {
+    display: none;
+  }
+  .lava-scores {
+    bottom: calc(var(--lava-bottom) + 114px);
+  }
+  .lava-dock {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+  .lava-slots {
+    gap: 7px;
+  }
+  .lava-slots > div {
+    flex: 1;
+  }
+  .lava-slots > div button {
+    flex: 1;
+    height: 49px;
+  }
+  .lava-slots .lava-icon {
+    width: 52px;
+  }
+  .lava-commands button {
+    flex: 1;
+    min-height: 45px;
+    font-size: 16px;
+    white-space: nowrap;
+    padding-inline: 5px;
+  }
+  .lava-commands button:first-child {
+    flex: 1.25;
+  }
+  .lava-dock:not(:has(.lava-commands)) {
+    max-width: 350px;
+    margin: auto;
+  }
+  .lava-match:not(:has(.lava-commands)) .lava-scores {
+    bottom: calc(var(--lava-bottom) + 59px);
+  }
+  .lava-match .lava-stage {
+    --upper: calc(var(--lava-top) + 124px);
+    --lower: calc(var(--lava-bottom) + 117px);
+  }
+  .lava-match:has(.lava-commands) .lava-stage {
+    --lower: calc(var(--lava-bottom) + 172px);
+  }
+  .lava-match:has(.lava-commands) :is(.lava-feedback, .lava-handoff, .lava-loss) {
+    bottom: 56px;
+  }
+  .lava-notice {
+    top: 46%;
+  }
+  .lava-panel {
+    padding: 22px 18px;
+    gap: 13px;
+  }
+  .lava-controls {
+    gap: 0;
+  }
+  .lava-quick,
+  .lava-panel > .lava-icon {
+    top: 13px;
+  }
+  .lava-panel > h2 {
+    font-size: 25px;
+  }
+  .lava-results .lava-result-actions {
+    flex-direction: column;
+  }
+  .lava-ranks {
+    font-size: 14px;
+  }
+  .lava-ranks th:first-child {
+    width: 41%;
+  }
+  .lava-ranks th:nth-child(3) {
+    width: 25%;
+  }
+}
+@media (max-height: 740px) and (max-width: 580px) {
+  .lava-menu h1 {
+    width: min(85%, 46dvh);
+  }
+  .lava-menu > p {
+    font-size: 17px;
+    margin-block: 15px;
+  }
+  .lava-levels button {
+    min-height: 58px;
+    padding-block: 9px 5px;
+  }
+  .lava-menu .lava-play {
+    margin-top: 20px;
+  }
+}
+@media (max-height: 625px) and (max-width: 580px) and (max-aspect-ratio: 5/4) {
+  .lava-menu {
+    padding-block: max(66px, calc(env(safe-area-inset-top) + 52px))
+      max(12px, env(safe-area-inset-bottom));
+  }
+  .lava-menu h1 {
+    width: min(79%, 38dvh);
+  }
+  .lava-menu > p {
+    margin-block: 11px;
+  }
+  .lava-levels {
+    gap: 8px;
+  }
+  .lava-levels strong {
+    font-size: 20px;
+  }
+  .lava-brand {
+    display: none;
+  }
+}
+@media (max-height: 550px) and (max-aspect-ratio: 5/4) {
+  .lava-turn > div {
+    height: 34px;
+  }
+  .lava-turn .lava-avatar {
+    width: 34px;
+    height: 34px;
+  }
+  .lava-turn p {
+    display: none;
+  }
+  .lava-turn > span {
+    margin: 7px 10px 5px;
+  }
+  .lava-match .lava-stage {
+    --upper: calc(var(--lava-top) + 68px);
+  }
+  .lava-menu {
+    padding-block: 66px 18px;
+  }
+  .lava-menu h1 {
+    width: min(56%, 28dvh);
+  }
+  .lava-menu > p {
+    font-size: 16px;
+    margin-block: 9px;
+  }
+  .lava-menu .lava-play {
+    margin-top: 15px;
+    min-height: 44px;
+  }
+  .lava-brand {
+    display: none;
+  }
+}
+@media (max-height: 520px) and (aspect-ratio > 5/4) {
+  .lava-menu {
+    --u: min(1.07dvh, 0.7vw);
+  }
+  .lava-menu h1 {
+    width: 66%;
+  }
+  .lava-menu > p {
+    font-size: 16px;
+    margin: 10px 0 8px;
+  }
+  .lava-levels button {
+    min-height: 73px;
+    gap: 4px;
+    border-radius: 10px;
+  }
+  .lava-levels strong {
+    font-size: 16px;
+  }
+  .lava-gems {
+    height: 19px;
+  }
+  .lava-menu .lava-play {
+    min-height: 44px;
+    margin-top: 16px;
+    font-size: 19px;
+  }
+  .lava-brand {
+    display: none;
+  }
+  .lava-match .lava-tools .lava-icon:not(:last-child) {
+    display: none;
+  }
+  .lava-turn {
+    min-width: 145px;
+  }
+  .lava-turn strong {
+    font-size: 18px;
+  }
+  .lava-turn p {
+    font-size: 14px;
+  }
+  .lava-match {
+    --rail: clamp(142px, 22vw, 198px);
+  }
+  .lava-scores button {
+    padding: 3px 8px;
+    min-height: 44px;
+  }
+  .lava-scores .lava-avatar {
+    display: none;
+  }
+  .lava-scores .lava-player-name,
+  .lava-scores .lava-lives {
+    grid-column: 1/3;
+  }
+  .lava-scores .lava-score {
+    font-size: 21px;
+  }
+  .lava-dock {
+    gap: 6px;
+  }
+  .lava-slots > div {
+    padding: 0;
+  }
+  .lava-slots > div button,
+  .lava-slots .lava-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .lava-commands button {
+    padding-inline: 0.5em;
+    font-size: 14px;
+  }
+  .lava-notice {
+    max-width: 46%;
+    width: 370px;
+    font-size: 15px;
+    gap: 9px;
+  }
+  .lava-results > div > img {
+    display: none;
+  }
+  .lava-results h1 {
+    font-size: 24px;
+  }
+  .lava-results > div > strong {
+    font-size: 44px;
+    margin-block: 4px;
+  }
+  .lava-results p {
+    font-size: 16px;
+  }
+  .lava-results .lava-best {
+    margin-top: 2px;
+  }
+  .lava-results .lava-ranks {
+    margin: 10px 0 12px;
+    font-size: 15px;
+  }
+  .lava-results .lava-ranks :is(th, td) {
+    padding-block: 6px;
+  }
+  .lava-results .text-action {
+    margin-top: 2px;
+  }
+}
+@media (max-width: 690px) and (aspect-ratio > 5/4) {
+  .lava-turn {
+    min-width: 129px;
+  }
+  .lava-match .lava-stage {
+    --diameter: min(63dvh, min(46vw, (100vw - 2 * (var(--rail) + var(--lava-right))) * 0.79));
+  }
+  .lava-dock {
+    gap: 4px;
+  }
+  .lava-commands button {
+    padding-inline: 0.34em;
+    font-size: 13px;
+  }
+  .lava-slots {
+    gap: 4px;
+  }
+}
+@media (max-width: 620px) and (aspect-ratio > 5/4) {
+  .lava-match .lava-stage {
+    --diameter: min(61dvh, (100vw - 2 * (var(--rail) + var(--lava-right)) - 34px) * 0.78);
+    padding-left: 34px;
+  }
+}
+@media (min-width: 460px) and (max-width: 580px) and (max-height: 550px) and (max-aspect-ratio: 5/4) {
+  .lava-dock {
+    flex-direction: row;
+  }
+  .lava-slots > div button,
+  .lava-slots .lava-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .lava-commands button {
+    font-size: 14px;
+  }
+  .lava-match:has(.lava-commands) .lava-scores {
+    bottom: calc(var(--lava-bottom) + 53px);
+  }
+  .lava-match:has(.lava-commands) .lava-stage {
+    --lower: calc(var(--lava-bottom) + 111px);
+  }
+  .lava-match:has(.lava-commands) :is(.lava-feedback, .lava-handoff, .lava-loss) {
+    bottom: 40px;
+  }
+}
+@media (max-width: 365px) {
+  .lava-editor {
+    padding-inline: 10px;
+  }
+  .lava-panel > h2 {
+    font-size: 22px;
+  }
+  .lava-controls .lava-quick {
+    top: 49px;
+    left: 18px;
+    right: auto;
+  }
+  .lava-controls > h2 {
+    margin-bottom: 49px;
+  }
+  .lava-commands button {
+    font-size: 14px;
+  }
+}

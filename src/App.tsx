@@ -1,98 +1,158 @@
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { BoardConnection } from "@/features/scoring/BoardConnection";
+import { Component, lazy, Suspense, useEffect, type ReactNode } from "react";
+import { tabs } from "@/navigation";
+import { AppLayout } from "@/components/AppLayout";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Outlet,
+  useLocation,
+} from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Suspense, lazy, useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/useAuth";
-import { ThemeProvider } from "@/components/ThemeProvider";
-import * as Sentry from "@sentry/react";
-import { trackPageView } from "@/lib/analytics";
+import Pending from "@/components/Pending";
 import CookieConsent from "@/components/CookieConsent";
-import ProfileCompletionGuard from "@/components/ProfileCompletionGuard";
-import { LoadingScreen } from "@/components/LoadingScreen";
+import { trackPageView } from "@/lib/analytics";
+import { clearReturnPath } from "@/lib/returnPath";
+import Index from "@/pages/Index";
 
-const queryClient = new QueryClient();
+import Account from "@/components/ProfileCompletionGuard";
+const Auth = lazy(() => import("@/pages/Auth"));
+const Leagues = lazy(tabs["/leagues"]);
+const League = lazy(() => import("@/pages/League"));
+const CreateLeague = lazy(() => import("@/pages/CreateLeague"));
+const JoinLeague = lazy(() => import("@/pages/JoinLeague"));
+const Profile = lazy(tabs["/profile"]);
+const Stats = lazy(tabs["/stats"]);
+const Training = lazy(tabs["/training"]);
+const TicTacToe = lazy(() => import("@/pages/TrainingTicTacToe"));
+const RedZone = lazy(() => import("@/pages/TrainingRedZone"));
+const LastOrders = lazy(() => import("@/pages/TrainingLastOrders"));
+const MiniGolf = lazy(() => import("@/pages/TrainingMiniGolf"));
+const Bowling = lazy(() => import("@/pages/TrainingBowling"));
+const MiniGolf3D = lazy(() => import("@/pages/TrainingMiniGolf3D"));
+const FourInARow = lazy(() => import("@/pages/TrainingFourInARow"));
+const FleetHunter = lazy(() => import("@/pages/TrainingFleetHunter"));
+const BoardIsLava = lazy(() => import("@/pages/TrainingBoardIsLava"));
+const X01 = lazy(() => import("@/pages/TrainingX01"));
+const Legal = lazy(() => import("@/pages/Legal"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
 
-const Index = lazy(() => import("./pages/Index"));
-const Auth = lazy(() => import("./pages/Auth"));
-const Dashboard = lazy(() => import("./pages/Dashboard"));
-const Leagues = lazy(() => import("./pages/Leagues"));
-const League = lazy(() => import("./pages/League"));
-const CreateLeague = lazy(() => import("./pages/CreateLeague"));
-const JoinLeaguePage = lazy(() => import("./pages/JoinLeaguePage"));
-const RestartLeague = lazy(() => import("./pages/RestartLeague"));
-const JoinLeague = lazy(() => import("./pages/JoinLeague"));
-const ProfilePage = lazy(() => import("./pages/ProfilePage"));
-const NotFound = lazy(() => import("./pages/NotFound"));
-const Legal = lazy(() => import("./pages/Legal"));
-const TrainingTicTacToe = lazy(() => import("./pages/TrainingTicTacToe"));
-const TrainingHub = lazy(() => import("./pages/TrainingHub"));
-const TrainingRedZone = lazy(() => import("./pages/TrainingRedZone"));
-const TrainingX01 = lazy(() => import("./pages/TrainingX01"));
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      retry: 1,
+      retryDelay: 600,
+      networkMode: "always",
+    },
+  },
+});
 
-const AnalyticsRouteTracker = () => {
-  const location = useLocation();
+class Boundary extends Component<
+  { children: ReactNode; fallback: ReactNode; pathname: string },
+  { failed: boolean; pathname: string }
+> {
+  state = { failed: false, pathname: this.props.pathname };
+  static getDerivedStateFromProps(
+    { pathname }: { pathname: string },
+    state: { pathname: string },
+  ) {
+    return pathname === state.pathname ? null : { pathname, failed: false };
+  }
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
 
+function AppRoutes() {
+  const { pathname } = useLocation();
+  const { t } = useTranslation();
   useEffect(() => {
-    trackPageView(`${location.pathname}${location.search}${location.hash}`);
-  }, [location.pathname, location.search, location.hash]);
-
-  return null;
-};
-
-const App = () => {
-  useEffect(() => {
-    if (localStorage.getItem("dartCursor") === "true") {
-      document.body.classList.add("dart-cursor");
-    }
-  }, []);
-
+    trackPageView(pathname);
+    if (!["/", "/auth", "/terms", "/privacy", "/contact"].includes(pathname))
+      clearReturnPath();
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return (
-    <div className="animate-app-enter">
-      <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark" disableTransitionOnChange>
-        <QueryClientProvider client={queryClient}>
-          <AuthProvider>
-            <TooltipProvider>
-              <Toaster />
-              <Sonner />
-              <ProfileCompletionGuard>
-                <BrowserRouter>
-                  <CookieConsent />
-                  <AnalyticsRouteTracker />
-                  <Sentry.ErrorBoundary fallback={<div className="flex min-h-[50vh] items-center justify-center p-4"><p className="text-muted-foreground">Something went wrong. Please reload the page.</p></div>}>
-                    <Suspense fallback={<LoadingScreen />}>
-                      <Routes>
-                        <Route path="/" element={<Index />} />
-                        <Route path="/auth" element={<Auth />} />
-                        <Route path="/dashboard" element={<Dashboard />} />
-                        <Route path="/leagues" element={<Leagues />} />
-                        <Route path="/leagues/create" element={<CreateLeague />} />
-                        <Route path="/leagues/join" element={<JoinLeaguePage />} />
-                        <Route path="/leagues/restart/:id" element={<RestartLeague />} />
-                        <Route path="/league/:id" element={<League />} />
-                        <Route path="/join/:code" element={<JoinLeague />} />
-                        <Route path="/profile" element={<ProfilePage />} />
-                        <Route path="/profile/:id" element={<ProfilePage />} />
-                        <Route path="/training" element={<TrainingHub />} />
-                        <Route path="/training/tic-tac-toe" element={<TrainingTicTacToe />} />
-                        <Route path="/training/red-zone" element={<TrainingRedZone />} />
-                        <Route path="/training/x01" element={<TrainingX01 />} />
-                        <Route path="/privacy" element={<Legal />} />
-                        <Route path="/terms" element={<Legal />} />
-                        <Route path="/contact" element={<Legal />} />
-                        <Route path="*" element={<NotFound />} />
-                      </Routes>
-                    </Suspense>
-                  </Sentry.ErrorBoundary>
-                </BrowserRouter>
-              </ProfileCompletionGuard>
-            </TooltipProvider>
-          </AuthProvider>
-        </QueryClientProvider>
-      </ThemeProvider>
-    </div>
+    <Boundary
+      pathname={pathname}
+      fallback={
+        <main className="error-view">
+          <h1>{t("titan.loadError")}</h1>
+          <button className="pill" onClick={() => location.reload()}>
+            {t("titan.retry")}
+          </button>
+        </main>
+      }
+    >
+      <Suspense fallback={<Pending />}>
+        <Routes>
+          <Route path="/auth" element={<Auth />} />
+          <Route
+            element={
+              <AppLayout>
+                <Outlet />
+              </AppLayout>
+            }
+          >
+            <Route path="/" element={<Index><Training /></Index>} />
+            <Route path="/training" element={<Training />} />
+            <Route element={<Account embedded />}>
+              <Route path="/dashboard" element={<Leagues home />} />
+              <Route path="/leagues" element={<Leagues />} />
+              <Route path="/profile/:id?" element={<Profile />} />
+              <Route path="/stats" element={<Stats />} />
+            </Route>
+          </Route>
+          <Route element={<Account />}>
+            <Route path="/leagues/create" element={<CreateLeague />} />
+            <Route path="/leagues/restart/:id" element={<CreateLeague />} />
+            <Route path="/leagues/join" element={<JoinLeague />} />
+            <Route path="/join/:code" element={<JoinLeague />} />
+            <Route path="/league/:id" element={<League />} />
+          </Route>
+          <Route element={<Training key={pathname} />}>
+            <Route path="/training/tic-tac-toe" element={<TicTacToe />} />
+            <Route path="/training/red-zone" element={<RedZone />} />
+            <Route path="/training/last-orders" element={<LastOrders />} />
+            <Route path="/training/mini-golf" element={<MiniGolf />} />
+            <Route path="/training/mini-golf-3d" element={<MiniGolf3D />} />
+            <Route path="/training/bowling" element={<Bowling />} />
+            <Route path="/training/4-in-a-row" element={<FourInARow />} />
+            <Route path="/training/fleet-hunter" element={<FleetHunter />} />
+            <Route path="/training/the-board-is-lava" element={<BoardIsLava />} />
+            <Route path="/training/x01" element={<X01 />} />
+          </Route>
+          {["/privacy", "/terms", "/contact"].map((path) => (
+            <Route key={path} path={path} element={<Legal />} />
+          ))}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </Boundary>
   );
-};
+}
 
-export default App;
+export default function App() {
+  return (
+    <BrowserRouter
+      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+    >
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <BoardConnection />
+          <AppRoutes />
+          <CookieConsent />
+          <Toaster />
+        </AuthProvider>
+      </QueryClientProvider>
+    </BrowserRouter>
+  );
+}

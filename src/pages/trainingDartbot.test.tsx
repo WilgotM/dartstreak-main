@@ -48,6 +48,8 @@ const startTicTacToe = async () => {
   await tick(2200);
   fireEvent.click(screen.getByRole("button", { name: "Start match" }));
 };
+const useClassicExpansion = () =>
+  fireEvent.click(screen.getByRole("button", { name: "Classic expansion" }));
 const startRedZone = async () => {
   enableBot();
   fireEvent.click(screen.getByRole("button", { name: "Start game" }));
@@ -157,7 +159,8 @@ describe("Red Zone bot turns", () => {
     let dartIndex = 0;
     vi.mocked(simulateDartbotThrow).mockImplementation(() => {
       dartIndex += 1;
-      return scoreDartbotPoint(0, dartIndex === missDart ? 175 : 133);
+      // The bull is safe even if the random red sector is 3.
+      return scoreDartbotPoint(0, dartIndex === missDart ? 175 : 0);
     });
     render(<MemoryRouter><TrainingRedZone /></MemoryRouter>);
     await startRedZone();
@@ -177,6 +180,7 @@ describe("Red Zone bot turns", () => {
   it("stops on a red hit and resolves sudden-death elimination", async () => {
     vi.mocked(simulateDartbotThrow).mockImplementation(() => scoreDartbotPoint(0, -133));
     render(<MemoryRouter><TrainingRedZone /></MemoryRouter>);
+    useClassicExpansion();
     await startRedZone();
     fireEvent.click(screen.getByRole("button", { name: "Safe Hit" }));
     await tick(2200);
@@ -206,22 +210,21 @@ describe("Red Zone bot turns", () => {
     expect(screen.getAllByText("Still in")).toHaveLength(2);
   });
 
-  it("loses an extra life on an off-board miss without treating the turn as safe", async () => {
+  it("eliminates the bot when its last life is lost on an off-board miss", async () => {
     vi.mocked(simulateDartbotThrow).mockImplementation(() => scoreDartbotPoint(0, 175));
     render(<MemoryRouter><TrainingRedZone /></MemoryRouter>);
     fireEvent.click(screen.getByRole("button", { name: "1 Life" }));
     await startRedZone();
-    for (let round = 0; round < 2; round += 1) {
-      fireEvent.click(screen.getByRole("button", { name: "Safe Hit" }));
-      await tick(2200);
-      await tick(2400);
-    }
-    expect(vi.mocked(simulateDartbotThrow)).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole("button", { name: "Safe Hit" }));
+    await tick(2200);
+    expect(vi.mocked(simulateDartbotThrow)).toHaveBeenCalledTimes(1);
+    await tick(2400);
     expect(screen.getByText("Player 1 wins!")).toBeTruthy();
   });
 
   it("throws three safe darts, advances the round, and restarts without carrying old darts", async () => {
     render(<MemoryRouter><TrainingRedZone /></MemoryRouter>);
+    useClassicExpansion();
     await startRedZone();
     fireEvent.click(screen.getByRole("button", { name: "Safe Hit" }));
     expect(screen.queryByRole("button", { name: "Safe Hit" })).toBeNull();

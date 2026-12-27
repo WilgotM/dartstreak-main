@@ -1,0 +1,319 @@
+.score-page {
+  padding-top: clamp(42px, 6vw, 78px);
+}
+.score-report {
+  min-width: 0;
+}
+.score-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.score-header .subtle {
+  margin-top: 7px;
+  font-size: 15px;
+}
+.score-header h2.page-title {
+  font-size: clamp(24px, 3vw, 32px);
+  letter-spacing: -0.038em;
+}
+.score-period {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-radius: 100px;
+  padding: 3px;
+  background: var(--surface);
+  color: var(--muted-ink);
+}
+.score-period button {
+  min-height: 42px;
+  padding: 5px 16px;
+  font-size: 14px;
+  font-weight: 530;
+  border-radius: inherit;
+  line-height: 1.2;
+  letter-spacing: -0.018em;
+}
+.score-period button[aria-pressed="true"] {
+  background: #303236;
+  color: var(--mint);
+  font-weight: 610;
+}
+.score-data {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(300px, 1fr);
+  align-items: start;
+  gap: clamp(44px, 8vw, 110px);
+  margin-top: clamp(38px, 5vw, 65px);
+  animation: appear 0.24s var(--ease);
+}
+.score-trend figcaption,
+.score-total dt {
+  font-weight: 480;
+  color: var(--muted-ink);
+  line-height: 1.3;
+}
+.score-trend-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 7px;
+}
+.score-trend-heading strong {
+  font-size: clamp(60px, 7vw, 94px);
+  letter-spacing: -0.06em;
+  font-weight: 520;
+  line-height: 1;
+  margin-left: -0.04em;
+}
+.score-readout {
+  text-align: right;
+  line-height: 1.2;
+  margin-left: auto;
+  margin-bottom: 5px;
+}
+.score-readout time,
+.score-axis {
+  font-size: 13px;
+  color: var(--muted-ink);
+}
+.score-readout span {
+  display: block;
+  margin-top: 3px;
+  color: var(--mint);
+  font-size: 23px;
+  letter-spacing: -0.035em;
+  font-weight: 530;
+}
+.score-plot {
+  position: relative;
+  height: clamp(145px, 16vw, 204px);
+  margin: 48px 39px 0 5px;
+  color: var(--mint);
+}
+.score-plot-grid,
+.score-plot svg,
+.score-plot input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.score-plot-grid {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.score-plot-grid span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 0;
+  margin-right: -39px;
+  color: var(--muted-ink);
+  justify-content: flex-end;
+  font-size: 13px;
+}
+.score-plot-grid span::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  border-top: 1px solid var(--hairline);
+}
+.score-plot-grid span:nth-child(2)::before {
+  border-top-style: dashed;
+}
+.score-plot svg {
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+.score-marker {
+  position: absolute;
+  height: 100%;
+  width: 1px;
+  background: currentColor;
+}
+.score-marker span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  background: var(--mint);
+  border: 2px solid var(--canvas);
+}
+.score-plot input {
+  inset: -14px -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 28px);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  opacity: 0;
+}
+.score-plot:focus-within {
+  outline: 2px solid var(--mint);
+  outline-offset: 10px;
+  border-radius: 2px;
+}
+.score-axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 18px 34px 0 0;
+  gap: 10px;
+}
+.score-axis span:only-child {
+  margin-inline: auto;
+}
+.score-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  column-gap: 16px;
+}
+.score-total {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-bottom: 26px;
+}
+.score-total dd {
+  margin-top: 6px;
+  font-size: clamp(30px, 3.8vw, 46px);
+  font-weight: 530;
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+.score-summary-row {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding-block: 12px;
+  line-height: 1.35;
+  border-top: 1px solid var(--hairline);
+}
+.score-summary-row dt {
+  color: var(--muted-ink);
+  overflow-wrap: anywhere;
+}
+.score-summary-row dd {
+  font-weight: 540;
+  text-align: right;
+}
+.score-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 10px;
+  max-width: 385px;
+  margin: clamp(48px, 9vh, 105px) auto 0;
+}
+.score-board-detail {
+  width: min(94%, 290px);
+  font-size: 18px;
+  color: rgb(255 255 255 / 0.26);
+  margin-bottom: 6px;
+  mask-image: radial-gradient(
+    ellipse 52% 80% at 50% 25%,
+    #000 44%,
+    transparent
+  );
+}
+.score-empty h2 {
+  font-size: 24px;
+  font-weight: 570;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.score-empty p {
+  text-wrap: balance;
+}
+.score-empty :is(button, a) {
+  margin-top: 14px;
+}
+.score-error {
+  color: var(--muted-ink);
+  margin-top: 28px;
+}
+.score-skeleton {
+  display: grid;
+  gap: 20px;
+  margin-top: 45px;
+  animation: breathe 1.5s ease-in-out infinite alternate;
+}
+.score-skeleton span {
+  background: var(--surface);
+  width: 25%;
+  height: 14px;
+  border-radius: 8px;
+}
+.score-skeleton span:nth-child(2) {
+  width: 45%;
+  height: 64px;
+}
+.score-skeleton span:last-child {
+  width: 100%;
+  height: 160px;
+}
+@media (hover: hover) {
+  .score-period button:hover {
+    color: var(--ink);
+  }
+}
+@media (max-width: 800px) {
+  .score-data {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 38px;
+    margin-top: 32px;
+  }
+  .score-plot {
+    margin-top: 36px;
+    height: clamp(136px, 35vw, 200px);
+  }
+  .score-total dd {
+    font-size: clamp(30px, 9.5vw, 44px);
+  }
+  .score-total {
+    padding-bottom: 22px;
+  }
+  .score-trend-heading strong {
+    font-size: clamp(54px, 15vw, 74px);
+  }
+  .score-trend figcaption,
+  .score-total dt {
+    font-size: 15px;
+  }
+}
+@media (max-width: 760px) {
+  .score-page {
+    padding-top: 20px;
+  }
+}
+@media (max-width: 620px) {
+  .score-header .subtle {
+    margin-top: 5px;
+  }
+  .score-period {
+    width: 100%;
+  }
+  .score-period button {
+    padding: 6px;
+    min-height: 39px;
+  }
+  .score-summary-row {
+    min-height: 49px;
+    font-size: 15px;
+  }
+}

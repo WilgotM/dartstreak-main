@@ -1,0 +1,412 @@
+@media (max-width: 1100px), (max-height: 650px), (max-aspect-ratio: 11/10) {
+  .lo-scene[data-stage="match"] {
+    --bar-top: max(7px, env(safe-area-inset-top));
+    --bar-bottom: max(6px, env(safe-area-inset-bottom));
+    --footer: calc(54px + var(--bar-bottom));
+    --play-height: calc(100dvh - var(--footer));
+    --unit: min(1vw, var(--play-height) / 52.3);
+    --table: calc(var(--play-height) / 2 + 14.31 * var(--unit));
+  }
+  .lo-hud {
+    padding-top: var(--bar-top);
+  }
+  .lo-goal {
+    font-size: max(.96em, 8.3px);
+    right: max(56px, 5.5em);
+  }
+  .lo-options {
+    display: none;
+  }
+  .lo-controls {
+    bottom: var(--bar-bottom);
+    gap: clamp(5px, 1.2vw, 14px);
+    font-size: clamp(14px, 3.9vw, 18px);
+    left: max(10px, env(safe-area-inset-left));
+    right: max(10px, env(safe-area-inset-right));
+    justify-content: center;
+  }
+  .lo-controls button, .lo-controls [data-next], .lo-controls .lo-correct {
+    width: auto;
+    font-size: 1em;
+    padding-inline: .75em;
+    flex-shrink: 0;
+  }
+  .lo-controls button::before {
+    height: 100%;
+  }
+  .lo-controls .lo-settings {
+    display: flex;
+    padding: 0;
+  }
+  .lo-score-action {
+    font-size: 1em;
+    min-width: 0;
+  }
+  .lo-score-action > span {
+    font-size: 1em;
+  }
+  .lo-controls .lo-log {
+    width: min(100%, 260px);
+  }
+  .lo-turn {
+    font-size: max(1em, 8.5px);
+  }
+  .lo-seats .lo-plate {
+    opacity: .8;
+  }
+  .lo-seats .lo-name, .lo-seats[data-stacked="true"] .lo-name {
+    font-size: max(1.45em, 13px);
+  }
+  .lo-volume {
+    font-size: max(9.7cqw, 13px);
+  }
+  .lo-slots button {
+    min-height: 44px;
+  }
+  .lo-scene[data-stage="match"] .lo-tools {
+    top: var(--bar-top);
+    right: max(4px, env(safe-area-inset-right));
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 540px) {
+  .lo-offline {
+    width: 66vw;
+    gap: 0;
+    padding-block: .5em 0;
+  }
+  .lo-offline span {
+    display: none;
+  }
+  .lo-hud h1 {
+    width: 18em;
+  }
+  .lo-turn {
+    gap: 4px;
+  }
+  .lo-slots {
+    gap: 4px;
+  }
+  .lo-turn h2 {
+    width: 5.8em;
+    font-size: 2em;
+    height: 2.625em;
+  }
+  .lo-goal {
+    width: 13.2em;
+  }
+  .lo-event, .lo-prompt {
+    font-size: min(1.035vw, max(1.1em, 7px));
+  }
+  .lo-prompt strong {
+    font-size: 2.7em;
+  }
+  .lo-seats {
+    width: min(94%, 118em);
+  }
+  .lo-seats li > button::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 44px;
+  }
+  .lo-seats .lo-plate {
+    width: min(26em, 100% - .8em);
+  }
+  .lo-avatar {
+    display: none;
+  }
+  .lo-seats .lo-name {
+    font-size: max(1.75em, 13px);
+  }
+  .lo-seats .lo-plate {
+    min-height: 26px;
+  }
+}
+
+/* A second wooden shelf keeps larger groups readable on upright screens. */
+@media (max-aspect-ratio: 11/10) {
+  .lo-scene[data-stage="match"] {
+    --logo-h: clamp(62px, 11dvh, 132px);
+    --turn-h: clamp(48px, 7.6dvh, 86px);
+    --call-top: calc(var(--bar-top) + var(--logo-h) + var(--turn-h) + 2.5dvh);
+    --call-h: clamp(94px, 15dvh, 180px);
+    --plate-h: clamp(44px, 6.8dvh, 82px);
+    --table: calc(var(--play-height) - var(--plate-h) - 5.3dvh);
+    --rack-h: calc(var(--play-height) - var(--call-top) - var(--call-h) - 3dvh);
+  }
+  .lo-match {
+    font-size: clamp(10px, 2.55vw, 18px);
+    --plate-h: clamp(44px, 6.8dvh, 82px);
+  }
+  .lo-hud {
+    height: calc(var(--call-top) - 2.5dvh);
+    align-items: end;
+  }
+  .lo-hud h1 {
+    width: min(45vw, 1.68 * var(--logo-h));
+    left: max(1.5vw, env(safe-area-inset-left));
+    top: var(--bar-top);
+  }
+  .lo-goal {
+    font-size: min(2.4vw, 1.35dvh);
+    width: min(38vw, 24dvh);
+    height: calc(var(--logo-h) - 12px);
+    top: calc(var(--bar-top) + 4px);
+    right: max(58px, 13vw);
+    border-radius: 1.45em;
+    border-width: 1.5px;
+  }
+  .lo-goal .lo-caps {
+    margin-top: .13em;
+    font-size: 2em;
+  }
+  .lo-turn {
+    font-size: min(2.67vw, 1.46dvh);
+    gap: 1.6vw;
+  }
+  .lo-turn h2, .lo-turn .lo-slots li {
+    height: var(--turn-h);
+    min-height: 47px;
+    border-radius: 12px;
+  }
+  .lo-turn h2 {
+    width: 6.1em;
+    font-size: max(18px, 2.16em);
+  }
+  .lo-turn .lo-slots li {
+    width: min(17.6vw, 11dvh);
+  }
+  .lo-turn .lo-slots button span {
+    font-size: max(12px, 1.23em);
+  }
+  .lo-call, .lo-call[data-small="true"] {
+    top: var(--call-top);
+    min-height: var(--call-h);
+    width: 100%;
+  }
+  .lo-event {
+    width: min(94%, 700px);
+    border-radius: 2.15em;
+    padding: .8em .87em .65em;
+    gap: .84em;
+    min-height: min(13.5dvh, 148px);
+    font-size: clamp(8px, 2.22vw, 14px);
+  }
+  .lo-clock {
+    width: 7em;
+    padding-top: .2em;
+    min-height: 5.3em;
+    border-radius: 1.45em;
+  }
+  .lo-clock strong {
+    font-size: 1.67em;
+  }
+  .lo-clock span {
+    font-size: 1.2em;
+  }
+  .lo-event-symbol {
+    gap: .55em;
+  }
+  .lo-event-symbol span {
+    width: 4.8em;
+    height: 4.8em;
+  }
+  .lo-event-symbol svg {
+    width: 4.4em;
+    height: 4.4em;
+  }
+  .lo-event-symbol b {
+    font-size: 1.36em;
+  }
+  .lo-event-text {
+    justify-content: center;
+    gap: .66em;
+  }
+  .lo-event-text h2, .lo-event[data-event="kegExplosion"] h2 {
+    font-size: 2.48em;
+    text-wrap: pretty;
+  }
+  .lo-event-text .lo-lettering {
+    font-size: 1.71em;
+  }
+  .lo-event-text p {
+    font-size: 1.66em;
+  }
+  .lo-event[data-event="kegExplosion"] .lo-event-text {
+    justify-content: center;
+  }
+  .lo-danger-board {
+    display: none;
+  }
+  .lo-prompt {
+    max-width: 92vw;
+    font-size: min(2.6vw, 1.4dvh);
+    line-height: 1.14;
+  }
+  .lo-seats {
+    --rows: 2;
+    --cols: 2;
+    width: min(96%, 780px);
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: stretch;
+    height: var(--rack-h);
+    top: auto;
+    bottom: calc(var(--footer) + .75dvh);
+  }
+  .lo-seats[data-count="2"], .lo-seats[data-count="3"] {
+    --rows: 1;
+  }
+  .lo-seats[data-count="3"], .lo-seats[data-count="5"], .lo-seats[data-count="6"] {
+    --cols: 3;
+  }
+  .lo-seats[data-count="7"], .lo-seats[data-count="8"] {
+    --cols: 4;
+  }
+  .lo-seats[data-stacked="true"] {
+    --plate-h: clamp(44px, 6.8dvh, 82px);
+  }
+  .lo-seats:not([data-count="2"], [data-count="3"])::before {
+    content: "";
+    position: absolute;
+    width: 100vw;
+    top: calc(50% - var(--plate-h) - 4.3dvh);
+    height: calc(var(--plate-h) + 5dvh);
+    background: url("/last-orders/counter.webp") center top / auto 100% repeat-x;
+    box-shadow: 0 .4em 1em #160603b5;
+  }
+  .lo-seats li {
+    flex: 0 0 calc(100% / var(--cols));
+    align-items: end;
+  }
+  .lo-seats button {
+    position: relative;
+  }
+  .lo-seats .lo-plate, .lo-seats[data-stacked="true"] .lo-plate {
+    width: calc(100% - 6px);
+    border-radius: 1.5em;
+    flex-direction: column;
+    padding: .2em .3em;
+    justify-content: center;
+    gap: .35em;
+    border-width: 2px;
+    opacity: .86;
+  }
+  .lo-seats .lo-name, .lo-seats[data-stacked="true"] .lo-name {
+    font-size: clamp(14px, 3.75vw, 24px);
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .lo-seats .lo-caps, .lo-seats[data-stacked="true"] .lo-caps {
+    margin: 0;
+    font-size: clamp(14px, 2dvh, 26px);
+    gap: .35em;
+  }
+  .lo-avatar, .lo-plate::before, .lo-plate::after {
+    display: none;
+  }
+  .lo-seats li[aria-current] .lo-plate {
+    opacity: 1;
+  }
+  .lo-mug, .lo-splash {
+    width: min(100%, (var(--rack-h) / var(--rows) - var(--plate-h) - 1.2dvh) * .858);
+  }
+  .lo-mug {
+    bottom: calc(100% + .5dvh);
+  }
+  .lo-volume {
+    font-size: max(11.25cqw, 14px);
+    padding-inline: .32em;
+    bottom: 20%;
+  }
+  .lo-splash {
+    bottom: calc(var(--plate-h) + .5dvh);
+  }
+  .lo-splash small {
+    bottom: 82%;
+  }
+  .lo-stream {
+    height: 25%;
+  }
+  .lo-result {
+    min-height: 19dvh;
+  }
+  .lo-result h2, .lo-result[data-win="true"] h2 {
+    font-size: clamp(32px, 9.5vw, 74px);
+  }
+  .lo-result[data-long="true"] h2 {
+    font-size: clamp(22px, 6.6vw, 48px);
+  }
+  .lo-result p, .lo-result[data-explosion="true"] p {
+    font-size: clamp(19px, 5vw, 28px);
+  }
+  .lo-offline {
+    font-size: min(2.4vw, 1.3dvh);
+    gap: .35em;
+  }
+  .lo-controls .lo-demo kbd, .lo-live b {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 11/10) and (max-height: 805px) {
+  .lo-offline span {
+    display: none;
+  }
+  .lo-scene[data-stage="match"] .lo-tools {
+    flex-direction: row;
+  }
+  .lo-goal {
+    right: max(96px, 17vw);
+    width: min(34vw, 22dvh);
+  }
+  .lo-goal .lo-caps {
+    font-size: 1.68em;
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-width: 685px) {
+  .lo-hud {
+    padding-right: 163px;
+    padding-left: 18vw;
+  }
+  .lo-turn h2 {
+    width: 5.1em;
+    font-size: 16px;
+    height: 45px;
+  }
+  .lo-turn .lo-slots li {
+    width: clamp(44px, 9.5vw, 56px);
+  }
+  .lo-hud h1 {
+    width: 17vw;
+  }
+  .lo-goal {
+    width: 104px;
+    height: 45px;
+  }
+  .lo-goal .lo-caps {
+    font-size: 1.45em;
+    margin-top: 0;
+  }
+  .lo-event {
+    font-size: min(1.01vw, 1.88dvh);
+  }
+  .lo-call, .lo-call[data-small="true"] {
+    top: max(59px, var(--table) - 30em);
+  }
+  .lo-call[data-small] .lo-danger-board {
+    left: -15.8em;
+    top: 62%;
+    width: 9.5em;
+  }
+}
+@media (min-aspect-ratio: 11/10) and (max-height: 350px) {
+  .lo-offline {
+    transform: translateY(-4px);
+    padding-block: 0;
+    border-width: 1px;
+  }
+  .lo-offline strong {
+    font-size: 17px;
+  }
+}

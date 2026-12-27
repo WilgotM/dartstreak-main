@@ -1,235 +1,239 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-interface UseCameraResult {
-  videoRef: React.RefCallback<HTMLVideoElement>;
-  isRecording: boolean;
-  hasCamera: boolean;
-  cameraError: string | null;
-  startRecording: () => Promise<void>;
-  stopRecording: () => Promise<Blob | null>;
+type CameraError =
+  | "denied"
+  | "missing"
+  | "busy"
+  | "insecure"
+  | "unsupported"
+  | "failed"
+  | "interrupted";
+type CameraState =
+  | {
+      status: "idle" | "requesting" | "recording" | "stopping" | "finished";
+      error?: never;
+    }
+  | { status: "error"; error: CameraError };
+
+interface Capture {
+  stream?: MediaStream;
+  recorder?: MediaRecorder;
+  chunks: Blob[];
+  result?: Promise<Blob | null>;
+  resolve?: (video: Blob | null) => void;
+  timeout?: number;
 }
 
-const debugLog = (...args: unknown[]) => {
-  if (import.meta.env.DEV) {
-    console.log(...args);
+const formats = ["video/webm;codecs=vp8", "video/webm", "video/mp4"];
+
+function accessError(error: unknown): CameraError {
+  switch ((error as Error)?.name) {
+    case "NotAllowedError":
+    case "SecurityError":
+      return "denied";
+    case "NotFoundError":
+      return "missing";
+    case "NotReadableError":
+      return "busy";
+    case "NotSupportedError":
+      return "unsupported";
+    default:
+      return "failed";
   }
-};
+}
 
-export function useCamera(): UseCameraResult {
-  const videoElementRef = useRef<HTMLVideoElement | null>(null);
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-  const headerChunkRef = useRef<Blob | null>(null);
-  const pendingStreamRef = useRef<MediaStream | null>(null);
-  const mimeTypeRef = useRef<string>("");
+function stopTracks(stream: MediaStream) {
+  for (const track of stream.getTracks()) {
+    track.onended = null;
+    track.stop();
+  }
+}
 
-  const [isRecording, setIsRecording] = useState(false);
-  const [hasCamera, setHasCamera] = useState(false);
-  const [cameraError, setCameraError] = useState<string | null>(null);
+/** One owner for the permission request, preview and silent recording. */
+export function useCamera() {
+  const preview = useRef<HTMLVideoElement | null>(null);
+  const current = useRef<Capture | null>(null);
+  const [state, setState] = useState<CameraState>({ status: "idle" });
 
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach(track => track.stop());
-      }
-    };
-  }, []);
+  const release = useCallback((video: Blob | null = null) => {
+    const capture = current.current;
+    if (!capture) return;
+    current.current = null;
 
-
-  // Callback ref to attach stream when video element is available
-  const videoRef = useCallback((element: HTMLVideoElement | null) => {
-    videoElementRef.current = element;
-
-    if (element && pendingStreamRef.current) {
-      debugLog("Attaching pending stream to video element");
-      element.srcObject = pendingStreamRef.current;
-      element.play().catch(err => {
-        console.error("Error playing video:", err);
-      });
-      pendingStreamRef.current = null;
-    }
-  }, []);
-
-  const startRecording = useCallback(async () => {
-    try {
-      setCameraError(null);
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setCameraError("Din webbläsare eller enhet stöder inte kameraåtkomst. Se till att du använder HTTPS.");
-        return;
-      }
-
-      chunksRef.current = [];
-      headerChunkRef.current = null;
-
-      debugLog("Requesting camera access...");
-
-      const constraints = {
-        video: {
-          width: { ideal: 480 },
-          height: { ideal: 360 },
-          frameRate: { ideal: 10, max: 15 },
-        },
-        audio: false,
-      };
-
-      let stream: MediaStream;
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            ...constraints.video,
-            facingMode: { ideal: "environment" },
-          },
-          audio: false,
-        });
-      } catch (envError) {
-        debugLog("Environment camera failed, trying any camera:", envError);
-        stream = await navigator.mediaDevices.getUserMedia(constraints);
-      }
-
-      debugLog("Camera stream obtained:", stream.getVideoTracks()[0]?.getSettings());
-
-      streamRef.current = stream;
-      setHasCamera(true);
-
-      if (videoElementRef.current) {
-        debugLog("Attaching stream to existing video element");
-        videoElementRef.current.srcObject = stream;
+    window.clearTimeout(capture.timeout);
+    const { recorder, stream } = capture;
+    if (recorder) {
+      recorder.ondataavailable = null;
+      recorder.onstop = null;
+      recorder.onerror = null;
+      if (recorder.state !== "inactive") {
         try {
-          await videoElementRef.current.play();
-          debugLog("Video playback started");
-        } catch (playError) {
-          console.error("Error playing video:", playError);
-        }
-      } else {
-        debugLog("Video element not ready, storing stream for later");
-        pendingStreamRef.current = stream;
-      }
-
-      // VP9 first (better compression), then VP8 fallback
-      const mimeTypes = [
-        "video/webm;codecs=vp9",
-        "video/webm;codecs=vp8",
-        "video/webm",
-        "video/mp4",
-      ];
-
-      let mimeType = "";
-      for (const type of mimeTypes) {
-        if (MediaRecorder.isTypeSupported(type)) {
-          mimeType = type;
-          break;
+          recorder.stop();
+        } catch {
+          // A device can disappear before its recorder reports "inactive".
         }
       }
-
-      mimeTypeRef.current = mimeType || "video/webm";
-      debugLog("Using mime type:", mimeTypeRef.current);
-
-      const recorderOptions: MediaRecorderOptions = {
-        videoBitsPerSecond: 250000,
-      };
-
-      if (mimeType) {
-        recorderOptions.mimeType = mimeType;
-      }
-
-      const mediaRecorder = new MediaRecorder(stream, recorderOptions);
-      mediaRecorderRef.current = mediaRecorder;
-
-      mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          if (!headerChunkRef.current) {
-            headerChunkRef.current = event.data;
-            debugLog("Header chunk captured:", event.data.size);
-            return;
-          }
-
-          chunksRef.current.push(event.data);
-          
-          // Rolling buffer: max 10 minutes (600 seconds)
-          const MAX_CHUNKS = 600;
-          if (chunksRef.current.length > MAX_CHUNKS) {
-            chunksRef.current.shift();
-          }
-        }
-      };
-
-      mediaRecorder.onerror = (event) => {
-        console.error("MediaRecorder error:", event);
-      };
-
-      mediaRecorder.start(1000);
-      setIsRecording(true);
-      debugLog("Recording started");
-    } catch (error) {
-      console.error("Camera error:", error);
-      if (error instanceof Error) {
-        if (error.name === "NotAllowedError") {
-          setCameraError("Kameraåtkomst nekad. Tillåt kameraåtkomst för att spela in.");
-        } else if (error.name === "NotFoundError") {
-          setCameraError("Ingen kamera hittades på enheten.");
-        } else if (error.name === "NotReadableError") {
-          setCameraError("Kameran används av ett annat program.");
-        } else if (error.name === "OverconstrainedError") {
-          setCameraError("Kameran stöder inte de begärda inställningarna.");
-        } else {
-          setCameraError(`Kamerafel: ${error.message}`);
-        }
-      } else {
-        setCameraError("Ett okänt kamerafel uppstod.");
-      }
-      setHasCamera(false);
     }
+    if (stream) stopTracks(stream);
+    if (preview.current) preview.current.srcObject = null;
+    capture.chunks = [];
+    capture.resolve?.(video);
   }, []);
 
-  const stopRecording = useCallback((): Promise<Blob | null> => {
-    return new Promise((resolve) => {
-      debugLog("Stopping recording...");
+  const discardRecording = useCallback(() => {
+    release();
+    setState({ status: "idle" });
+  }, [release]);
 
-      const mediaRecorder = mediaRecorderRef.current;
+  const fail = useCallback(
+    (error: CameraError) => {
+      release();
+      setState({ status: "error", error });
+    },
+    [release],
+  );
 
-      if (!mediaRecorder || mediaRecorder.state === "inactive") {
-        debugLog("No active recorder, returning null");
-        setIsRecording(false);
-        resolve(null);
-        return;
-      }
+  useEffect(() => {
+    const handlePageHide = () => {
+      // A page put into the back/forward cache may never unmount.
+      if (current.current) fail("interrupted");
+    };
+    window.addEventListener("pagehide", handlePageHide);
+    return () => {
+      window.removeEventListener("pagehide", handlePageHide);
+      release();
+    };
+  }, [fail, release]);
 
-      mediaRecorder.onstop = () => {
-        const blobParts: Blob[] = [];
-        if (headerChunkRef.current) {
-          blobParts.push(headerChunkRef.current);
-        }
-        blobParts.push(...chunksRef.current);
-
-        // Create clean blob without extra metadata
-        const blob = new Blob(blobParts, { type: mimeTypeRef.current });
-        debugLog("Recording stopped, total size:", blob.size, "bytes, chunks:", chunksRef.current.length);
-
-        if (streamRef.current) {
-          streamRef.current.getTracks().forEach(track => {
-            track.stop();
-            debugLog("Stopped track:", track.kind);
-          });
-          streamRef.current = null;
-        }
-
-        setIsRecording(false);
-        resolve(blob);
-      };
-
-      mediaRecorder.stop();
+  const videoRef = useCallback((element: HTMLVideoElement | null) => {
+    if (preview.current) preview.current.srcObject = null;
+    preview.current = element;
+    const stream = current.current?.stream;
+    if (!element || !stream) return;
+    element.muted = true;
+    element.srcObject = stream;
+    element.play()?.catch(() => {
+      // iOS Low Power Mode can require the user to start playback manually.
+      if (element.srcObject === stream) element.controls = true;
     });
   }, []);
 
+  const startRecording = useCallback(async () => {
+    if (current.current) return;
+    if (window.isSecureContext === false) return fail("insecure");
+    if (
+      !navigator.mediaDevices?.getUserMedia ||
+      typeof MediaRecorder === "undefined"
+    ) {
+      return fail("unsupported");
+    }
+
+    const capture: Capture = { chunks: [] };
+    current.current = capture;
+    setState({ status: "requesting" });
+
+    try {
+      // All constraints are preferences. A missing rear camera must not trigger
+      // a second permissions prompt, and the optional mic is entirely separate.
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: {
+          facingMode: { ideal: "environment" },
+          width: { ideal: 640 },
+          height: { ideal: 480 },
+          frameRate: { ideal: 15 },
+        },
+      });
+      if (current.current !== capture) {
+        stopTracks(stream);
+        return;
+      }
+
+      capture.stream = stream;
+      const track = stream.getVideoTracks()[0];
+      if (!track || track.readyState === "ended") return fail("missing");
+
+      const mimeType = formats.find((type) =>
+        MediaRecorder.isTypeSupported?.(type),
+      );
+      const recorder = new MediaRecorder(stream, {
+        ...(mimeType && { mimeType }),
+        videoBitsPerSecond: 300_000,
+      });
+      capture.recorder = recorder;
+
+      const interrupted = () => {
+        if (current.current === capture) fail("interrupted");
+      };
+      track.onended = interrupted;
+      recorder.onerror = interrupted;
+      recorder.ondataavailable = ({ data }) => {
+        if (current.current === capture && data.size) capture.chunks.push(data);
+      };
+      recorder.onstop = () => {
+        if (current.current !== capture) return;
+        // An unsolicited stop (including OS interruption) cannot verify a round.
+        if (!capture.resolve || !capture.chunks.length) return interrupted();
+        const type = (
+          recorder.mimeType ||
+          capture.chunks[0].type ||
+          mimeType ||
+          "video/webm"
+        ).split(";")[0];
+        if (!type.startsWith("video/")) return interrupted();
+        release(new Blob(capture.chunks, { type }));
+        setState({ status: "finished" });
+      };
+
+      recorder.start(1000);
+      if (current.current !== capture) return;
+      if (preview.current) videoRef(preview.current);
+      setState({ status: "recording" });
+    } catch (error) {
+      if (current.current === capture) fail(accessError(error));
+    }
+  }, [fail, release, videoRef]);
+
+  const stopRecording = useCallback((): Promise<Blob | null> => {
+    const capture = current.current;
+    if (capture?.result) return capture.result;
+    const recorder = capture?.recorder;
+    const track = capture?.stream?.getVideoTracks()[0];
+    if (
+      !recorder ||
+      recorder.state !== "recording" ||
+      !track ||
+      track.readyState === "ended" ||
+      track.muted
+    ) {
+      fail("interrupted");
+      return Promise.resolve(null);
+    }
+
+    setState({ status: "stopping" });
+    capture.result = new Promise((resolve) => {
+      capture.resolve = resolve;
+      // Some mobile implementations never send a final event after interruption.
+      capture.timeout = window.setTimeout(() => {
+        if (current.current === capture) fail("interrupted");
+      }, 10_000);
+      try {
+        recorder.stop();
+      } catch {
+        fail("interrupted");
+      }
+    });
+    return capture.result;
+  }, [fail]);
+
   return {
+    status: state.status,
+    cameraError: state.error,
+    hasCamera: state.status === "recording" || state.status === "stopping",
+    isRecording: state.status === "recording",
     videoRef,
-    isRecording,
-    hasCamera,
-    cameraError,
     startRecording,
     stopRecording,
+    discardRecording,
   };
 }

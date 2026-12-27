@@ -1,0 +1,114 @@
+.board-menu,
+.board-value,
+.board-fallback {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.board-menu {
+  width: 100%;
+  min-height: 56px;
+  justify-content: space-between;
+  border-top: 1px solid var(--hairline);
+  margin-bottom: 18px;
+}
+.board-value,
+.board-fallback {
+  color: var(--muted-ink);
+  font-size: 14px;
+  font-weight: 450;
+}
+.board-value[data-connected="true"] {
+  color: var(--mint);
+}
+.board-value svg {
+  color: var(--muted-ink);
+}
+.board-fallback {
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.board-fallback button {
+  min-height: 44px;
+}
+dialog.board-dialog {
+  position: fixed;
+  margin: auto;
+  width: min(420px, calc(100vw - 32px));
+  max-height: 90dvh;
+  background: var(--canvas);
+  color: var(--ink);
+  padding: 0;
+  border-radius: 22px;
+  border: 1px solid var(--hairline);
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.4;
+  overscroll-behavior: contain;
+}
+.board-dialog::backdrop {
+  background: rgb(0 0 0 / 0.72);
+}
+.board-dialog .board-panel {
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  min-width: 0;
+}
+.board-panel header,
+.board-readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.board-panel header h2 {
+  font-size: 25px;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+  margin: 0;
+}
+.board-panel header button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  margin-right: -9px;
+}
+.board-readout {
+  border-block: 1px solid var(--hairline);
+  padding-block: 14px;
+  flex-wrap: wrap;
+}
+.board-readout strong {
+  white-space: pre;
+  color: var(--mint);
+  font-weight: 550;
+}
+.board-panel form {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.board-panel label {
+  font-size: 14px;
+}
+.board-panel input {
+  background: var(--surface);
+  width: 100%;
+  min-width: 0;
+  border-radius: 12px;
+  padding: 12px;
+  margin-top: 7px;
+  font-size: 16px;
+}
+.board-panel form p {
+  font-size: 14px;
+  color: var(--muted-ink);
+  margin: 0;
+}
+.board-panel .pill,
+.board-panel .ghost-pill {
+  margin: 0;
+  min-height: 46px;
+}

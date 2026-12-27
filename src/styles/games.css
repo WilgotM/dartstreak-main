@@ -1,0 +1,151 @@
+.game-hub {
+  --signal: #fa9288;
+  padding-top: clamp(34px, 6dvh, 88px);
+}
+.game-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px 3%;
+  margin: 36px 0;
+}
+.game-link {
+  min-width: 0;
+  display: block;
+}
+.game-art {
+  height: clamp(138px, 18dvh, 196px);
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  pointer-events: none;
+  color: var(--mint);
+  transition: transform 0.52s var(--ease);
+}
+.game-art > * {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  object-fit: contain;
+}
+.game-red-zone .game-art > * {
+  max-width: 70%;
+  aspect-ratio: 1;
+}
+.game-red-zone .game-art svg {
+  width: 100%;
+  height: 100%;
+}
+.game-tic-tac-toe .game-art svg {
+  width: 52%;
+  transform: rotate(-9deg);
+}
+.game-last-orders .game-art img {
+  width: 85%;
+}
+.game-mini-golf .game-art img {
+  width: 100%;
+}
+.game-4-in-a-row .game-art img {
+  width: 87%;
+}
+.game-fleet-hunter .game-art img {
+  width: 108%;
+  max-width: none;
+}
+.game-the-board-is-lava .game-art img {
+  width: 87%;
+}
+.game-link h2 {
+  border-top: 1px solid var(--hairline);
+  margin: 24px 0 10px;
+  padding-top: 22px;
+  font-size: clamp(20px, 1.8vw, 24px);
+  letter-spacing: -0.047em;
+  font-weight: 590;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 1.13;
+}
+.game-link h2 svg {
+  color: var(--muted-ink);
+  transition: transform 0.32s var(--ease);
+}
+.game-link p {
+  color: var(--muted-ink);
+  font-size: 16px;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.game-link:active {
+  transform: scale(0.982);
+}
+@media (hover: hover) {
+  .game-link:hover .game-art {
+    transform: translateY(-5px) scale(1.045);
+  }
+  .game-link:hover svg.lucide {
+    color: var(--mint);
+    transform: translateX(4px);
+  }
+}
+@media (max-width: 800px) {
+  .game-hub {
+    --signal: #fa9288;
+    padding-top: 20px;
+    max-width: 560px;
+  }
+  .game-list {
+    display: block;
+    margin: 22px 0 10px;
+  }
+  .game-link {
+    display: grid;
+    grid-template-columns: 29% 1fr;
+    gap: 7%;
+    align-items: center;
+    padding: clamp(19px, 3.8vh, 34px) 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .game-art {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .game-link h2 {
+    font-size: 21px;
+    padding: 0;
+    border: none;
+    margin: 0 0 8px;
+    gap: 4px;
+  }
+  .game-link p {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .game-red-zone .game-art > * {
+    max-width: 100%;
+  }
+  .game-tic-tac-toe .game-art svg {
+    width: 76%;
+  }
+  .game-x01 .game-art svg {
+    width: 115%;
+    max-width: none;
+    transform: translateX(-5%);
+  }
+  .game-last-orders .game-art img {
+    width: 105%;
+  }
+}
+.game-hub .site-footer {
+  margin-top: 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+.game-hub .site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

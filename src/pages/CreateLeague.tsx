@@ -1,172 +1,184 @@
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useAuth } from "@/hooks/useAuth";
+import { useState, type FormEvent } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { ChevronLeft } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { supabase } from "@/integrations/supabase/client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
-import { ArrowLeft } from "lucide-react";
-import { format } from "date-fns";
 import { AppLayout } from "@/components/AppLayout";
+import Pending from "@/components/Pending";
+import { Switch } from "@/components/ui/switch";
+import LeagueError from "@/features/leagues/LeagueError";
+import { useLeague } from "@/features/leagues/queries";
+import { dayKey, midnight, type League } from "@/features/leagues/model";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
+import "@/styles/leagues.css";
 
 export default function CreateLeague() {
-    const { user, loading } = useAuth();
-    const navigate = useNavigate();
-    const { t } = useTranslation();
-    const [newLeagueName, setNewLeagueName] = useState("");
-    const [totalRounds, setTotalRounds] = useState(4);
-    const [startDate, setStartDate] = useState(format(new Date(), "yyyy-MM-dd"));
-    const [cameraRequired, setCameraRequired] = useState(true);
-    const [creating, setCreating] = useState(false);
-
-    useEffect(() => {
-        if (!loading && !user) {
-            navigate("/auth");
-        }
-    }, [user, loading, navigate]);
-
-    const createLeague = async () => {
-        if (!newLeagueName.trim()) {
-            toast.error(t("dashboard.enterLeagueName"));
-            return;
-        }
-
-        setCreating(true);
-
-        const startedAt = startDate ? new Date(startDate).toISOString() : null;
-        const selectedDate = new Date(startDate);
-        const dayOfWeek = selectedDate.getDay() === 0 ? 7 : selectedDate.getDay();
-
-        const { data: league, error: leagueError } = await supabase
-            .from("leagues")
-            .insert({
-                name: newLeagueName,
-                total_rounds: totalRounds,
-                round_start_day: dayOfWeek,
-                started_at: startedAt,
-                created_by: user!.id,
-                camera_required: cameraRequired,
-            })
-            .select()
-            .single();
-
-        if (leagueError) {
-            toast.error(t("dashboard.couldNotCreateLeague"));
-            console.error(leagueError);
-            setCreating(false);
-            return;
-        }
-
-        await supabase.from("league_members").insert({
-            league_id: league.id,
-            user_id: user!.id,
-        });
-
-        toast.success(t("dashboard.leagueCreated"), { duration: 5000 });
-        navigate(`/league/${league.id}`);
-    };
-
-    if (loading || !user) {
-        return (
-            <AppLayout>
-                <div className="min-h-screen flex items-center justify-center">
-                    <div className="animate-pulse-soft">
-                        <img src="/logo.png" alt="DartStreak Logo" className="w-16 h-16 object-contain" />
-                    </div>
-                </div>
-            </AppLayout>
-        );
-    }
-
+  const { id } = useParams();
+  const { user, profile } = useAuth();
+  const { t } = useTranslation();
+  const league = useLeague(id, user!.id);
+  if (id && league.isPending)
     return (
-        <AppLayout>
-            <header className="sticky top-0 z-40 px-3 pb-3 pt-3">
-                <div className="app-surface container mx-auto rounded-2xl px-4 py-3 flex items-center gap-3">
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => navigate("/leagues")}
-                        className="shrink-0 text-foreground hover:bg-secondary rounded-full w-10 h-10"
-                    >
-                        <ArrowLeft className="w-5 h-5" />
-                    </Button>
-                    <h1 className="text-xl font-display font-bold">{t("dashboard.createNewLeague")}</h1>
-                </div>
-            </header>
-
-            <main className="container mx-auto px-4 py-6 pb-24">
-                <div className="max-w-lg mx-auto space-y-6 glass-card border-white/10 rounded-2xl p-5">
-                    <p className="text-muted-foreground">{t("dashboard.createLeagueDesc")}</p>
-
-                    <div className="space-y-2">
-                        <Label htmlFor="leagueName" className="text-muted-foreground">{t("dashboard.leagueName")}</Label>
-                        <Input
-                            id="leagueName"
-                            placeholder=""
-                            value={newLeagueName}
-                            onChange={(e) => setNewLeagueName(e.target.value)}
-                            className="bg-[#12121A] border-white/12 text-foreground placeholder:text-muted-foreground"
-                        />
-                    </div>
-
-                    <div className="space-y-2">
-                        <Label htmlFor="rounds" className="text-muted-foreground">{t("dashboard.numberOfRounds")}</Label>
-                        <Input
-                            id="rounds"
-                            type="number"
-                            min={1}
-                            max={52}
-                            value={totalRounds}
-                            onChange={(e) => setTotalRounds(parseInt(e.target.value) || 4)}
-                            className="bg-[#12121A] border-white/12 text-foreground placeholder:text-muted-foreground"
-                        />
-                    </div>
-
-                    <div className="space-y-2">
-                        <Label htmlFor="startDate" className="text-muted-foreground">{t("dashboard.leagueStarts")}</Label>
-                        <Input
-                            id="startDate"
-                            type="date"
-                            value={startDate}
-                            onChange={(e) => setStartDate(e.target.value)}
-                            min={format(new Date(), "yyyy-MM-dd")}
-                            className="bg-[#12121A] border-white/12 text-foreground placeholder:text-muted-foreground"
-                        />
-                        <p className="text-xs text-muted-foreground">
-                            {t("dashboard.leagueCanStartNow")}
-                        </p>
-                    </div>
-
-                    <div className="flex items-center justify-between rounded-xl border border-white/10 bg-[#12121A] p-4">
-                        <div className="space-y-1">
-                            <Label className="text-muted-foreground">{t("dashboard.cameraRequirement")}</Label>
-                            <p className="text-xs text-muted-foreground">
-                                {t("dashboard.cameraRequirementDesc")}
-                            </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                            <span className="text-xs text-muted-foreground">
-                                {cameraRequired ? t("dashboard.cameraRequired") : t("dashboard.cameraNotRequired")}
-                            </span>
-                            <Switch
-                                checked={cameraRequired}
-                                onCheckedChange={setCameraRequired}
-                            />
-                        </div>
-                    </div>
-
-                    <Button
-                        onClick={createLeague}
-                        disabled={creating}
-                        className="w-full bg-accent text-foreground hover:bg-accent/90 font-bold h-12 text-base"
-                    >
-                        {creating ? t("common.loading") : t("dashboard.create")}
-                    </Button>
-                </div>
-            </main>
-        </AppLayout>
+      <AppLayout>
+        <Pending />
+      </AppLayout>
     );
+  if (
+    id &&
+    (!league.data ||
+      league.data.is_system ||
+      league.data.created_by !== user!.id)
+  ) {
+    return <LeagueError message={t("league.couldNotFindLeague")} />;
+  }
+  return (
+    <AppLayout>
+      <SeasonForm
+        userId={user!.id}
+        zone={profile?.timezone || "Europe/Stockholm"}
+        prior={league.data}
+      />
+    </AppLayout>
+  );
+}
+
+function SeasonForm({
+  userId,
+  zone,
+  prior,
+}: {
+  userId: string;
+  zone: string;
+  prior?: League;
+}) {
+  const client = useQueryClient();
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const [camera, setCamera] = useState(prior?.camera_required ?? true);
+  const [busy, setBusy] = useState(false);
+  const [code, setCode] = useState("");
+  const today = dayKey(zone);
+  const submit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (busy) return;
+    const form = new FormData(e.currentTarget);
+    const name = prior?.name || String(form.get("name")).trim();
+    const date = String(form.get("date"));
+    const length = Number(form.get("length"));
+    if (!name) return toast.error(t("dashboard.enterLeagueName"));
+    if (!Number.isInteger(length) || length < 1 || length > 52)
+      return toast.error(t("league.invalidRounds"));
+    if (date < dayKey(zone) || !Number.isFinite(Date.parse(date)))
+      return toast.error(t("league.invalidStartDate"));
+    setBusy(true);
+    try {
+      const { data: created, error } = await supabase
+        .from("leagues")
+        .insert({
+          name,
+          total_rounds: length,
+          round_start_day: new Date(date).getUTCDay() || 7,
+          started_at: midnight(date, zone).toISOString(),
+          league_timezone: zone,
+          created_by: userId,
+          camera_required: camera,
+        })
+        .select("id,invite_code")
+        .single();
+      if (error) throw error;
+      // The membership policy permits signing up only your own account.
+      const { error: joinError } = await supabase
+        .from("league_members")
+        .insert({ league_id: created.id, user_id: userId });
+      if (joinError && joinError.code !== "23505") {
+        setCode(created.invite_code);
+        return;
+      }
+      void client.invalidateQueries({ queryKey: ["leagues", userId] });
+      navigate("/league/" + created.id, {
+        replace: true,
+        state: { created: true },
+      });
+    } catch {
+      toast.error(t("dashboard.couldNotCreateLeague"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="narrow-page season-form">
+      <Link
+        className="text-action"
+        to={prior ? "/league/" + prior.id : "/leagues"}
+      >
+        <ChevronLeft size={17} />
+        {t("common.back")}
+      </Link>
+      <h1 className="page-title">
+        {prior ? t("league.startNewSeason") : t("dashboard.createLeague")}
+      </h1>
+      {code ? (
+        <>
+          <p role="alert">{t("titan.waiting", { code })}</p>
+          <Link className="pill" to={"/join/" + code}>
+            {t("dashboard.join")}
+          </Link>
+        </>
+      ) : (
+        <form className="titan-form" onSubmit={submit}>
+          {prior && <p className="subtle">{t("titan.seasonHint")}</p>}
+          <label className="field">
+            {t("dashboard.leagueName")}
+            <input
+              name="name"
+              required
+              maxLength={70}
+              readOnly={!!prior}
+              defaultValue={prior?.name}
+            />
+          </label>
+          <label className="field">
+            {t("dashboard.numberOfRounds")}
+            <input
+              name="length"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={52}
+              required
+              defaultValue={prior?.total_rounds || 4}
+            />
+          </label>
+          <label className="field">
+            {t("dashboard.leagueStarts")}
+            <input
+              name="date"
+              type="date"
+              required
+              min={today}
+              defaultValue={today}
+            />
+          </label>
+          <div className="panel-row">
+            <div>
+              <label htmlFor="camera">{t("dashboard.cameraRequirement")}</label>
+              <br />
+              <small>{t("dashboard.cameraRequirementDesc")}</small>
+            </div>
+            <Switch id="camera" checked={camera} onCheckedChange={setCamera} />
+          </div>
+          <button className="pill" disabled={busy}>
+            {busy
+              ? t("common.loading")
+              : prior
+                ? t("league.startNewSeason")
+                : t("dashboard.create")}
+          </button>
+        </form>
+      )}
+    </section>
+  );
 }

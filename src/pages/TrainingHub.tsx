@@ -1,111 +1,192 @@
-import { useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Footer } from "@/components/AppLayout";
+import { BoardControls } from "@/features/scoring/BoardControls";
+import {
+  Link,
+  Navigate,
+  Outlet,
+  useMatch,
+  useNavigate,
+} from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, Flame, Grid3X3, Tv } from "lucide-react";
-import { AppLayout } from "@/components/AppLayout";
+import { ChevronRight } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import DartProfile from "@/features/x01/DartProfile";
+import PartyBoard from "@/features/party/PartyBoard";
+import usePartyNames from "@/features/party/usePartyNames";
+import { partyLimit } from "@/features/party/partyNames";
+import { PlayerMenu } from "@/features/party/PartyPlayerMenu";
+import "@/features/party/party.css";
+import "@/styles/games.css";
 
-const trainingCards = [
-  {
-    key: "x01",
-    to: "/training/x01",
-    icon: Tv,
-    accent: "from-red-600/35 via-blue-600/15 to-transparent",
-  },
-  {
-    key: "ticTacToe",
-    to: "/training/tic-tac-toe",
-    icon: Grid3X3,
-    accent: "from-cyan-400/30 via-blue-500/10 to-transparent",
-  },
-  {
-    key: "redZone",
-    to: "/training/red-zone",
-    icon: Flame,
-    accent: "from-red-500/35 via-orange-400/15 to-transparent",
-  },
-] as const;
+function GridArt() {
+  return (
+    <svg
+      viewBox="0 0 170 170"
+      fill="none"
+      strokeLinecap="round"
+      strokeWidth="6"
+    >
+      <path
+        d="M56 5v160M114 5v160M5 56h160M5 114h160"
+        stroke="#424347"
+        strokeWidth="2"
+      />
+      <path
+        d="m18 18 24 24m0-24L18 42m55 31 24 24m0-24L73 97m55 31 24 24m0-24-24 24"
+        stroke="var(--mint)"
+      />
+      <g stroke="#e5e3dd">
+        <circle cx="85" cy="30" r="15" />
+        <circle cx="30" cy="140" r="15" />
+        <circle cx="140" cy="85" r="15" />
+      </g>
+    </svg>
+  );
+}
 
 export default function TrainingHub() {
-  const { user, loading } = useAuth();
+  const slug = useMatch("/training/:slug")?.params.slug?.toLowerCase();
+  const roster = usePartyNames();
   const navigate = useNavigate();
+  const limit = (game: string) =>
+    partyLimit(game, roster.names.length, !!roster.group.botLevelId);
   const { t } = useTranslation();
-
-  useEffect(() => {
-    if (!loading && !user) {
-      navigate("/auth");
-    }
-  }, [loading, navigate, user]);
-
-  if (loading || !user) {
-    return (
-      <AppLayout>
-        <div className="min-h-screen flex items-center justify-center">
-          <div className="animate-pulse-soft">
-            <img src="/logo.png" alt="DartStreak Logo" className="w-16 h-16 object-contain" />
-          </div>
-        </div>
-      </AppLayout>
-    );
-  }
-
+  const { user } = useAuth();
+  const games = [
+    {
+      slug: "x01",
+      title: "X01",
+      description: t("trainingHub.cards.x01.description"),
+      art: (
+        <svg viewBox="0 0 320 260">
+          <g transform="translate(21 221) rotate(-33)">
+            <DartProfile />
+          </g>
+          <g transform="translate(51 255) rotate(-33)" opacity=".6">
+            <DartProfile />
+          </g>
+        </svg>
+      ),
+    },
+    {
+      slug: "tic-tac-toe",
+      title: t("trainingTicTacToe.title"),
+      description: t("party.gridSummary"),
+      art: <GridArt />,
+    },
+    {
+      slug: "red-zone",
+      title: t("trainingRedZone.title"),
+      description: t("party.zoneSummary"),
+      art: <PartyBoard danger={[1, 18, 4, 13, 6, 10]} />,
+    },
+    {
+      slug: "last-orders",
+      title: t("trainingLastOrders.title"),
+      description: t("trainingLastOrders.summary"),
+      art: <img src="/last-orders/mode-party.webp" alt="" />,
+    },
+    {
+      slug: "mini-golf",
+      title: t("trainingMiniGolf.title"),
+      description: t("trainingMiniGolf.summary"),
+      art: <img src="/mini-golf/logo.webp" alt="" />,
+    },
+    {
+      slug: "mini-golf-3d",
+      title: t("trainingMiniGolf3d.title"),
+      description: t("trainingMiniGolf3d.summary"),
+      art: <img src="/mini-golf-3d/logo.webp" alt="" />,
+    },
+    {
+      slug: "bowling",
+      title: t("trainingBowling.title"),
+      description: t("trainingBowling.summary"),
+      art: <img src="/bowling/logo.webp" alt="" />,
+    },
+    {
+      slug: "4-in-a-row",
+      title: t("trainingFourInARow.title"),
+      description: t("trainingFourInARow.summary"),
+      art: <img src="/four-in-a-row/board.webp" alt="" />,
+    },
+    {
+      slug: "fleet-hunter",
+      title: t("trainingFleetHunter.title"),
+      description: t("trainingFleetHunter.summary"),
+      art: <img src="/fleet-hunter/logo.webp" alt="" />,
+    },
+    {
+      slug: "the-board-is-lava",
+      title: t("trainingBoardIsLava.title"),
+      description: t("trainingBoardIsLava.summary"),
+      art: <img src="/board-is-lava/island.webp" alt="" />,
+    },
+  ];
+  // These games ask for a missing group after course or mode selection.
+  const hasLobby = [
+    "mini-golf",
+    "mini-golf-3d",
+    "bowling",
+    "the-board-is-lava",
+    "fleet-hunter",
+    "last-orders",
+  ].includes(slug);
+  if (slug && limit(slug)) return <Navigate to="/training" replace />;
+  if (slug && (roster.names.length || hasLobby))
+    return <Outlet context={roster.group} />;
   return (
-    <AppLayout>
-      <div className="container mx-auto px-4 py-8 md:py-10 pb-24 md:pb-10 space-y-6">
-        <header className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#12121A]/88 p-6 md:p-8 shadow-[0_20px_50px_-26px_rgba(0,0,0,0.75)]">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(251,191,36,0.2),transparent_35%),radial-gradient(circle_at_30%_90%,rgba(34,197,94,0.2),transparent_42%)]" />
-          <div className="relative space-y-2">
-            <p className="text-xs uppercase tracking-[0.22em] text-amber-300/90">
-              {t("trainingHub.kicker")}
-            </p>
-            <h1 className="text-3xl md:text-4xl font-display font-bold text-foreground">
-              {t("trainingHub.title")}
-            </h1>
-            <p className="max-w-2xl text-muted-foreground">
-              {t("trainingHub.subtitle")}
-            </p>
-          </div>
-        </header>
-
-        <section className="grid gap-4 md:grid-cols-3">
-          {trainingCards.map((card) => {
-            const Icon = card.icon;
-            return (
-              <Link
-                key={card.key}
-                to={card.to}
-                className="group relative overflow-hidden rounded-3xl border border-white/10 bg-[#13131C]/88 p-6 text-left transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-[0_20px_44px_-28px_rgba(34,197,94,0.65)]"
-              >
-                <div className={cn("absolute inset-0 opacity-80 bg-gradient-to-br", card.accent)} />
-                <div className="relative flex h-full flex-col gap-4">
-                  <div className="inline-flex w-fit items-center gap-2 rounded-full border border-white/15 bg-black/25 px-3 py-1 text-xs text-foreground/80">
-                    <Icon className="w-4 h-4" />
-                    {t(`trainingHub.cards.${card.key}.badge`)}
-                  </div>
-
-                  <div className="space-y-2">
-                    <h2 className="text-2xl font-display font-bold text-foreground">
-                      {t(`trainingHub.cards.${card.key}.title`)}
-                    </h2>
-                    <p className="text-sm text-foreground/75">
-                      {t(`trainingHub.cards.${card.key}.description`)}
-                    </p>
-                  </div>
-
-                  <div className="pt-3 mt-auto">
-                    <span className={cn(buttonVariants({ variant: "secondary" }), "bg-secondary text-foreground group-hover:bg-white/20")}>
-                      {t("trainingHub.open")}
-                      <ArrowRight className="w-4 h-4 ml-2 transition-transform group-hover:translate-x-0.5" />
-                    </span>
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </section>
+    <div className="game-hub page-width">
+      <header className="game-heading">
+        <h1 className="page-title">{t("titan.games")}</h1>
+        <PlayerMenu
+          roster={roster}
+          slug={roster.names.length ? undefined : slug}
+          onCancel={
+            slug ? () => navigate("/training", { replace: true }) : undefined
+          }
+        />
+      </header>
+      <div className="game-list">
+        {games.map(({ slug, title, description, art }) => {
+          const reason = limit(slug);
+          const className = "game-link game-" + slug;
+          const content = (
+            <>
+              <div className="game-art" aria-hidden>
+                {art}
+              </div>
+              <div>
+                <h2>
+                  {title}
+                  {!reason && <ChevronRight aria-hidden size={19} />}
+                </h2>
+                <p>
+                  {reason
+                    ? t(reason, { count: roster.names.length })
+                    : description}
+                </p>
+              </div>
+            </>
+          );
+          return reason ? (
+            <div key={slug} className={className} aria-disabled="true">
+              {content}
+            </div>
+          ) : (
+            <Link key={slug} className={className} to={"/training/" + slug}>
+              {content}
+            </Link>
+          );
+        })}
       </div>
-    </AppLayout>
+      {!user && <BoardControls guest />}
+      {!user && (
+        <Link className="text-action" to="/auth">
+          {t("auth.login")}
+        </Link>
+      )}
+      <Footer />
+    </div>
   );
 }

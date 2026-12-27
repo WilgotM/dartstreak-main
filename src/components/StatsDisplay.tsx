@@ -1,138 +1,150 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Card, CardContent } from "@/components/ui/card";
-import { Target, Trophy, TrendingUp, Calendar, Award, Flame } from "lucide-react";
-import { useStats } from "@/hooks/useStats";
+import { useStats, type LeagueStats } from "@/hooks/useStats";
+import { getIntlLocale } from "@/i18n/languages";
+import ScoreTrend from "@/features/profile/ScoreTrend";
+import EmptyScores from "@/features/profile/EmptyScores";
+import type { StatsPeriod } from "@/features/profile/statistics";
+import "@/features/profile/stats.css";
+
+function Summary({ stats }: { stats: LeagueStats }) {
+  const { t, i18n } = useTranslation();
+  const locale = getIntlLocale(i18n.resolvedLanguage || i18n.language);
+  const number = new Intl.NumberFormat(locale);
+  const duration = new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit: "day",
+    unitDisplay: "long",
+  });
+  const rows = [
+    [t("account.bestNine"), number.format(stats.bestNine)],
+    [
+      t("stats.bestThreeDartAvg"),
+      stats.bestThreeDartAverage.toLocaleString(locale, {
+        minimumFractionDigits: 1,
+      }),
+    ],
+    [t("stats.bestDay"), number.format(stats.bestDay)],
+    [
+      t("stats.avgPerDay"),
+      number.format(Math.round(stats.totalScore / stats.totalDays)),
+    ],
+    [t("stats.leaguesPlayed"), number.format(stats.leaguesPlayed)],
+    [t("stats.currentStreak"), duration.format(stats.currentStreak)],
+    [t("stats.longestStreak"), duration.format(stats.longestStreak)],
+  ];
+
+  return (
+    <dl className="score-summary">
+      <div className="score-total">
+        <dt>{t("stats.totalPoints")}</dt>
+        <dd>{number.format(stats.totalScore)}</dd>
+      </div>
+      <div className="score-total">
+        <dt>{t("stats.daysPlayed")}</dt>
+        <dd>{number.format(stats.totalDays)}</dd>
+      </div>
+      {rows.map(([label, value]) => (
+        <div key={label} className="score-summary-row">
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 interface StatsDisplayProps {
   userId?: string;
+  member?: boolean;
 }
 
-export function StatsDisplay({ userId }: StatsDisplayProps) {
+export function StatsDisplay({ userId, member = false }: StatsDisplayProps) {
   const { t } = useTranslation();
-  const { stats, loading } = useStats(userId);
-
-  if (loading && !stats) {
-    return (
-      <div className="space-y-4 p-4">
-        <div className="grid grid-cols-2 gap-3">
-          {[1, 2, 3, 4].map((i) => (
-            <Card key={i} className="animate-pulse border-white/10 bg-[#191923]">
-              <CardContent className="pt-6 h-24" />
-            </Card>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (!stats) return null;
-
-  const { leagues } = stats;
+  const [period, setPeriod] = useState<StatsPeriod>("all");
+  const { stats, loading, error, refetch } = useStats(userId, period);
+  const Heading = member ? "h2" : "h1";
+  const periods = [
+    [7, t("account.last7")],
+    [30, t("account.last30")],
+    ["all", t("account.allTime")],
+  ] as const;
+  const empty = stats && !stats.days.length && period === "all";
 
   return (
-    <div className="space-y-4 p-4">
-      {/* Main Stats Grid */}
-      <div className="grid grid-cols-2 gap-3">
-        {/* 3-Dart Average */}
-        <Card className="border-white/10 bg-[#191923] hover:border-primary/35 transition-colors">
-          <CardContent className="pt-5 pb-4 text-center">
-            <Target className="w-7 h-7 mx-auto text-primary mb-2" />
-            <p className="text-2xl font-display font-bold text-foreground">
-              {leagues.threeDartAverage}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">{t("stats.threeDartAvg")}</p>
-          </CardContent>
-        </Card>
-
-        {/* Best Day Score */}
-        <Card className="border-white/10 bg-[#191923] hover:border-primary/35 transition-colors">
-          <CardContent className="pt-5 pb-4 text-center">
-            <Trophy className="w-7 h-7 mx-auto text-dart-gold mb-2" />
-            <p className="text-2xl font-display font-bold text-foreground">
-              {leagues.bestDay}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">{t("stats.bestDay")}</p>
-          </CardContent>
-        </Card>
-
-        {/* Total Points */}
-        <Card className="border-white/10 bg-[#191923] hover:border-primary/35 transition-colors">
-          <CardContent className="pt-5 pb-4 text-center">
-            <TrendingUp className="w-7 h-7 mx-auto text-primary mb-2" />
-            <p className="text-2xl font-display font-bold text-foreground">
-              {leagues.totalScore.toLocaleString()}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">{t("stats.totalPoints")}</p>
-          </CardContent>
-        </Card>
-
-        {/* Days Played */}
-        <Card className="border-white/10 bg-[#191923] hover:border-primary/35 transition-colors">
-          <CardContent className="pt-5 pb-4 text-center">
-            <Calendar className="w-7 h-7 mx-auto text-primary mb-2" />
-            <p className="text-2xl font-display font-bold text-foreground">
-              {leagues.totalDays}
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">{t("stats.daysPlayed")}</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Additional Stats */}
-      <Card className="border-white/10 bg-[#191923]">
-        <CardContent className="pt-4 pb-3 space-y-0">
-          {/* Best 3-Dart Average (single day) */}
-          <div className="flex justify-between items-center py-3 border-b border-border">
-            <div className="flex items-center gap-2">
-              <Award className="w-4 h-4 text-dart-gold" />
-              <span className="text-sm text-muted-foreground">{t("stats.bestThreeDartAvg")}</span>
-            </div>
-            <span className="font-semibold text-foreground">{leagues.bestThreeDartAverage}</span>
+    <section className="score-report">
+      <header className="score-header">
+        <div>
+          <Heading className="page-title">{t("stats.statistics")}</Heading>
+          <p className="subtle">
+            {member ? t("account.sharedLeagues") : t("account.leagueScores")}
+          </p>
+        </div>
+        {stats && !empty && (
+          <div
+            className="score-period"
+            role="group"
+            aria-label={t("account.period")}
+          >
+            {periods.map(([value, label]) => (
+              <button
+                type="button"
+                key={value}
+                aria-pressed={period === value}
+                onClick={() => setPeriod(value)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
-
-          {/* Leagues Played */}
-          <div className="flex justify-between items-center py-3 border-b border-border">
-            <div className="flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-primary" />
-              <span className="text-sm text-muted-foreground">{t("stats.leaguesPlayed")}</span>
-            </div>
-            <span className="font-semibold text-foreground">{leagues.leaguesPlayed}</span>
+        )}
+      </header>
+      {loading && (
+        <div
+          role="status"
+          aria-label={t("common.loading")}
+          className="score-skeleton"
+        >
+          <span />
+          <span />
+          <span />
+        </div>
+      )}
+      {error && (
+        <div role="alert" className="score-error">
+          <p>{t("account.loadError")}</p>
+          <button
+            type="button"
+            className="text-action"
+            onClick={() => void refetch()}
+          >
+            {t("account.retry")}
+          </button>
+        </div>
+      )}
+      {empty && <EmptyScores member={member} />}
+      {stats &&
+        !empty &&
+        (stats.days.length > 0 ? (
+          <div className="score-data" key={period}>
+            <ScoreTrend
+              days={stats.days}
+              average={stats.leagues.threeDartAverage}
+            />
+            <Summary stats={stats.leagues} />
           </div>
-
-          {/* Avg Per Day */}
-          <div className="flex justify-between items-center py-3 border-b border-border">
-            <div className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-primary" />
-              <span className="text-sm text-muted-foreground">{t("stats.avgPerDay")}</span>
-            </div>
-            <span className="font-semibold text-foreground">
-              {leagues.totalDays > 0 ? Math.round(leagues.totalScore / leagues.totalDays) : 0}
-            </span>
+        ) : (
+          <div className="score-empty" role="status">
+            <h2>{t("account.noPeriodScores")}</h2>
+            <button
+              type="button"
+              className="ghost-pill"
+              onClick={() => setPeriod("all")}
+            >
+              {t("account.allTime")}
+            </button>
           </div>
-
-          {/* Current Streak */}
-          <div className="flex justify-between items-center py-3 border-b border-border">
-            <div className="flex items-center gap-2">
-              <Flame className="w-4 h-4 text-orange-500" />
-              <span className="text-sm text-muted-foreground">{t("stats.currentStreak")}</span>
-            </div>
-            <span className="font-semibold text-foreground">
-              {leagues.currentStreak} {leagues.currentStreak === 1 ? t("stats.day") : t("stats.days")}
-            </span>
-          </div>
-
-          {/* Longest Streak */}
-          <div className="flex justify-between items-center py-3">
-            <div className="flex items-center gap-2">
-              <Flame className="w-4 h-4 text-red-500" />
-              <span className="text-sm text-muted-foreground">{t("stats.longestStreak")}</span>
-            </div>
-            <span className="font-semibold text-foreground">
-              {leagues.longestStreak} {leagues.longestStreak === 1 ? t("stats.day") : t("stats.days")}
-            </span>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+        ))}
+    </section>
   );
 }

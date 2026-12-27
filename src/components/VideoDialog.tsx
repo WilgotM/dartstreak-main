@@ -1,15 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { LoaderCircle, RotateCw, VideoOff } from "lucide-react";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
-  DialogHeader,
+  DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Button } from "@/components/ui/button";
-import { Video, X, AlertTriangle } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import PlayerNameWithCountry from "@/components/PlayerNameWithCountry";
+import { supabase } from "@/integrations/supabase/client";
+import "@/features/daily/video.css";
 
 interface VideoDialogProps {
   videoUrl: string | null;
@@ -20,101 +21,125 @@ interface VideoDialogProps {
   onClose: () => void;
 }
 
-export function VideoDialog({ videoUrl, playerName, playerCountryCode, throwDate, isOpen, onClose }: VideoDialogProps) {
+type VideoState =
+  | { status: "loading" }
+  | { status: "error" }
+  | { status: "ready"; src: string };
+
+function Recording({ path, playerName }: { path: string; playerName: string }) {
   const { t } = useTranslation();
-  const [videoSrc, setVideoSrc] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState<VideoState>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
 
-  const loadVideo = async () => {
-    if (!videoUrl) return;
-
-    setLoading(true);
-    setError(null);
-
-    try {
-      const { data, error: downloadError } = await supabase.storage
-        .from("throw-videos")
-        .createSignedUrl(videoUrl, 3600); // 1 hour expiry
-
-      if (downloadError) {
-        throw downloadError;
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const { data, error } = await supabase.storage
+          .from("throw-videos")
+          .createSignedUrl(path, 3600);
+        if (!active) return;
+        if (error || !data?.signedUrl) setState({ status: "error" });
+        else setState({ status: "ready", src: data.signedUrl });
+      } catch {
+        if (active) setState({ status: "error" });
       }
+    };
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [path, attempt]);
 
-      if (data?.signedUrl) {
-        setVideoSrc(data.signedUrl);
-      }
-    } catch (err) {
-      console.error("Error loading video:", err);
-      setError(t("videoDialog.couldNotLoadVideo"));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // Load video when dialog opens
-  if (isOpen && !videoSrc && !loading && !error && videoUrl) {
-    loadVideo();
+  if (state.status === "loading") {
+    return (
+      <div role="status">
+        <LoaderCircle aria-hidden="true" size={30} />
+        <span className="sr-only">{t("common.loading")}</span>
+      </div>
+    );
   }
 
-  // Reset state when dialog closes
-  const handleClose = () => {
-    setVideoSrc(null);
-    setError(null);
-    onClose();
-  };
+  if (state.status === "error") {
+    return (
+      <div className="daily-playback-message" role="alert">
+        <VideoOff size={32} aria-hidden="true" />
+        <strong>{t("videoDialog.videoNotAvailable")}</strong>
+        <p>{t("videoDialog.couldNotLoadVideo")}</p>
+        <button
+          type="button"
+          className="ghost-pill"
+          onClick={() => {
+            setState({ status: "loading" });
+            setAttempt((previous) => previous + 1);
+          }}
+        >
+          <RotateCw aria-hidden="true" size={17} />
+          {t("throwInput.tryAgain")}
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && handleClose()}>
-      <DialogContent className="max-w-lg p-0 overflow-hidden">
-        <DialogHeader className="p-4 pb-2">
-          <DialogTitle className="flex items-center gap-2">
-            <Video className="w-5 h-5 text-primary" />
-            <span className="inline-flex items-center gap-2">
-              <PlayerNameWithCountry displayName={playerName} countryCode={playerCountryCode} />
-              <span>–</span>
-              <span>{throwDate}</span>
-            </span>
-          </DialogTitle>
-        </DialogHeader>
+    <video
+      src={state.src}
+      controls
+      autoPlay
+      playsInline
+      aria-label={playerName}
+      onError={() => setState({ status: "error" })}
+    />
+  );
+}
 
-        <div className="relative aspect-square bg-black">
-          {loading && (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-            </div>
-          )}
-
-          {error && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
-              <AlertTriangle className="w-12 h-12 text-destructive mb-3" />
-              <p className="text-destructive font-medium mb-2">{t("videoDialog.videoNotAvailable")}</p>
-              <p className="text-sm text-muted-foreground">{error}</p>
-            </div>
-          )}
-
-          {videoSrc && !loading && !error && (
-            <video
-              src={videoSrc}
-              controls
-              autoPlay
-              className="w-full h-full object-contain"
-            />
-          )}
-
-          {!videoUrl && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
-              <AlertTriangle className="w-12 h-12 text-muted-foreground mb-3" />
-              <p className="text-muted-foreground">{t("videoDialog.noVideoRecorded")}</p>
-            </div>
-          )}
-        </div>
-
-        <div className="p-4 pt-2">
-          <Button variant="secondary" className="w-full" onClick={handleClose}>
-            <X className="w-4 h-4 mr-2" />
+export function VideoDialog({
+  videoUrl,
+  playerName,
+  playerCountryCode,
+  throwDate,
+  isOpen,
+  onClose,
+}: VideoDialogProps) {
+  const { t } = useTranslation();
+  return (
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent className="daily-playback" aria-label={playerName}>
+        <header>
+          <div className="min-w-0">
+            <DialogTitle>
+              <PlayerNameWithCountry
+                displayName={playerName}
+                countryCode={playerCountryCode}
+                className="max-w-full"
+                textClassName="truncate py-0.5"
+              />
+            </DialogTitle>
+            <DialogDescription>{throwDate}</DialogDescription>
+          </div>
+          <DialogClose type="button" className="daily-playback-close">
             {t("common.close")}
-          </Button>
+          </DialogClose>
+        </header>
+        <div className="daily-playback-media">
+          {isOpen &&
+            (videoUrl ? (
+              <Recording
+                key={videoUrl}
+                path={videoUrl}
+                playerName={playerName}
+              />
+            ) : (
+              <div className="daily-playback-message">
+                <VideoOff size={32} aria-hidden="true" />
+                <p>{t("videoDialog.noVideoRecorded")}</p>
+              </div>
+            ))}
         </div>
       </DialogContent>
     </Dialog>

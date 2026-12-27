@@ -6,21 +6,27 @@ interface CountryFlagBadgeProps {
   size?: "sm" | "md";
 }
 
-export default function CountryFlagBadge({ countryCode, className, size = "sm" }: CountryFlagBadgeProps) {
-  if (!countryCode) return null;
-
-  const normalizedCode = countryCode.toLowerCase();
-  const dimensions = size === "md" ? "h-5 w-7" : "h-4 w-6";
-
+export default function CountryFlagBadge({
+  countryCode,
+  className,
+  size = "sm",
+}: CountryFlagBadgeProps) {
+  if (!countryCode || !/^[a-z]{2}$/i.test(countryCode)) return null;
+  const code = countryCode.toUpperCase();
+  const flag = String.fromCodePoint(
+    ...Array.from(code, (letter) => 127397 + letter.charCodeAt(0)),
+  );
   return (
-    <img
-      src={`https://flagcdn.com/${normalizedCode}.svg`}
-      alt={`${countryCode.toUpperCase()} flag`}
-      loading="lazy"
-      className={cn("rounded-[2px] object-cover ring-1 ring-white/20", dimensions, className)}
-      onError={(event) => {
-        (event.currentTarget as HTMLImageElement).style.display = "none";
-      }}
-    />
+    <span
+      aria-label={code}
+      role="img"
+      className={cn(
+        "inline-flex items-center justify-center leading-none",
+        size === "md" ? "text-xl" : "text-base",
+        className,
+      )}
+    >
+      {flag}
+    </span>
   );
 }

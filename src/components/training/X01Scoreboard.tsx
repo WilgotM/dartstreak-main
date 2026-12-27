@@ -1,33 +1,121 @@
 import { useTranslation } from "react-i18next";
-import { cn } from "@/lib/utils";
+import X01CheckoutGuide from "@/components/training/X01CheckoutGuide";
 import { x01Average, type X01Match } from "@/lib/x01Match";
 
-export default function X01Scoreboard({ match, playerName, paused }: { match: X01Match; playerName: string; paused: boolean }) {
+function Visit({ match }: { match: X01Match }) {
   const { t } = useTranslation();
-  const finishLabels = { straight: t("x01.finish.straight"), double: t("x01.finish.double"), master: t("x01.finish.master") };
-  const status = paused ? t("x01.paused") : match.phase === "matchEnd" ? t("x01.matchOver") : match.phase === "legEnd" ? t("x01.legOver") :
-    match.bust ? t("x01.bust") : match.current === "bot" ? t(match.phase === "visitEnd" ? "trainingDartbot.lastThrow" : "trainingDartbot.throwing") : t("x01.yourTurn");
-  return <section className="x01-scoreboard" aria-label={t("x01.scoreboard")}>
-    <div className="x01-scoreboard-brand"><span><i>dart</i>streak</span><strong>X01</strong></div>
-    <div className="x01-scoreboard-header">
-      <span>{match.settings.startScore} · {finishLabels[match.settings.outRule]}</span>
-      {match.settings.format === "sets" && <span>{t("x01.sets")}</span>}<span>{t("x01.legs")}</span><span className="sr-only">{t("x01.remaining")}</span>
+  const human = match.current === "human";
+  const status = match.bust
+    ? t("x01.bust")
+    : human
+      ? t("x01.yourTurn")
+      : match.phase === "visitEnd"
+        ? t("trainingDartbot.lastThrow")
+        : t("x01.botTurn");
+  return (
+    <div className="x01-live-visit" role="status" aria-atomic="true">
+      <span>{status}</span>
+      <ol aria-label={t("x01.visitScore")}>
+        {[0, 1, 2].map((index) => {
+          const dart = match.darts[index];
+          const label =
+            dart?.label === "BULL"
+              ? t("x01.bull")
+              : dart?.score === 0
+                ? t("trainingDartbot.miss")
+                : dart?.label;
+          return (
+            <li key={index} data-hit={!!dart}>
+              <span className="sr-only">
+                {t("trainingDartbot.dart", { index: index + 1 })}{" "}
+              </span>
+              {label ?? "–"}
+            </li>
+          );
+        })}
+      </ol>
+      <strong>{match.visitScore}</strong>
     </div>
-    {(["human", "bot"] as const).map(player => {
-      const side = match.players[player];
-      return <div key={player} className={cn("x01-scoreboard-row", match.current === player && "is-active", match.settings.format === "sets" && "has-sets")}>
-        <div className="x01-scoreboard-name"><span className="x01-turn-arrow" aria-hidden="true" />
-          <strong>{player === "human" ? playerName : t("trainingDartbot.name")}</strong>
-          <small>{t("x01.averageShort")} {x01Average(side)}{!side.opened && <em>{t("x01.notIn")}</em>}</small>
-        </div>
-        {match.settings.format === "sets" && <span className="x01-scoreboard-counter" aria-label={t("x01.sets")}>{side.sets}</span>}
-        <span className="x01-scoreboard-counter" aria-label={t("x01.legs")}>{side.legs}</span>
-        <span className="x01-scoreboard-score" aria-label={t("x01.remaining")}>{side.remaining}</span>
-      </div>;
-    })}
-    <div className="x01-scoreboard-footer" aria-live="polite" aria-atomic="true"><strong>{status}</strong>
-      <div className="x01-scoreboard-darts">{match.visitInput === "total" ? <span className="x01-reported-total">{match.visitScore}</span> : [0, 1, 2].map(index => <span key={index}>{match.darts[index]?.score === 0 ? "–" : match.darts[index]?.label === "BULL" ? t("x01.bull") : match.darts[index]?.label ?? "·"}</span>)}</div>
-    </div>
-    <div className="x01-match-format"><span>{t("x01.legNumber", { number: match.legNumber })}</span><span>{t("x01.firstTo", { count: match.settings.format === "sets" ? match.settings.setsToWin : match.settings.legsToWin })} {t(match.settings.format === "sets" ? "x01.sets" : "x01.legs")}</span></div>
-  </section>;
+  );
+}
+
+export default function X01Scoreboard({
+  match,
+  playerName,
+}: {
+  match: X01Match;
+  playerName: string;
+}) {
+  const { t } = useTranslation();
+  const { settings } = match;
+  const sets = settings.format === "sets";
+  const target = sets ? settings.setsToWin : settings.legsToWin;
+  const finishes = {
+    straight: t("x01.finish.straight"),
+    double: t("x01.finish.double"),
+    master: t("x01.finish.master"),
+  };
+  const names = { human: playerName, bot: t("trainingDartbot.name") };
+  const humanTurn = match.current === "human" && match.phase === "throwing";
+  const showVisit =
+    match.phase === "throwing" ||
+    (match.phase === "visitEnd" && match.current === "bot");
+  return (
+    <section className="x01-scores" aria-label={t("x01.scoreboard")}>
+      <div className="x01-format">
+        <span>
+          {settings.startScore} · {finishes[settings.outRule]}
+        </span>
+        <span>
+          {t(sets ? "x01.sets" : "x01.legs")} ·{" "}
+          {t("x01.firstTo", { count: target })}
+        </span>
+      </div>
+      <div className="x01-sides">
+        {(["human", "bot"] as const).map((player) => {
+          const side = match.players[player];
+          return (
+            <div
+              className="x01-side"
+              key={player}
+              data-active={match.current === player}
+            >
+              <h2 title={names[player]}>
+                <span aria-hidden="true" />
+                <bdi>{names[player]}</bdi>
+              </h2>
+              <p
+                className="x01-remaining"
+                data-digits={String(settings.startScore).length}
+              >
+                <span className="sr-only">{t("x01.remaining")} </span>
+                {side.remaining}
+              </p>
+              <dl className="x01-side-stats">
+                {sets && (
+                  <div>
+                    <dt>{t("x01.sets")}</dt>
+                    <dd>{side.sets}</dd>
+                  </div>
+                )}
+                <div>
+                  <dt>{t("x01.legs")}</dt>
+                  <dd>{side.legs}</dd>
+                </div>
+                <div>
+                  <dt>{t("x01.averageShort")}</dt>
+                  <dd>{x01Average(side)}</dd>
+                </div>
+              </dl>
+              {!side.opened && (
+                <span className="x01-not-in">{t("x01.notIn")}</span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {showVisit && <Visit match={match} />}
+      {humanTurn && settings.hints && <X01CheckoutGuide match={match} />}
+    </section>
+  );
 }

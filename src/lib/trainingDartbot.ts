@@ -182,5 +182,5 @@ export const chooseRedZoneDartbotAim = (dangerNumbers: ReadonlySet<number>): Dar
   return bestIndex === -1 ? { kind: "DB", value: 50 } : { kind: "S", value: DARTBOARD_NUMBERS[bestIndex] };
 };
 
-export const isRedZoneDanger = (dart: DartbotThrow, dangerNumbers: ReadonlySet<number>): boolean =>
+export const isRedZoneDanger = (dart: Pick<DartbotThrow, "score" | "segment">, dangerNumbers: ReadonlySet<number>): boolean =>
   dart.score === 0 || (dart.segment !== null && dangerNumbers.has(dart.segment));

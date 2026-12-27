@@ -1,119 +1,48 @@
-import fs from "node:fs";
-import path from "node:path";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
 
-const localesDir = path.resolve("src/i18n/locales");
-const sourceDir = path.resolve("src");
-const baselinePath = path.resolve("scripts/i18n-missing-baseline.json");
-const shouldUpdateBaseline = process.argv.includes("--update-baseline");
-
-const readJson = (filePath) => JSON.parse(fs.readFileSync(filePath, "utf8"));
-const isPlainObject = (value) =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-const flattenKeys = (obj, prefix = "") => {
-  const keys = [];
-
-  for (const [key, value] of Object.entries(obj)) {
-    const next = prefix ? `${prefix}.${key}` : key;
-    if (isPlainObject(value)) {
-      keys.push(...flattenKeys(value, next));
-    } else {
-      keys.push(next);
+function messages(lang) {
+  const entries = new Map();
+  function visit(group, prefix = "") {
+    for (const [name, value] of Object.entries(group)) {
+      const key = prefix + name;
+      if (typeof value === "string" && value.trim()) entries.set(key, value);
+      else if (value && typeof value === "object" && !Array.isArray(value))
+        visit(value, key + ".");
+      else throw new Error(`${lang}.json: empty or invalid text at ${key}`);
     }
   }
-
-  return keys;
-};
-
-const localeFiles = fs.readdirSync(localesDir).filter((file) => file.endsWith(".json")).sort();
-const sourceFiles = [];
-
-const getByPath = (obj, dottedPath) => dottedPath.split(".").reduce((acc, key) => {
-  if (acc && Object.prototype.hasOwnProperty.call(acc, key)) return acc[key];
-  return undefined;
-}, obj);
-
-const collectSourceFiles = (dir) => {
-  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      collectSourceFiles(fullPath);
-      continue;
-    }
-
-    if (/\.(ts|tsx|js|jsx)$/.test(entry.name)) {
-      sourceFiles.push(fullPath);
-    }
-  }
-};
-
-const extractUsedKeys = () => {
-  const used = new Set();
-  const keyPattern = /\b(?:i18n\.)?t\(\s*["'`]([^"'`]+)["'`]/g;
-
-  for (const filePath of sourceFiles) {
-    const content = fs.readFileSync(filePath, "utf8");
-    for (const match of content.matchAll(keyPattern)) {
-      const key = match[1]?.trim();
-      if (key) used.add(key);
-    }
-  }
-
-  return [...used].sort();
-};
-
-collectSourceFiles(sourceDir);
-const usedKeys = extractUsedKeys();
-
-const missingByLocale = {};
-for (const localeFile of localeFiles) {
-  const localePath = path.join(localesDir, localeFile);
-  const localeData = readJson(localePath);
-  const missing = usedKeys.filter((key) => {
-    const value = getByPath(localeData, key);
-    return typeof value !== "string" || value.trim().length === 0;
-  });
-  missingByLocale[localeFile] = missing;
+  visit(JSON.parse(readFileSync(`src/i18n/locales/${lang}.json`, "utf8")));
+  return entries;
 }
 
-if (shouldUpdateBaseline) {
-  fs.writeFileSync(
-    baselinePath,
-    `${JSON.stringify(missingByLocale, null, 2)}\n`,
-    "utf8",
-  );
-  console.log(`Updated baseline: ${path.relative(process.cwd(), baselinePath)}`);
-  process.exit(0);
+const en = messages("en");
+const sv = messages("sv");
+const keys = new Set([...en.keys(), ...sv.keys()]);
+const variables = (text) =>
+  [...text.matchAll(/{{\s*([^},]+)[^}]*}}/g)]
+    .map((m) => m[1].trim())
+    .sort()
+    .join(",");
+
+for (const file of readdirSync("src", { recursive: true })) {
+  if (!/\.[jt]sx?$/.test(file)) continue;
+  const source = readFileSync(join("src", file), "utf8");
+  for (const [, key] of source.matchAll(
+    /\bt\(\s*["'`]([\w.-]+)["'`]\s*(?=[,)])/g,
+  ))
+    keys.add(key);
 }
 
-if (!fs.existsSync(baselinePath)) {
-  console.error(`Missing baseline file: ${path.relative(process.cwd(), baselinePath)}`);
-  console.error("Run: npm run i18n:baseline");
-  process.exit(1);
-}
-
-const baseline = readJson(baselinePath);
-let hasErrors = false;
-
-for (const localeFile of localeFiles) {
-  const currentMissing = new Set(missingByLocale[localeFile] ?? []);
-  const allowedMissing = new Set(Array.isArray(baseline[localeFile]) ? baseline[localeFile] : []);
-  const unexpectedMissing = [...currentMissing]
-    .filter((key) => !allowedMissing.has(key))
-    .sort();
-
-  if (unexpectedMissing.length > 0) {
-    hasErrors = true;
-    console.error(`\n${localeFile} has ${unexpectedMissing.length} new missing key(s):`);
-    for (const key of unexpectedMissing) {
-      console.error(`  - ${key}`);
-    }
+for (const key of keys) {
+  if (!en.has(key) || !sv.has(key)) {
+    console.error(
+      `${key} missing in ${!en.has(key) ? "en" : ""} ${!sv.has(key) ? "sv" : ""}`,
+    );
+    process.exitCode = 1;
+  } else if (variables(en.get(key)) !== variables(sv.get(key))) {
+    console.error(`${key} has different placeholders in en and sv`);
+    process.exitCode = 1;
   }
 }
-
-if (hasErrors) {
-  console.error("\ni18n check failed (new missing translations detected).");
-  process.exit(1);
-}
-
-console.log("i18n check passed (no new missing translations).");
+if (!process.exitCode) console.log(`EN/SV: ${keys.size} keys verified`);

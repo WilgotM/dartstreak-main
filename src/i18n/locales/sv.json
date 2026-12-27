@@ -68,7 +68,7 @@
     "cameraNotRequired": "Inte krävs",
     "cameraRequired": "Krävs",
     "cameraRequirement": "Kamerakrav",
-    "cameraRequirementDesc": "Om det är på måste spelare filma sina dagliga kast.",
+    "cameraRequirementDesc": "Spelare som anger poäng manuellt behöver filma sina nio kast. Med Autodarts behövs ingen video.",
     "checkProfile": "Kolla din profil",
     "competeDaily": "Tävla mot dina vänner varje dag",
     "couldNotCreateLeague": "Kunde inte skapa ligan",
@@ -173,7 +173,7 @@
     "alreadyRegisteredToday": "Du har redan registrerat dagens kast",
     "cameraNotRequiredDesc": "Spelare kan registrera kast utan video.",
     "cameraNotRequiredLabel": "Inte krävs",
-    "cameraRequiredDesc": "Spelare måste filma sina kast.",
+    "cameraRequiredDesc": "Spelare som anger poäng manuellt behöver filma sina nio kast. Med Autodarts behövs ingen video.",
     "cameraRequiredLabel": "Krävs",
     "cameraRequirementTitle": "Kamerakrav",
     "cameraRequirementUpdateError": "Kunde inte uppdatera kamerakravet",
@@ -232,10 +232,10 @@
     "todaysPoints": "Dagens poäng registrerad!",
     "todaysScore": "Dagens poäng: {{score}} 🎯",
     "total": "Totalt",
-    "week": "Omgång",
+    "week": "Vecka",
     "weekLabel": "Vecka {{week}}",
     "winner": "Vinnare",
-    "you": "du"
+    "you": "Du"
   },
   "legal": {
     "contact": {
@@ -259,7 +259,7 @@
       "li7": "Träningsdata: Tic-Tac-Toe Darts, Red Zone Survival och Throw for the Bull körs lokalt i din webbläsarsession i denna version och skickas inte till vår backend.",
       "li8": "Användningsdata: Vi använder Google Analytics för att förstå hur appen används, inklusive sidvisningar, enhets-/webbläsarinformation och ungefärlig plats.",
       "li9": "Google Analytics: Används för trafik- och beteendeanalys. Vi har aktiverat IP-anonymisering där det stöds.",
-      "p1": "Senast uppdaterad: 21 februari 2026",
+      "p1": "Senast uppdaterad: 2026-12-25",
       "s1Text": "Välkommen till DartStreak (\"vi\", \"vår\" eller \"oss\"). Vi värnar om din integritet och är engagerade i att skydda dina personuppgifter. Denna integritetspolicy förklarar hur vi behandlar dina personuppgifter när du besöker vår applikation och informerar dig om dina rättigheter.",
       "s1Title": "1. Introduktion",
       "s2Title": "2. Information vi samlar in",
@@ -272,7 +272,7 @@
       "s6Text": "När du väljer land kan vi automatiskt placera dig i en global liga och en liga för ditt land. Systemligor använder fasta tidszoner per liga för veckosäsonger.",
       "s6Title": "6. Systemligor och landdata",
       "title": "Integritetspolicy",
-      "dartbotTraining": "I Tic Tac Toe och Red Zone Survival simulerar Dartbot en motståndare på din enhet. Spelarnamn, vald nivå och kast hålls i spelets tillfälliga minne för att genomföra träningen och rensas när sidan stängs eller laddas om. Funktionen tillför ingen lagring på servern och skickar inga träningsdata till en extern AI-tjänst. 3D-animationen av kasten skapas på din enhet utifrån dessa simulerade kast.",
+      "dartbotTraining": "Ligans medlemmar ser dina resultat. Webbläsaren minns din senaste liga. Vid röstinmatning kan webbläsarens taltjänst behandla ljud. Partyspel fungerar även utan konto.",
       "x01Training": "Vid X01-träning behandlas spelarnamn, matchinställningar, kastpoäng och matchstatistik i tillfälligt minne på din enhet för att genomföra matchen. De rensas när du lämnar eller laddar om sidan, och funktionen tillför ingen serverlagring. Boten, tavlans animation och syntetiska ljud skapas lokalt. Ingen mikrofon, kamera, extern AI-tjänst eller faktisk videosändning används. Det valfria uppläsarljudet är inbäddat i appen och spelas upp lokalt, utan att någon tredje part kontaktas."
     },
     "terms": {
@@ -281,7 +281,7 @@
       "li3": "Ladda upp olämpligt, stötande eller olagligt innehåll.",
       "li4": "Ditt innehåll: Du behåller alla rättigheter till innehållet du skapar (t.ex. din matchhistorik).",
       "li5": "Vårt innehåll: DartStreaks kod, design och logik tillhör DartStreak-teamet.",
-      "p1": "Senast uppdaterad: 18 februari 2026",
+      "p1": "Senast uppdaterad: 2026-12-25",
       "s1Text": "Genom att använda DartStreak godkänner du dessa användarvillkor. Om du inte godkänner dem, vänligen använd inte vår tjänst.",
       "s1Title": "1. Godkännande av villkor",
       "s2Text1": "DartStreak är ett gratis hobbyprojekt som tillhandahålls \"I BEFINTLIGT SKICK\" utan några garantier.",
@@ -293,7 +293,7 @@
       "s4Title": "4. Immateriella rättigheter",
       "title": "Användarvillkor",
       "dartbotTraining": "Dartbot-motståndare simuleras för träning. De visade snitten är ungefärliga trepilssnitt för vanlig 501 med dubbel ut och beskriver svårighetsgraden, inte garanterade resultat eller en poängregel för träningsläget. Dessa pass är inte onlinematcher mot riktiga personer.",
-      "x01Training": "X01-lägets TV-vy är en simulerad träningsmatch med sportinspirerad grafik, inte en direktsänd TV-sändning eller en match mot en annan person. DartStreak är inte kopplat till Sky Sports. Du registrerar dina egna kastpoäng; valda regler för ingång, avslut och matchformat avgör resultatet. Träningsresultat påverkar inte ligor eller ranking. Den valfria uppläsarrösten är ett ljudpaket skapat av communityn. DartStreak är inte kopplat till, godkänt av eller förknippat med Russ Bray, PDC eller Sky Sports."
+      "x01Training": "I X01 registrerar du dina kast mot Dartbot. Resultatet påverkar inte ligan. Uppläsarrösten är skapad av användare."
     }
   },
   "match": {
@@ -445,8 +445,6 @@
     "country": "Land",
     "countryRequired": "Du måste välja land",
     "countryUpdated": "Land uppdaterat!",
-    "dartCursor": "Dartmuspekare",
-    "dartCursorDesc": "Byt ut din muspekare mot en dartpil",
     "daysPlayed": "Dagar spelade",
     "deleteAccount": "Radera konto",
     "deleteAccountConfirmDesc": "Denna åtgärd är permanent och kan inte ångras. All din data inklusive ligor, kast, statistik och videor kommer att raderas permanent.",
@@ -515,18 +513,18 @@
     "title": "Darttavlekamera"
   },
   "stats": {
-    "avgPerDay": "Snitt Per Dag",
+    "avgPerDay": "Snitt per dag",
     "bestDay": "Bästa Dag",
-    "bestThreeDartAvg": "Bästa 3-Pils Snitt",
+    "bestThreeDartAvg": "Bästa trepilssnitt",
     "currentStreak": "Nuvarande Streak",
     "day": "dag",
     "days": "dagar",
-    "daysPlayed": "Spelade Dagar",
+    "daysPlayed": "Spelade dagar",
     "leaguesPlayed": "Spelade Ligor",
     "longestStreak": "Längsta Streak",
     "statistics": "Statistik",
-    "threeDartAvg": "3-Pils Snitt",
-    "totalPoints": "Totala Poäng"
+    "threeDartAvg": "Trepilssnitt",
+    "totalPoints": "Totalt antal poäng"
   },
   "test": {
     "skill": {
@@ -663,15 +661,240 @@
         "title": "Tic-Tac-Toe Darts"
       },
       "x01": {
-        "badge": "TV-match",
+        "badge": "X01",
         "title": "X01 mot Dartbot",
-        "description": "Dina regler, en riktig match. Möt Dartbot på en 3D-scen med en resultattavla i TV-stil."
+        "description": "Spela 301 eller 501 mot Dartbot. Välj nivå och gå först till noll."
       }
     },
     "kicker": "Välj träningsläge",
     "open": "Öppna läge",
     "subtitle": "Välj det läge som passar passet ni vill köra just nu.",
     "title": "Träning"
+  },
+  "trainingFourInARow": {
+    "title": "4-In-A-Row",
+    "summary": "Träffa ett mål och släpp en bricka. Först till fyra i rad vinner.",
+    "intro": "Två spelare. Upp till tre pilar. Nå exakt poängen ovanför en kolumn för att släppa en bricka. Först till fyra i rad vinner.",
+    "setup": {
+      "namesRequired": "Båda spelarna behöver ett namn."
+    },
+    "rules": {
+      "aim": "Välj en kolumn och nå exakt poängen ovanför den med upp till tre pilar. Trippel 20 och singel 8 ger till exempel 68.",
+      "turn": "Så fort du når ett mål faller en bricka till den lägsta lediga platsen och din tur är slut. Fulla kolumner räknas inte. Om du inte längre kan nå något mål går turen vidare utan bricka.",
+      "win": "Få fyra brickor i rad vågrätt, lodrätt eller diagonalt för att vinna. Blir brädet fullt utan en vinnande rad blir det oavgjort. Ni turas om att börja vid omspel.",
+      "manual": "Tryck på siffran eller kolumnen du träffade, eller ange en pil i taget. Välj Ingen träff för att passa. När du provspelar kan du trycka på en kolumn för att sikta eller kasta en föreslagen pil med mellanslag.",
+      "board": "Låt pilarna sitta kvar tills turen är slut. Ta ut dem för att byta spelare. Under varje mål visar checkout-guiden den kortaste vägen dit. Den uppdateras efter varje pil. S betyder singel, D dubbel och T trippel."
+    },
+    "toThrow": "Kastar",
+    "winner": "Vinnare",
+    "paused": "Paus",
+    "takeout": "Ta ut pilarna",
+    "turnOver": "Turen är slut",
+    "tap": "Tryck på målet du träffade",
+    "noHit": "Ingen träff",
+    "hit": "Träff!",
+    "draw": "Oavgjort!",
+    "discard": "Brädet töms. Ni behåller spelarnamnen och valet av motståndare.",
+    "columns": "Kolumner och mål",
+    "mark": "Markera {{target}}, kolumn {{column}}",
+    "aim": "Sikta på {{target}}, kolumn {{column}}",
+    "target": "Mål {{target}}, kolumn {{column}}",
+    "full": "Kolumn {{column}} är full, {{target}} är stängt",
+    "stack": "Nedifrån och upp · {{players}}",
+    "placed": "{{player}} fick en bricka på {{target}}."
+  },
+  "trainingLastOrders": {
+    "title": "Last Orders",
+    "summary": "Fyll glaset till 170–200 ml. Först till tre guldkapsyler vinner.",
+    "setup": {
+      "start": "Öppna baren",
+      "namesRequired": "Alla spelare måste ha ett namn.",
+      "mode": "Spelläge",
+      "count": "2–8 spelare",
+      "fullscreen": "Starta i helskärm",
+      "demo": "Provspela utan tavla"
+    },
+    "modes": {
+      "classic": {
+        "name": "Klassiskt",
+        "hint": "något händer då och då.",
+        "intro": "En lugn kväll"
+      },
+      "party": {
+        "name": "Fest",
+        "hint": "här händer det grejer.",
+        "intro": "Husets favorit"
+      },
+      "mayhem": {
+        "name": "Kaos",
+        "hint": "på nästan varje pil.",
+        "intro": "Något händer"
+      }
+    },
+    "rules": {
+      "title": "Så spelar ni",
+      "turn": "Kasta upp till tre pilar per tur. Varje poäng ger 1 ml. En miss kostar 20 ml.",
+      "cap": "Nå 170–200 ml med en pil för att få en guldkapsyl. Turen är slut och glaset töms. Tre kapsyler ger seger.",
+      "spill": "Över 200 ml rinner glaset över. Turen tar slut med 100 ml kvar i glaset. Ta ut pilarna ur tavlan innan nästa spelare kastar.",
+      "bull": "Inre bull ger 50 ml och stjäl upp till 20 ml från motspelaren med mest i glaset. Yttre bull ger 25 ml.",
+      "bartender": "Håll koll på bartendern. Nedräkningen fortsätter även vid spelarbyte. Händelser är sällsynta i Klassiskt, vanliga i Fest och nästan konstanta i Kaos.",
+      "correction": "Tryck på en pil för att rätta den. Efter spelarbytet kan du rätta förra turen via Rätta kast tills nästa pil kastas.",
+      "events": "Alla 15 händelser"
+    },
+    "events": {
+      "happyHour": {
+        "name": "Happy Hour!",
+        "hint": "I tre kast ger vanliga träffar dubbelt så mycket. Inre och yttre bull räknas som vanligt.",
+        "call": "Dubbel öl",
+        "short": "på alla vanliga träffar"
+      },
+      "frozenGlass": {
+        "name": "Fruset glas",
+        "hint": "I två kast kan bara en dubbel eller inre bull bryta isen och fylla på glaset.",
+        "call": "Krossa isen",
+        "short": "bara dubblar och inre bull ger påfyllning"
+      },
+      "hotPotato": {
+        "name": "Het potatis",
+        "hint": "Krutdurken flyttar efter varje pil. När det smäller tappar den som har den upp till 40 ml före påfyllning.",
+        "call": "Se upp för tunnan",
+        "short": "den flyttar efter varje pil, sedan smäller det"
+      },
+      "halfMeasure": {
+        "name": "Halvt mått",
+        "hint": "Du får halva poängen i ml, avrundat uppåt.",
+        "call": "Bara hälften",
+        "short": "halva poängen, avrundat uppåt"
+      },
+      "houseSpecial": {
+        "name": "Husets special",
+        "hint": "Alla träffar ger exakt 30 ml.",
+        "call": "Samma för alla",
+        "short": "varje träff ger 30 ml"
+      },
+      "oddJob": {
+        "name": "Udda chans",
+        "hint": "Udda poäng ger tre gånger så mycket.",
+        "call": "Sikta på udda",
+        "short": "udda poäng ger tredubbelt"
+      },
+      "lowBall": {
+        "name": "Lågt spel",
+        "hint": "Få 1–10 poäng för 50 ml extra.",
+        "call": "Sikta lågt",
+        "short": "1–10 poäng ger 50 ml extra"
+      },
+      "doubleDown": {
+        "name": "Dubbelt upp",
+        "hint": "En dubbel eller inre bull ger 40 ml extra.",
+        "call": "Träffa en dubbel",
+        "short": "dubblar och inre bull ger 40 ml extra"
+      },
+      "leakyTap": {
+        "name": "Läckande kran",
+        "hint": "De första 10 ml rinner bort.",
+        "call": "Kranen läcker",
+        "short": "de första 10 ml rinner bort"
+      },
+      "barrelRoll": {
+        "name": "Platsbyte",
+        "hint": "Vid träff går alla glas till nästa spelare före påfyllning. Alla behåller sina kapsyler.",
+        "call": "Skicka glasen",
+        "short": "vid träff byter alla glas före påfyllning"
+      },
+      "pickpocket": {
+        "name": "Ficktjuven",
+        "hint": "Träffa för att stjäla upp till 20 ml från motspelaren med mest i glaset.",
+        "call": "Stjäl en klunk",
+        "short": "träffa och ta 20 ml från den som har mest"
+      },
+      "refill": {
+        "name": "Påfyllning",
+        "hint": "Under 100 ml får du dubbelt. Annars får du hälften, avrundat uppåt.",
+        "call": "Kolla glaset",
+        "short": "under 100 ml ger dubbelt, annars hälften"
+      },
+      "backwardsBar": {
+        "name": "Bakvända baren",
+        "hint": "En träff ger 61 minus din poäng i ml. Låg poäng ger mer.",
+        "call": "Lågt är bra",
+        "short": "en träff ger 61 minus din poäng i ml"
+      },
+      "angryBartender": {
+        "name": "Arg bartender",
+        "hint": "Undvik de tre markerade numren i sex kast. Singel, dubbel och trippel på dem kostar 40 ml.",
+        "call": "Undvik",
+        "short": "eller förlora 40 ml"
+      },
+      "kegExplosion": {
+        "name": "Tunnan exploderar",
+        "hint": "Tunnan exploderar och alla glas får 20 ml. Perfekta glas räknas i turordning.",
+        "call": "Gratis öl till alla"
+      }
+    },
+    "ml": "{{ml}} ml",
+    "caps": "{{count}} av 3 guldkapsyler",
+    "target": "Fyll på {{min}}–{{max}} ml för en kapsyl",
+    "perfect": "Perfekt upphällt!",
+    "overflow": "Det rinner över!",
+    "stolen": "Stal {{ml}} ml från {{player}}",
+    "burst": "Krutdurken small!",
+    "holder": "{{player}} har krutdurken",
+    "next": "{{player}} står på tur",
+    "nextPlayer": "Nästa",
+    "correct": "Rätta pil {{index}}",
+    "enter": "Ange pil {{index}}",
+    "playAgain": "Spela igen",
+    "winner": "{{player}} vinner!",
+    "backToBoard": "Använd Autodarts",
+    "rowdy": "Hur vilt blir det ikväll?",
+    "basics": "Varje poäng ger 1 ml. En perfekt upphällning är 170–200 ml. Först till 3 vinner. Över 200 ml och du är tillbaka på 100 ml.",
+    "roster": "Vilka spelar?",
+    "firstTo": "Först till",
+    "three": "3 perfekta glas",
+    "ready": "{{player}} kastar!",
+    "glass": "{{player}} {{ml}} ml, {{caps}} av 3 kapsyler",
+    "perfectDetail": "{{ml}} ml · {{player}}",
+    "spillDetail": "Tillbaka till 100 ml",
+    "burstDetail": "{{player}} förlorade {{ml}} ml",
+    "steal": "Mitt i prick!",
+    "winDetail": "Tre guldkapsyler i runda {{round}}",
+    "music": "Musik",
+    "effects": "Ljud",
+    "on": "På",
+    "off": "Av",
+    "menu": "Huvudmeny",
+    "board": "Tavla",
+    "boardHelp": "Välj automatisk eller manuell poängräkning för det här spelet. Ta ut pilarna innan nästa spelare kastar.",
+    "manual": "Ange kast",
+    "missing": "Lägg till saknad pil",
+    "unread": "Kontrollera pil {{index}}",
+    "unreadHint": "Ange träffen eller välj Miss. Spelet sparar senare träffar tills du är klar.",
+    "reset": "Börja om",
+    "confirmMenu": "Lämna spelet?",
+    "confirmReset": "Börja om?",
+    "discard": "Alla glas töms och kapsylerna nollställs. Spelare och spelläge behålls.",
+    "endGame": "Lämna spelet",
+    "correctDart": "Rätta kast",
+    "previousTurn": "Förra turen · {{player}}",
+    "unknownDarts": "? pilar",
+    "remaining": "kvar",
+    "danger": "Fara",
+    "bonus": "Bonus",
+    "twist": "Twist",
+    "controls": "Kontroller",
+    "lineup": "Spelare vid baren",
+    "gameTools": "Spelkontroller",
+    "active": "{{player}} · Pil {{index}}/3",
+    "dartCount": "{{count}} pil",
+    "dartCount_other": "{{count}} pilar",
+    "padHint": "{{player}} · {{ml}} ml · Pil {{index}}",
+    "early": "Avsluta turen?",
+    "earlyHint": "Ta ut pilarna. Oanvända pilar hoppas över.",
+    "undoHint": "Välj en pil för att rätta poängen eller ångra senaste kastet.",
+    "demoThrow": "Kasta provpil",
+    "demoClear": "Tar ut pilarna…",
+    "space": "Mellanslag"
   },
   "trainingRedZone": {
     "actions": {
@@ -712,13 +935,13 @@
     "rules": {
       "expanding": {
         "r1": "Runda 1 börjar med att bara 20 är rödmarkerad.",
-        "r2": "Varje spelare kastar upp till 3 pilar. En röd träff eller en miss utanför poängfälten avslutar turen och kostar ett liv, eller eliminerar dig om inga liv återstår. Bull är säker.",
+        "r2": "Varje spelare kastar upp till 3 pilar. En röd träff eller en miss utanför poängfälten avslutar turen och kostar ett liv. Du åker ut direkt när du förlorar ditt sista liv. Bull är säker.",
         "r3": "Om alla åker ut i samma runda vinner den som överlevde längst i rundan (senaste pilen). Samma pil = oavgjort.",
         "r4": "Efter varje full runda expanderar rött ett steg åt båda håll: 20 -> 5/1 -> 12/18 -> och så vidare."
       },
       "random": {
         "r1": "Runda 1 börjar med ett slumpat nummer som är rödmarkerat.",
-        "r2": "Varje spelare kastar upp till 3 pilar. En röd träff eller en miss utanför poängfälten avslutar turen och kostar ett liv, eller eliminerar dig om inga liv återstår. Bull är säker.",
+        "r2": "Varje spelare kastar upp till 3 pilar. En röd träff eller en miss utanför poängfälten avslutar turen och kostar ett liv. Du åker ut direkt när du förlorar ditt sista liv. Bull är säker.",
         "r3": "Om alla åker ut i samma runda vinner den som överlevde längst i rundan (senaste pilen). Samma pil = oavgjort.",
         "r4": "Efter varje full runda läggs ett nytt slumpat nummer till som rött (tidigare röda ligger kvar)."
       },
@@ -728,13 +951,12 @@
       "addPlayer": "Lägg till spelare",
       "duplicateNames": "Spelarnamn måste vara unika.",
       "lives": {
-        "0": "Inga (Sudden Death)",
         "1": "1 liv",
         "3": "3 liv",
         "5": "5 liv"
       },
       "livesLabel": "Liv",
-      "livesSubtitle": "Extra chanser före eliminering",
+      "livesSubtitle": "Antal liv vid start",
       "minPlayers": "Minst 2 spelare krävs.",
       "mode": {
         "expanding": {
@@ -764,14 +986,14 @@
       "nextRandomCount": "{{count}} slumpade sektorer",
       "round": "Runda {{round}}"
     },
-    "subtitle": "Överlevnadsläge med upp till 3 pilar per runda. En röd träff eller en miss utanför poängfälten kostar ett liv eller eliminerar dig.",
+    "subtitle": "Överlevnadsläge med upp till 3 pilar per runda. En röd träff eller en miss utanför poängfälten kostar ett liv.",
     "throw": {
       "bull": "BULL",
       "danger": "Röd Zon / Miss",
       "miss": "MISS",
       "prompt": "Registrera vilket fält som träffades. Bull är säker; en miss utanför poängfälten räknas som en röd träff.",
       "promptSimple": "Välj SÄKER om alla 3 pilar var säkra. Annars väljer du Röd zon / Miss 1/2/3 för den första röda träffen eller missen utanför poängfälten.",
-      "safe": "Säker Träff"
+      "safe": "Säker träff"
     },
     "title": "Red Zone Survival"
   },
@@ -861,8 +1083,8 @@
     "rules": {
       "r1": "Varje tur består av 3 pilar.",
       "r2": "Registrera varje kast med Single/Double/Triple och siffrorna 1-20.",
-      "r3": "Om din löpande totalsumma inte längre matchar en ledig ruta förloras den väntande rutan.",
-      "r4": "Lås rutan när som helst, annars låses den automatiskt efter pil 3 om den fortfarande är giltig.",
+      "r3": "Varje pil som gör att din löpande totalsumma matchar en ledig ruta ger poäng till den rutan.",
+      "r4": "Alla matchade rutor säkras när turen avslutas.",
       "title": "Så fungerar det"
     },
     "setup": {
@@ -887,9 +1109,9 @@
     "turn": {
       "activePlayer": "Aktiv spelare",
       "double": "Dubbel",
-      "lockSquare": "Säkra ruta",
       "miss": "MISS",
       "noPossibleSquares": "Inga möjliga rutor kvar - turen går över",
+      "pendingSquare": "Matchad ruta",
       "quick25": "25",
       "selectHint": "Registrera varje kast nedan. Använd MISS om du bommar.",
       "single": "Single",
@@ -940,7 +1162,7 @@
   },
   "x01": {
     "setupTitle": "Din match. Dina regler.",
-    "setupDescription": "En riktig X01-match mot Dartbot med TV-känsla.",
+    "setupDescription": "Spela 301 eller 501 mot Dartbot. Välj nivå och gå först till noll.",
     "matchSettings": "Matchinställningar",
     "playerName": "Spelarnamn",
     "startScore": "Startpoäng",
@@ -1005,7 +1227,7 @@
     "undo": "Ångra",
     "nextLeg": "Nästa leg",
     "botTurn": "Dartbots tur",
-    "broadcastBoard": "Darttavla i TV-vyn",
+    "broadcastBoard": "Dartbots tavla",
     "pause": "Pausa match",
     "resume": "Fortsätt",
     "mute": "Stäng av ljud",
@@ -1066,6 +1288,652 @@
       "highestCheckout": "Högsta checkout",
       "oneEighties": "180-kast"
     },
-    "invalidRules": "Startpoängen kan inte spelas ut med valda ingångs- och avslutsregler. Ändra poängen eller reglerna."
+    "invalidRules": "Startpoängen kan inte spelas ut med valda ingångs- och avslutsregler. Ändra poängen eller reglerna.",
+    "removeDarts": "Ta ut pilarna för att fortsätta",
+    "throwBull": "Kasta en pil mot bull"
+  },
+  "titan": {
+    "games": "Partyspel",
+    "stats": "Statistik",
+    "retry": "Försök igen",
+    "loadError": "Kunde inte hämta uppgifterna",
+    "confirmEmail": "Bekräfta din e-post via länken vi skickat.",
+    "today": "Dagens nio pilar",
+    "start": "Starta rundan",
+    "headline": "Nio pilar.",
+    "headline2": "Varje dag.",
+    "intro": "Kasta när du vill, lägg in poängen och följ dina vänner i ligan.",
+    "email": "Fortsätt med e-post",
+    "local": "Spela på samma enhet",
+    "weeks": "Vecka {{week}} av {{count}}",
+    "more": "Visa fler",
+    "menu": "Alla ligor",
+    "watch": "Se {{name}}s kast",
+    "copyLink": "Kopiera inbjudningslänk",
+    "copied": "Länken har kopierats",
+    "copyFailed": "Markera och kopiera koden manuellt.",
+    "seasonHint": "Den tidigare säsongen sparas. Dela den nya koden med dina vänner.",
+    "todayScore": "Dagens poäng",
+    "newDay": "En ny ligadag har börjat. Öppna rundan igen.",
+    "loadMembers": "Kunde inte hämta ligatabellen",
+    "finished": "Avslutade",
+    "info": "Om ligan",
+    "invite": "Bjud in vänner",
+    "noAccess": "Du är inte medlem i den här ligan.",
+    "weekly": "Veckoligor",
+    "friends": "Vänligor",
+    "waiting": "Ligan skapades men du kunde inte läggas till. Gå med med koden {{code}}."
+  },
+  "party": {
+    "players": {
+      "title": "Spelare i partyspel",
+      "add": "Lägg till spelare",
+      "count": "{{count}} spelare",
+      "count_one": "{{count}} spelare",
+      "hint": "Kryssa i vilka som spelar. Listan sparas på den här enheten och följer med till nästa spel.",
+      "active": "{{player}} spelar",
+      "solo": "X01 är för en spelare mot Dartbot. Ni är {{count}}.",
+      "pair": "Högst två spelare. Ni är {{count}}.",
+      "minimum": "Välj minst två spelare eller spela mot Dartbot.",
+      "botSolo": "Välj en spelare för att möta Dartbot.",
+      "up": "Flytta upp {{player}}",
+      "down": "Flytta ner {{player}}",
+      "remove": "Ta bort {{player}}",
+      "clear": "Rensa listan",
+      "clearing": "Alla namn tas bort när du sparar.",
+      "missing": "Fyll i namnet eller ta bort raden.",
+      "temporary": "Webbläsaren kan bara behålla listan tills du laddar om sidan."
+    },
+    "zoneSummary": "Håll alla tre pilarna utanför den röda zonen när den växer. Sista spelaren kvar vinner.",
+    "gridSummary": "Nå rutans poäng med högst tre pilar för att ta den. Få tre i rad för att vinna.",
+    "color": "Byt färg för {{player}}",
+    "mint": "Mintgrön",
+    "ivory": "Elfenbensvit",
+    "blue": "Blå",
+    "rose": "Rosa",
+    "emerald": "Smaragdgrön",
+    "amber": "Bärnstensgul",
+    "purple": "Lila",
+    "cyan": "Turkos",
+    "red": "Röd",
+    "green": "Grön",
+    "difficulty": "Svårighetsgrad",
+    "fewerLegs": "Minska antalet leg som krävs för vinst",
+    "moreLegs": "Öka antalet leg som krävs för vinst",
+    "board": "Interaktiv darttavla",
+    "boardHint": "Tryck där pilen träffade.",
+    "keyboardHint": "Sikta med piltangenterna. Håll ned Skift för större steg och tryck på Enter för att placera pilen.",
+    "hitPrompt": "Vilken pil träffade först rött eller missade tavlan?",
+    "livesLeft": "Liv kvar: {{left}} av {{total}}",
+    "lifeLost": "Förlorade ett liv",
+    "draw": "Oavgjort",
+    "roundWinner": "{{player}} vinner omgången!",
+    "guideHint": "Tryck på ett tal för att se utgångar. Tryck på en markerad ruta för att ta den."
+  },
+  "xgame": {
+    "moreScores": "Fler",
+    "moreOptions": "Fler alternativ",
+    "quickScores": "Snabbval för poäng",
+    "deleteDigit": "Ta bort sista siffran",
+    "setWinner": "{{name}} vinner setet",
+    "nextSet": "Nästa set",
+    "oneDartLeft": "1 pil kvar",
+    "bullKeyboard": "Flytta pilen med piltangenterna. Tryck på Enter för att markera kastet."
+  },
+  "daily": {
+    "autodarts": "Autodarts är redo. Du spelar utan kamera.",
+    "cameraTitle": "Rikta kameran mot tavlan",
+    "cameraNote": "Den här ligan kräver en video utan ljud av alla nio kast. Ligans medlemmar kan se videon när du har skickat in resultatet.",
+    "cameraTimer": "Dina fem minuter börjar när inspelningen startar.",
+    "unsupported": "Webbläsaren kan inte spela in video. Prova en annan webbläsare eller enhet.",
+    "interrupted": "Alla nio kast kunde inte spelas in. Börja om med tavlan i bild.",
+    "recording": "Spelar in utan ljud",
+    "expand": "Förstora kamerabilden",
+    "collapse": "Förminska kamerabilden",
+    "stopVoice": "Stäng av röstinmatning",
+    "restartVoice": "Starta om röstinmatning",
+    "review": "Kontrollera resultatet",
+    "submit": "Skicka in resultatet",
+    "uploading": "Laddar upp videon…",
+    "saving": "Sparar resultatet…",
+    "uploadFailed": "Videon kunde inte laddas upp. Inspelningen och poängen finns kvar här. Försök igen.",
+    "saveFailed": "Vi kunde inte bekräfta resultatet. Dina kast finns kvar här. Försök igen.",
+    "discardTitle": "Avbryta försöket?",
+    "discardHint": "Kasten du har matat in här försvinner.",
+    "discard": "Avbryt försöket"
+  },
+  "account": {
+    "editProfile": "Redigera profil",
+    "changeEmail": "Ändra e-postadress",
+    "newEmail": "Ny e-postadress",
+    "confirmEmail": "Kolla inkorgen för att bekräfta ändringen.",
+    "pendingEmail": "Bekräftelse skickad till {{email}}",
+    "emailPartial": "Vi tog emot din begäran om att ändra e-postadress men kunde inte spara datumet. Kolla inkorgen.",
+    "saved": "Ändringarna har sparats",
+    "refreshError": "Ändringarna har sparats. Ladda om sidan för att se dem.",
+    "changeDelay": "Du kan ändra detta en gång var sjunde dag.",
+    "availableOn": "Du kan ändra detta igen den {{date}}.",
+    "countryHint": "Om du byter land byter du också landsliga.",
+    "helpPrivacy": "Hjälp och integritet",
+    "signOutError": "Det gick inte att logga ut. Försök igen.",
+    "loadError": "Det gick inte att hämta uppgifterna. Försök igen.",
+    "retry": "Försök igen",
+    "leagueScores": "Ligaresultat",
+    "sharedLeagues": "Här visas bara resultat från ligor ni båda spelar i.",
+    "period": "Tidsperiod",
+    "last7": "7 dagar",
+    "last30": "30 dagar",
+    "allTime": "Hela tiden",
+    "bestNine": "Bästa nio pilar",
+    "dailyAverage": "Trepilssnitt per speldag",
+    "noScores": "Inga ligaresultat än",
+    "noScoresHint": "Registrera dina första nio pilar i en liga för att se din statistik här.",
+    "noSharedScores": "Inga resultat i era gemensamma ligor än.",
+    "noPeriodScores": "Inga resultat under den här perioden."
+  },
+  "scoring": {
+    "name": "Autodarts",
+    "title": "Automatisk poängräkning",
+    "manual": "Manuell inmatning",
+    "ready": "Redo",
+    "takeout": "Ta ut pilarna för att fortsätta",
+    "stopped": "Avläsningen är stoppad",
+    "stoppedHelp": "Starta avläsningen i Autodarts Board Manager. När tavlan är redo visas det här.",
+    "bull": "Kasta en pil mot bull",
+    "unknown": "Kontrollera senaste pilen",
+    "offline": "Frånkopplad",
+    "connecting": "Ansluter…",
+    "calibrating": "Kalibrerar…",
+    "address": "Adress till Board Manager",
+    "invalid": "Ange värdnamn eller IP-adress, eventuellt med port.",
+    "hint": "Använd localhost på tavlans dator eller dess IP-adress på ditt wifi. Webbläsaren kommer ihåg tavlan för alla spel.",
+    "help": "Kontrollera att Board Manager körs och att adressen stämmer. Tillåt åtkomst till det lokala nätverket i webbläsaren.",
+    "connect": "Anslut Autodarts",
+    "reconnect": "Anslut igen",
+    "disconnect": "Byt till manuell inmatning",
+    "forget": "Koppla från Autodarts",
+    "off": "Av",
+    "manualGame": "Ange poäng manuellt i det här spelet"
+  },
+  "trainingBowling": {
+    "title": "Bowling 3D",
+    "summary": "Jaga en strike på bryggan eller högt bland molnen.",
+    "setup": {
+      "count": "1–8 spelare",
+      "launch": "Börja bowla",
+      "start": "Spela bowling",
+      "namesRequired": "Alla spelare behöver ett namn.",
+      "manual": "Tryck på darttavlan för att ange exakt träff. Du kan också sikta med piltangenterna och rulla med mellanslag.",
+      "length": "Antal rutor",
+      "difficulty": "Nivå",
+      "easy": "Lätt",
+      "classic": "Klassisk",
+      "pro": "Proffs",
+      "easyHint": "Sargerna håller klotet på banan.",
+      "classicHint": "Sikta mitt i T20 för strike.",
+      "proHint": "Små avvikelser ger större utslag.",
+      "venue": "Bana {{index}} / {{length}}"
+    },
+    "venue": {
+      "cove": "Strikebukten",
+      "islands": "Himmelöarna",
+      "aurora": "Norrsken"
+    },
+    "loading": "Ställer upp käglorna…",
+    "frame": "Ruta {{index}} / {{length}}",
+    "ball": "Klot {{count}}",
+    "bonus": "Bonusklot",
+    "playerTurn": "{{name}} kastar",
+    "aim": "Sikta på {{hit}} med {{power}} % kraft. Justera med piltangenterna och rulla med mellanslag.",
+    "target": "Sikta på {{hit}} · {{power}} %",
+    "manual": "Tryck eller dra för att rulla",
+    "power": "{{power}} % kraft",
+    "left_one": "{{count}} kägla kvar",
+    "left": "{{count}} käglor kvar",
+    "pins_one": "{{count}} kägla",
+    "pins": "{{count}} käglor",
+    "strike": "Strike!",
+    "spare": "Spärr!",
+    "turkey": "Tre strikar i rad!",
+    "double": "Dubbelstrike!",
+    "gutter": "I rännan!",
+    "empty": "Ingen träff",
+    "estimate": "Uppskattad träffpunkt",
+    "replay": "Repris",
+    "scorecard": "Protokoll",
+    "points": "Poäng",
+    "complete": "Matchen är klar",
+    "perfect": "Perfekt match!",
+    "tied": "Delad seger!",
+    "cardHint": "Rutans poäng visas när alla bonuskast har räknats.",
+    "correction": "Välj en pil och markera träffen. Senare klot i rutan räknas om.",
+    "undo": "Ångra senaste pilen",
+    "discard": "Protokollet nollställs. Spelare, bana och svårighetsgrad behålls.",
+    "rules": {
+      "title": "Så spelar du bowling",
+      "aim": {
+        "title": "En pil, ett klot",
+        "body": "Träffa till vänster eller höger för att styra. Nära bull rullar klotet mjukt. Dubbelringen ger full kraft. En miss utanför tavlan förbrukar ett klot."
+      },
+      "hook": {
+        "title": "Hitta fickan",
+        "body": "Sikta mitt i trippel 20 (T20) när alla tio står. Då går klotet in mellan kägla 1 och 3. När några står kvar visar den gula punkten var du kan sikta för att få spärr. Den prickade linjen visar klotets väg."
+      },
+      "points": {
+        "title": "Strike eller spärr",
+        "body": "Fäll alla tio med första klotet för en strike (X). De två följande kloten ger bonus. Fäller du alla på två klot blir det spärr (/) och nästa klot ger bonus. Annars ger varje kägla en poäng."
+      },
+      "turn": {
+        "title": "Spela klart rutan",
+        "body": "Ta ut pilarna efter en strike eller två klot. I sista rutan ger strike två extra klot och spärr ett. Högst poäng vinner. Vid lika poäng delar ni segern."
+      },
+      "input": {
+        "title": "Spela utan Autodarts",
+        "body": "Ange den exakta träffen på skärmen eller använd piltangenterna och mellanslag. Använd Rätta kast innan nästa spelare kastar om tavlan läser fel."
+      }
+    }
+  },
+  "trainingMiniGolf3d": {
+    "title": "Mini Golf 3D",
+    "summary": "Utforska fyra världar med 20 hål och en flipperfinal i varje värld.",
+    "setup": {
+      "count": "1–8 spelare",
+      "launch": "Slå ut",
+      "manual": "Tryck eller dra på darttavlan, eller sikta med piltangenterna och slå med mellanslag.",
+      "namesRequired": "Alla spelare behöver ett namn."
+    },
+    "preview": "Banvy {{number}}",
+    "previous": "Föregående bana",
+    "next": "Nästa bana",
+    "par": "Par {{count}}",
+    "course": {
+      "mill": "Kvarnbacken",
+      "leap": "Molnsprånget",
+      "loop": "Himmelsloopen",
+      "spiral": "Spiralfallet",
+      "pinball": "Flipperfinalen",
+      "press": "Godispressen",
+      "ribbon": "Kolafloden",
+      "soda": "Läskfontänen",
+      "teacups": "Tekarusellen",
+      "gumdrop": "Flipperfesten",
+      "beetles": "Skarabéleden",
+      "dunes": "Rullande ruiner",
+      "canyon": "Kopparklyftan",
+      "sirocco": "Sandstormen",
+      "pharaoh": "Faraos valv",
+      "circuit": "Kraftverket",
+      "polarity": "Magnetfältet",
+      "express": "Nattåget",
+      "skyline": "Taken i neon",
+      "nova": "Supernova"
+    },
+    "hint": {
+      "mill": "Genom kvarnen",
+      "leap": "Landa på studsmattan",
+      "loop": "Sikta på fartpilarna",
+      "spiral": "Se upp för snurran",
+      "pinball": "Studsa mellan flipperarmarna",
+      "press": "Under skumgodiset",
+      "ribbon": "Följ de två kurvorna",
+      "soda": "Flyg med bubbelplattan",
+      "teacups": "Mellan tekopparna",
+      "gumdrop": "Studsa in i kurvan",
+      "beetles": "Undvik skalbaggar och sand",
+      "dunes": "Över de två krönen",
+      "canyon": "Valla förbi stenarna",
+      "sirocco": "Ta hjälp av vinden",
+      "pharaoh": "Förbi guldsnurran",
+      "circuit": "Förbi kolvarna",
+      "polarity": "Skruva runt magneterna",
+      "express": "Träffa båda fartplattorna",
+      "skyline": "Hoppa mellan taken",
+      "nova": "Förbi båda flipperparen"
+    },
+    "guide": "Sikta på {{sector}} · {{power}} %",
+    "manual": "Tryck eller dra för att slå",
+    "skipCamera": "Hoppa över kameraåkningen",
+    "overview": "Visa hela banan",
+    "return": "Tillbaka till bollen",
+    "lost": "Utanför banan!",
+    "discard": "Scorekortet nollställs. Spelarna behålls.",
+    "loading": "Laddar banan…",
+    "graphics": "Det gick inte att starta 3D-vyn",
+    "support": "Kontrollera att maskinvaruacceleration är på och att webbläsaren stöder WebGPU eller WebGL 2.",
+    "rules": {
+      "aim": {
+        "title": "Sikta med darttavlan",
+        "body": "Tavlan följer skärmen. 20 är uppåt, 6 åt höger och 11 åt vänster. Varje hål har en egen kameravinkel. Prickarna visar bollbanan. Sikthjälpen dämpar små fel i riktning och kraft nära den markerade träffen. Dubbelringen ger full kraft."
+      },
+      "ride": {
+        "title": "På banan",
+        "body": "Spela en värld eller alla 20 hål på världsturnén. Vart femte hål är flipper. Hindren rör sig när du slår. Sand bromsar, magneter böjer bollbanan och pilar ger fart. Ett fall kostar en pil. Putta mjukt så hjälper skålen bollen i hål."
+      },
+      "manual": {
+        "title": "Spela utan tavla",
+        "body": "Tryck på tavlan eller dra och släpp. Vänster och höger ändrar riktning, upp och ned ändrar kraft. Håll ned Skift för större steg. Slå med mellanslag eller Enter. Tryck C för banöversikt."
+      }
+    },
+    "putt": "Putta mjukt mot skålen",
+    "adventure": "Världsturnén"
+  },
+  "trainingMiniGolf": {
+    "title": "Mini Golf",
+    "summary": "Utforska fyra världar med en flipperfinal var femte hål.",
+    "world": {
+      "sky": "Himmelöarna",
+      "candy": "Godisland",
+      "desert": "Öknen",
+      "neon": "Neonstaden"
+    },
+    "setup": {
+      "length": "Välj rundans längd",
+      "world": "Välj värld",
+      "route": "Välj resväg",
+      "range": "Hål {{from}}–{{to}}",
+      "arrival": "Nästa stopp",
+      "choose": "Välj banor",
+      "swap": "Välj en bana som redan ingår för att byta plats på två hål.",
+      "slot": "Hål {{index}}",
+      "finalHole": "Final",
+      "random": "Slumpmässig",
+      "shuffle": "Slumpa banor",
+      "reset": "Återställ",
+      "save": "Klar",
+      "difficulty": "Välj svårighetsgrad",
+      "start": "Starta rundan",
+      "launch": "Slå ut",
+      "count": "1–8 spelare",
+      "namesRequired": "Alla spelare behöver ett namn.",
+      "manual": "Klicka eller dra på tavlan runt bollen. Du kan också använda piltangenterna och mellanslag."
+    },
+    "difficulty": {
+      "easy": {
+        "name": "Lätt",
+        "hint": "Breda banor och förlåtande puttar."
+      },
+      "medium": {
+        "name": "Medel",
+        "hint": "Fler hinder och snävare svängar."
+      },
+      "hard": {
+        "name": "Svår",
+        "hint": "Smala banor och knepiga hinder."
+      }
+    },
+    "hole": "Hål {{index}} / {{length}}",
+    "holes": "{{count}} hål",
+    "strokes": "{{count}} slag",
+    "strokes_one": "{{count}} slag",
+    "shots": "{{count}} / {{max}} slag",
+    "total": "{{count}} totalt",
+    "left": "{{count}} pilar kvar",
+    "left_one": "{{count}} pil kvar",
+    "scorecard": "Scorekort",
+    "lowWins": "Lägst antal slag vinner. Vid lika resultat delar ni segern.",
+    "aim": "Sikta på {{hit}}, {{power}} % kraft. Ändra med piltangenterna och slå med mellanslag.",
+    "byNumber": "Siffran styr riktningen",
+    "byClick": "Sikta på tavlan",
+    "soft": "Putta nära bull",
+    "power": "Dubbel ger maxkraft",
+    "bend": "Sikta mot {{number}}",
+    "yourTurn": "Din tur",
+    "takeout": "Ta ut pilarna",
+    "seeResults": "Visa slutresultatet",
+    "ace": "Hole in one!",
+    "sunk": "I hål!",
+    "skip": "För hårt!",
+    "limit": "Nio slag",
+    "miss": "Miss",
+    "manualHint": "Klicka eller dra för att slå",
+    "complete": "Rundan är klar",
+    "solo": "Banan avklarad!",
+    "tie": "Delad seger!",
+    "rank": "Plats",
+    "player": "Spelare",
+    "winner": "Vinnare",
+    "score": "Totalt antal slag",
+    "finale": "Flipperfinal",
+    "correctHint": "Välj pil och markera träffen på tavlan. Senare slag räknas om från det nya läget.",
+    "discard": "Scorekortet nollställs. Spelare, antal hål och svårighetsgrad behålls.",
+    "rules": {
+      "title": "Så spelar ni",
+      "aim": {
+        "title": "Sikta runt bollen",
+        "body": "Kasta mot en siffra för att rulla åt det hållet. Sikta nära bull för en putt eller träffa en dubbel för full kraft. En snabb boll kan hoppa över hålet."
+      },
+      "turn": {
+        "title": "Minst antal slag vinner",
+        "body": "Varje pil räknas som ett slag, även en miss. Kasta upp till tre pilar och ta ut dem för att byta spelare. Alla spelar klart samma hål innan nästa börjar. Efter nio slag får du en nia och är klar med hålet."
+      },
+      "finale": {
+        "title": "Flipperfinal",
+        "body": "Varje värld avslutas med flipper på sitt femte hål. Följ rullbanden, studsa mot bumprar och slangbellor och se upp för snurrorna som böjer bollens bana."
+      },
+      "manual": {
+        "title": "Spela utan tavla",
+        "body": "Klicka eller dra i cirkeln runt bollen och släpp för att slå. Vänster och höger ändrar riktning. Upp och ned ändrar kraft. Håll ned Skift för större steg. Slå med mellanslag eller Enter."
+      },
+      "correction": {
+        "title": "Rätta ett kast",
+        "body": "Välj Rätta kast för att ändra en pil eller ångra senaste slaget. Du kan rätta förra turen fram till nästa kast."
+      }
+    },
+    "course": {
+      "taffy": "Kolaskruven",
+      "licorice": "Lakritssvängen",
+      "sherbet": "Sorbetbacken",
+      "bonbon": "Pralinkröken",
+      "wafer": "Råntoppen",
+      "fudge": "Kolafallet",
+      "mirage": "Hägringen",
+      "sphinx": "Sfinxpasset",
+      "dunes": "Sjungande dyner",
+      "oasis": "Gömda oasen",
+      "mesa": "Röda platån",
+      "temple": "Soltemplet",
+      "pulse": "Pulsbanan",
+      "circuit": "Kortslutning",
+      "laser": "Laserstråket",
+      "warp": "Ljusfart",
+      "prism": "Prismatoppen",
+      "echo": "Ekokammaren",
+      "cyclone": "Molncyklonen",
+      "gumball": "Tuggummirallyt",
+      "scarab": "Skarabén",
+      "supernova": "Supernova",
+      "sunrise": "Solängen",
+      "emerald": "Smaragdtopparna",
+      "breeze": "Vindklippan",
+      "switchback": "Krokryggen",
+      "honey": "Honungsdalen",
+      "falls": "Silverfallet",
+      "lagoon": "Blå lagunen",
+      "summit": "Höga toppen",
+      "orchard": "Äppellunden",
+      "boomerang": "Bumerangbukten",
+      "rose": "Vildrosen",
+      "rapids": "Vilda forsen",
+      "wishbone": "Önskekröken",
+      "alpine": "Alppasset",
+      "garden": "Himmelsträdgården",
+      "canyon": "Kopparravinen",
+      "surf": "Vågbrytaren",
+      "crossing": "Rävpasset",
+      "clouds": "Nionde molnet",
+      "gravity": "Gravitationsbrunnen",
+      "orbit": "Neonbanan",
+      "voltage": "Högspänning"
+    },
+    "chain": "Kombo ×{{count}}!"
+  },
+  "trainingFleetHunter": {
+    "title": "Fleet Hunter",
+    "summary": "Följ radarn och sänk fiendens flotta.",
+    "setup": {
+      "size": "Flottans storlek",
+      "each": "Skepp var",
+      "accuracy": "Träffsäkerhet",
+      "saved": "Dina val sparas på den här enheten.",
+      "deploy": "Sjösätt flottan",
+      "launch": "Starta spelet",
+      "count": "1–8 spelare",
+      "namesRequired": "Alla spelare behöver ett namn.",
+      "manual": "Klicka på radarn eller dra och släpp för att skjuta. Du kan också sikta med piltangenterna och skjuta med mellanslag."
+    },
+    "level": {
+      "easy": "Lätt",
+      "medium": "Medel",
+      "hard": "Svår"
+    },
+    "hint": {
+      "easy": "Nära räcker",
+      "medium": "Nära skeppet",
+      "hard": "Bara direktträffar"
+    },
+    "legend": "Skeppstyper",
+    "speedboat": "Motorbåt",
+    "submarine": "Ubåt",
+    "carrier": "Hangarfartyg",
+    "hits": "{{count}} träff",
+    "hits_other": "{{count}} träffar",
+    "aim": "Sikta på {{segment}}, {{distance}} mm från bull. Flytta med piltangenterna och skjut med mellanslag.",
+    "correctHint": "Välj en pil och markera rätt plats på radarn. Senare kast räknas om.",
+    "botUndo": "Om du ångrar din senaste pil tas även Dartbots efterföljande kast bort.",
+    "estimate": "Autodarts skickade bara fältet. Markeringen är ungefärlig.",
+    "approximate": "≈ Uppskattat läge",
+    "fleets": "Flottor",
+    "ships": "{{count}} skepp",
+    "ships_other": "{{count}} skepp",
+    "points": "{{count}} p",
+    "points_other": "{{count}} p",
+    "out": "Utslagen",
+    "hit": "Träff! {{damage}}/{{needed}}",
+    "sunk": "Skepp sänkt!",
+    "sunkShort": "Sänkt",
+    "friendlyHit": "Eget skepp träffat!",
+    "friendlySunk": "Eget skepp sänkt!",
+    "eliminated": "{{player}} är ute!",
+    "splash": "Plask!",
+    "missed": "Utanför tavlan",
+    "close": "Så nära!",
+    "takeout": "Ta ut pilarna",
+    "remove": "Töm hela tavlan",
+    "up": "På tur",
+    "thinking": "Siktar…",
+    "finishedTurn": "Turen är slut",
+    "throw": "Kasta pil {{index}} av 3",
+    "manual": "Klicka på radarn för att skjuta",
+    "visit": "Den här turen",
+    "rate": "{{rate}} % träffar",
+    "friendly": "Egna skepp kan träffas",
+    "avoid": "Undvik randiga skepp",
+    "active": "Radarn aktiv",
+    "round": "Runda {{count}}",
+    "secured": "Havet är säkrat",
+    "soloWin": "Flottan sänkt!",
+    "soloDetail": "{{darts}} pilar · {{rate}} % träffar",
+    "survivor": "Sista flottan kvar",
+    "sunkCount": "{{count}} sänkta skepp",
+    "discard": "Poängen nollställs och skeppen flyttas. Ni behåller spelare och inställningar.",
+    "rules": {
+      "hunt": {
+        "title": "Följ radarn",
+        "body": "Strålen visar skeppen. Skadade skepp förblir synliga. När ni spelar flera har dina egna skepp två vita ränder. Sikta på skrovet eller innanför den gula ringen. På Medel är ringen mindre. På Svår måste du träffa skrovet."
+      },
+      "turn": {
+        "title": "Tre pilar per tur",
+        "body": "Kasta upp till tre pilar. Autodarts visar var varje pil träffar på radarn. Ta ut alla pilar för att lämna över turen, även om du slutar kasta tidigare."
+      },
+      "win": {
+        "title": "Håll flottan flytande",
+        "body": "Varje träff ger en poäng, även om den skadar ditt eget skepp. Förlorar du ditt sista skepp är du ute. Sista flottan kvar vinner. Spelar du själv ska du sänka alla skepp med så få pilar som möjligt."
+      },
+      "manual": {
+        "title": "Utan tavla",
+        "body": "Klicka på radarn eller dra och släpp. Använd piltangenterna för att sikta, Skift för större steg och Home för bull. Skjut med mellanslag eller Enter. Välj Miss om pilen hamnade utanför tavlan."
+      },
+      "correction": {
+        "title": "Rätta ett kast",
+        "body": "Välj en pil för att flytta den. Med Rätta kast kan du också ångra sista pilen eller ändra förra turen innan nästa pil landar. ≈ visar att läget är uppskattat eftersom tavlan bara skickade fältet."
+      }
+    }
+  },
+  "trainingBoardIsLava": {
+    "title": "The Board Is Lava",
+    "summary": "Träffa stenen och undvik lavan. Nära kanten får du bonuspoäng.",
+    "intro": "Lavan stiger varje runda. Hur länge klarar du dig?",
+    "setup": {
+      "level": "Välj svårighetsgrad",
+      "novice": "Nybörjare",
+      "intermediate": "Medel",
+      "expert": "Expert",
+      "start": "Spela",
+      "count": "1–8 spelare",
+      "launch": "Starta spel",
+      "namesRequired": "Alla spelare behöver ett namn.",
+      "manual": "Utan Autodarts trycker du på tavlan för att registrera varje träff."
+    },
+    "lives": "{{count}} liv",
+    "lives_other": "{{count}} liv",
+    "round": "Runda {{round}}",
+    "avoid": "Träffa stenen. Undvik lavan!",
+    "bullOnly": "Bara 25 och bull är säkra!",
+    "visit": "Den här turen · {{count}} p",
+    "out": "Ute",
+    "standings": "Ställning",
+    "points": "{{count}} p",
+    "total": "Poäng",
+    "darts": "Pilar",
+    "bulls": "Bullträffar",
+    "gameOver": "Spelet är slut",
+    "draw": "Delad seger!",
+    "best": "Personbästa",
+    "record": "Nytt personbästa!",
+    "discard": "Poäng och liv nollställs. Spelare och svårighetsgrad behålls.",
+    "result": "Dags för resultatet",
+    "board": "Darttavla",
+    "aim": "Sikta på {{hit}}",
+    "hit": "Pil {{index}} · {{hit}}",
+    "safeNumbers": "Säkra nummer · {{numbers}} samt 25 och bull",
+    "manualHint": "Tryck där pilen träffade",
+    "practiceHint": "Sikta och tryck för att kasta",
+    "test": "Provspel",
+    "keyboard": "Sikta med piltangenterna. Håll ned Skift för större steg och tryck på Home för bull. Kasta med mellanslag eller Enter.",
+    "lost": "Förlorat liv",
+    "hitLava": "Lava!",
+    "safe": "Säkert",
+    "near": "Nära lava",
+    "double": "Dubbel",
+    "triple": "Trippel",
+    "bull": "Bull",
+    "same": "Tre lika",
+    "ambience": "Vulkanljud",
+    "rules": {
+      "aim": {
+        "title": "Håll dig på stenen",
+        "body": "Kasta upp till tre pilar per tur. Träffar du lava eller missar tavlan förlorar du ett liv. När liven tar slut är du ute. Tre nummer sjunker varje runda tills bara 25 och bull finns kvar. Ordningen lottas inför varje match."
+      },
+      "score": {
+        "title": "Sikta nära kanten",
+        "body": "Varje säker träff ger 5 poäng och varje intilliggande nummer i lavan ger 5 till. Dubbel ger 5 extra och trippel 10 extra. Träffa samma nummer med alla tre pilar för 5 till, även i olika ringar."
+      },
+      "bull": {
+        "title": "Våga sikta på bull",
+        "body": "Både 25 och bull ger 15 poäng plus 5 för varje nummer som har sjunkit. Med sex nummer i lavan blir det 45 poäng per pil."
+      },
+      "win": {
+        "title": "Flest poäng vinner",
+        "body": "Spela tills alla är ute eller den sista spelaren leder. Vid lika poäng delar ni på segern. Spelar du själv kan du slå ditt rekord för nivån på den här enheten."
+      },
+      "entry": {
+        "title": "Kasta och räkna",
+        "body": "Med Autodarts går turen vidare när du tar ut pilarna. Annars trycker du på tavlan eller väljer Ange kast. I provspel får kasten lite spridning. Du kan sikta med piltangenterna och kasta med mellanslag."
+      },
+      "correct": {
+        "title": "Rätta kast",
+        "body": "Tryck på en pil för att ändra den. Via Rätta kast kan du också ångra ett kast eller ändra förra turen fram till nästa pil."
+      }
+    }
   }
 }

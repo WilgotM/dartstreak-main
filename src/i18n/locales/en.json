@@ -68,7 +68,7 @@
     "cameraNotRequired": "Not required",
     "cameraRequired": "Required",
     "cameraRequirement": "Camera requirement",
-    "cameraRequirementDesc": "If enabled, players must record video for their daily throws.",
+    "cameraRequirementDesc": "Players entering scores manually must record their nine darts. Autodarts players can skip the video.",
     "checkProfile": "Check your profile",
     "competeDaily": "Compete against your friends every day",
     "couldNotCreateLeague": "Could not create the league",
@@ -173,7 +173,7 @@
     "alreadyRegisteredToday": "You have already registered today's throws",
     "cameraNotRequiredDesc": "Players can submit throws without recording.",
     "cameraNotRequiredLabel": "Not required",
-    "cameraRequiredDesc": "Players must record their throws with a camera.",
+    "cameraRequiredDesc": "Players entering scores manually must record their nine darts. Autodarts players can skip the video.",
     "cameraRequiredLabel": "Required",
     "cameraRequirementTitle": "Camera requirement",
     "cameraRequirementUpdateError": "Could not update camera requirement",
@@ -235,7 +235,7 @@
     "week": "Week",
     "weekLabel": "Week {{week}}",
     "winner": "Winner",
-    "you": "you"
+    "you": "You"
   },
   "legal": {
     "contact": {
@@ -259,7 +259,7 @@
       "li7": "Training Data: Tic-Tac-Toe Darts, Red Zone Survival, and Throw for the Bull run locally in your browser session in this version and are not sent to our backend.",
       "li8": "Usage Data: We use Google Analytics to understand app usage, including page views, device/browser information, and approximate location.",
       "li9": "Google Analytics: Used for traffic and behavior analytics. We have enabled IP anonymization where supported.",
-      "p1": "Last updated: February 21, 2026",
+      "p1": "Last updated: 2026-12-25",
       "s1Text": "Welcome to DartStreak (\"we,\" \"our,\" or \"us\"). We respect your privacy and are committed to protecting your personal data. This privacy policy explains how we look after your personal data when you visit our application and tells you about your privacy rights.",
       "s1Title": "1. Introduction",
       "s2Title": "2. Information We Collect",
@@ -272,7 +272,7 @@
       "s6Text": "When you set your country, we may automatically place you in a global league and a country league. System leagues use fixed league timezones for weekly seasons.",
       "s6Title": "6. System Leagues and Country Data",
       "title": "Privacy Policy",
-      "dartbotTraining": "In Tic Tac Toe and Red Zone Survival, Dartbot simulates an opponent on your device. Player names, selected difficulty and throws are kept in temporary game memory to run the session and are cleared when the page closes or reloads. This feature adds no server storage and sends no training data to an external AI service. The 3D throw animation is rendered on your device from these simulated throws.",
+      "dartbotTraining": "League members can see your scores. Your browser remembers your last league. Voice input may send audio to your browser’s speech service. Party games are also available without an account.",
       "x01Training": "In X01 practice, the player name, match settings, dart scores and match statistics are processed in temporary memory on your device to run the match. They are cleared when you leave or reload the page, and this feature adds no server storage. The bot, board animation and synthesized sound are generated locally. No microphone, camera, external AI service or actual video broadcast is used. The optional caller audio is bundled with the app and played locally, without contacting any third party."
     },
     "terms": {
@@ -281,7 +281,7 @@
       "li3": "Upload or broadcast inappropriate, offensive, or illegal content.",
       "li4": "Your Content: You retain all ownership rights to the content you create (e.g., your match history, user profile).",
       "li5": "Our Content: The DartStreak code, design, and logic are authored by the DartStreak team.",
-      "p1": "Last updated: February 18, 2026",
+      "p1": "Last updated: 2026-12-25",
       "s1Text": "By accessing or using DartStreak, you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our service.",
       "s1Title": "1. Acceptance of Terms",
       "s2Text1": "DartStreak is a free, hobbyist project provided \"AS IS\" and \"AS AVAILABLE\" without any warranties of any kind.",
@@ -293,7 +293,7 @@
       "s4Title": "4. Intellectual Property",
       "title": "Terms of Service",
       "dartbotTraining": "Dartbot opponents are simulated for practice. Displayed averages are approximate three-dart averages for standard 501 double-out and describe difficulty, not guaranteed results or a training-game scoring rule. These sessions are not online matches against real people.",
-      "x01Training": "X01 broadcast mode is a simulated practice match with sports-inspired graphics, not a live TV broadcast or a match against another person. DartStreak is not affiliated with Sky Sports. You enter your own dart scores; the selected entry, finish and match-format rules determine the result. Practice results do not affect leagues or rankings. The optional caller voice is a community-made audio pack. DartStreak is not affiliated with, endorsed by or connected to Russ Bray, the PDC or Sky Sports."
+      "x01Training": "In X01 you enter your scores against Dartbot. Results do not affect your league. The caller audio is community-created."
     }
   },
   "match": {
@@ -445,8 +445,6 @@
     "country": "Country",
     "countryRequired": "You must select a country",
     "countryUpdated": "Country updated!",
-    "dartCursor": "Dart cursor",
-    "dartCursorDesc": "Replace your mouse pointer with a dart",
     "daysPlayed": "Days played",
     "deleteAccount": "Delete Account",
     "deleteAccountConfirmDesc": "This action is permanent and cannot be undone. All your data including leagues, throws, statistics, and videos will be permanently deleted.",
@@ -663,15 +661,240 @@
         "title": "Tic-Tac-Toe Darts"
       },
       "x01": {
-        "badge": "TV match",
+        "badge": "X01",
         "title": "X01 vs Dartbot",
-        "description": "Your rules, a real match. Face Dartbot on a 3D stage with a TV-style scoreboard."
+        "description": "Play 301 or 501 against Dartbot. Choose a level and get to zero first."
       }
     },
     "kicker": "Pick your training mode",
     "open": "Open mode",
     "subtitle": "Choose a mode based on what you want to practice right now.",
     "title": "Training"
+  },
+  "trainingFourInARow": {
+    "title": "4-In-A-Row",
+    "summary": "Hit a target to drop a disc. Line up four to win.",
+    "intro": "Two players. Up to three darts. Hit a column’s exact score to drop a disc. First to four in a row wins.",
+    "setup": {
+      "namesRequired": "Both players need a name."
+    },
+    "rules": {
+      "aim": "Choose a column. Match its number with the total of up to three darts. For example, triple 20 and single 8 make 68.",
+      "turn": "The first exact hit drops one disc into the lowest free slot and ends your turn. A full column no longer counts. If no target is still in reach, your turn ends without a disc.",
+      "win": "Make a line of four horizontally, vertically or diagonally to win. A full board with no line is a draw. Take turns starting each rematch.",
+      "manual": "Tap the number or column you hit, or enter one dart at a time. Choose No hit to pass. In a trial game, tap a column to aim a test dart or press Space for a suggested shot.",
+      "board": "Leave the darts in until your turn is over. Remove them to switch players. The checkout guide under each target shows the shortest route and updates after every dart. S means single, D double and T triple."
+    },
+    "toThrow": "To throw",
+    "winner": "Winner",
+    "paused": "Paused",
+    "takeout": "Take out",
+    "turnOver": "Turn over",
+    "tap": "Tap the target you hit",
+    "noHit": "No hit",
+    "hit": "Hit!",
+    "draw": "It’s a draw!",
+    "discard": "The board will be cleared. Your player names and opponent settings will stay the same.",
+    "columns": "Column targets",
+    "mark": "Mark {{target}}, column {{column}}",
+    "aim": "Aim at {{target}}, column {{column}}",
+    "target": "Target {{target}}, column {{column}}",
+    "full": "Column {{column}} is full, {{target}} is closed",
+    "stack": "Bottom to top · {{players}}",
+    "placed": "{{player}} dropped a disc at {{target}}."
+  },
+  "trainingLastOrders": {
+    "title": "Last Orders",
+    "summary": "Fill your glass to 170–200 ml. First to three golden caps wins.",
+    "setup": {
+      "start": "Open the bar",
+      "namesRequired": "All players need a name.",
+      "mode": "Game mode",
+      "count": "2–8 players",
+      "fullscreen": "Start in fullscreen",
+      "demo": "Try without a board"
+    },
+    "modes": {
+      "classic": {
+        "name": "Classic",
+        "hint": "an event every now and then.",
+        "intro": "A quiet night"
+      },
+      "party": {
+        "name": "Party",
+        "hint": "plenty going on.",
+        "intro": "The house favourite"
+      },
+      "mayhem": {
+        "name": "Mayhem",
+        "hint": "almost every dart.",
+        "intro": "Something happens"
+      }
+    },
+    "rules": {
+      "title": "How to play",
+      "turn": "Throw up to three darts per turn. Each point pours 1 ml. A miss costs 20 ml.",
+      "cap": "Reach 170–200 ml on any dart for a golden cap. Your turn ends and the glass empties. Three caps win the game.",
+      "spill": "Go over 200 ml and your turn ends with 100 ml left. Pull your darts out of the board before the next player steps up.",
+      "bull": "The inner bull pours 50 ml and steals up to 20 ml from the opponent with the fullest glass. The outer bull pours 25 ml.",
+      "bartender": "Watch the bartender. The countdown follows the darts, even when players change. Events are rare in Classic, frequent in Party and almost constant in Mayhem.",
+      "correction": "Tap a dart to edit it. After a handoff, use Correct dart to edit the previous turn until the next dart lands.",
+      "events": "All 15 bartender events"
+    },
+    "events": {
+      "happyHour": {
+        "name": "Happy Hour!",
+        "hint": "For three darts, every regular hit pours double. The two bulls are unchanged.",
+        "call": "Double beer",
+        "short": "on every regular hit"
+      },
+      "frozenGlass": {
+        "name": "Frozen glass",
+        "hint": "For two darts, only a double or the inner bull breaks the ice and pours.",
+        "call": "Break the ice",
+        "short": "only doubles and the inner bull pour"
+      },
+      "hotPotato": {
+        "name": "Hot Potato",
+        "hint": "The keg moves each dart. When it blows, the holder loses 40 ml before the pour.",
+        "call": "Don’t hold the keg",
+        "short": "it moves on every dart, then it blows"
+      },
+      "halfMeasure": {
+        "name": "Half measure",
+        "hint": "Pour half your score, rounded up.",
+        "call": "Only half a pour",
+        "short": "half your score, rounded up"
+      },
+      "houseSpecial": {
+        "name": "House special",
+        "hint": "Every hit pours exactly 30 ml.",
+        "call": "One size fits all",
+        "short": "any hit pours 30 ml"
+      },
+      "oddJob": {
+        "name": "Odd one out",
+        "hint": "An odd score pours triple.",
+        "call": "Aim for odd",
+        "short": "odd scores pour triple"
+      },
+      "lowBall": {
+        "name": "Low ball",
+        "hint": "Score 1–10 to pour an extra 50 ml.",
+        "call": "Keep it low",
+        "short": "score 1–10 for an extra 50 ml"
+      },
+      "doubleDown": {
+        "name": "Double down",
+        "hint": "A double or the inner bull pours 40 ml extra.",
+        "call": "Hit a double",
+        "short": "doubles and the inner bull add 40 ml"
+      },
+      "leakyTap": {
+        "name": "Leaky tap",
+        "hint": "The first 10 ml go down the drain.",
+        "call": "Mind the leak",
+        "short": "lose the first 10 ml of your pour"
+      },
+      "barrelRoll": {
+        "name": "Barrel roll",
+        "hint": "Hit to pass every glass to the next player before pouring. Keep your caps.",
+        "call": "Pass the glasses",
+        "short": "on a hit, pass all glasses before pouring"
+      },
+      "pickpocket": {
+        "name": "Pickpocket",
+        "hint": "Hit to steal up to 20 ml from the opponent with the fullest glass.",
+        "call": "Steal a sip",
+        "short": "hit to take 20 ml from the fullest rival"
+      },
+      "refill": {
+        "name": "Refill",
+        "hint": "Under 100 ml, pour double. Otherwise pour half, rounded up.",
+        "call": "Check your glass",
+        "short": "under 100 ml pours double, otherwise half"
+      },
+      "backwardsBar": {
+        "name": "Backwards bar",
+        "hint": "A hit pours 61 minus your score. Aim low for a big pour.",
+        "call": "Aim low to fill up",
+        "short": "a hit pours 61 minus your score"
+      },
+      "angryBartender": {
+        "name": "Angry bartender",
+        "hint": "Avoid the three highlighted numbers for six darts. Any ring on one of them costs 40 ml.",
+        "call": "Avoid",
+        "short": "or lose 40 ml"
+      },
+      "kegExplosion": {
+        "name": "Keg explosion",
+        "hint": "The keg bursts and adds 20 ml to every glass. Perfect pours count in throwing order.",
+        "call": "Free beer for every glass"
+      }
+    },
+    "ml": "{{ml}} ml",
+    "caps": "{{count}} of 3 golden caps",
+    "target": "Add {{min}}–{{max}} ml for a cap",
+    "perfect": "Perfect pour!",
+    "overflow": "Overflow!",
+    "stolen": "Stole {{ml}} ml from {{player}}",
+    "burst": "The keg blew!",
+    "holder": "{{player}} has the keg",
+    "next": "{{player}} is next",
+    "nextPlayer": "Next",
+    "correct": "Correct dart {{index}}",
+    "enter": "Enter dart {{index}}",
+    "playAgain": "Play again",
+    "winner": "{{player}} wins!",
+    "backToBoard": "Use Autodarts",
+    "rowdy": "How rowdy is it tonight?",
+    "basics": "Every dart pours its score in ml. A perfect pour is 170 to 200 ml. First to 3 wins. Go over and you spill back to 100 ml.",
+    "roster": "Who’s playing?",
+    "firstTo": "First to",
+    "three": "3 perfect pours",
+    "ready": "{{player}} is up!",
+    "glass": "{{player}} {{ml}} ml, {{caps}} of 3 caps",
+    "perfectDetail": "{{ml}} ml · {{player}}",
+    "spillDetail": "Back to 100 ml",
+    "burstDetail": "{{player}} lost {{ml}} ml",
+    "steal": "Bullseye!",
+    "winDetail": "Three golden caps in round {{round}}",
+    "music": "Music",
+    "effects": "Effects",
+    "on": "On",
+    "off": "Off",
+    "menu": "Main menu",
+    "board": "Board control",
+    "boardHelp": "Choose automatic or manual scoring for this game. Remove the darts before the next player throws.",
+    "manual": "Enter dart",
+    "missing": "Add missing dart",
+    "unread": "Check dart {{index}}",
+    "unreadHint": "Enter the hit or choose Miss. Later hits are held until you finish.",
+    "reset": "Reset",
+    "confirmMenu": "Leave this game?",
+    "confirmReset": "Start over?",
+    "discard": "This clears all glasses and caps. Your players and mode stay the same.",
+    "endGame": "Leave game",
+    "correctDart": "Correct dart",
+    "previousTurn": "Previous turn · {{player}}",
+    "unknownDarts": "? darts",
+    "remaining": "remaining",
+    "danger": "Danger",
+    "bonus": "Bonus",
+    "twist": "Twist",
+    "controls": "Controls",
+    "lineup": "Players at the bar",
+    "gameTools": "Game controls",
+    "active": "{{player}} · Dart {{index}}/3",
+    "dartCount": "{{count}} dart",
+    "dartCount_other": "{{count}} darts",
+    "padHint": "{{player}} · {{ml}} ml · Dart {{index}}",
+    "early": "Finish this turn?",
+    "earlyHint": "Take out your darts. Unused darts will be skipped.",
+    "undoHint": "Choose a dart to change its score, or undo the last throw.",
+    "demoThrow": "Throw test dart",
+    "demoClear": "Removing darts…",
+    "space": "Space"
   },
   "trainingRedZone": {
     "actions": {
@@ -712,13 +935,13 @@
     "rules": {
       "expanding": {
         "r1": "Round 1 starts with only 20 marked red.",
-        "r2": "Each player throws up to 3 darts. A red hit or a miss outside the scoring area ends the turn and costs a life, or eliminates you if no lives remain. Bull is safe.",
+        "r2": "Each player throws up to 3 darts. A red hit or a miss outside the scoring area ends the turn and costs a life. You’re out as soon as you lose your last life. Bull is safe.",
         "r3": "If everyone is eliminated in the same round, the player who lasted to the latest dart wins that round. Same dart = draw.",
         "r4": "After each full round, red expands one step on both sides: 20 -> 5/1 -> 12/18 -> and so on."
       },
       "random": {
         "r1": "Round 1 starts with one random number marked red.",
-        "r2": "Each player throws up to 3 darts. A red hit or a miss outside the scoring area ends the turn and costs a life, or eliminates you if no lives remain. Bull is safe.",
+        "r2": "Each player throws up to 3 darts. A red hit or a miss outside the scoring area ends the turn and costs a life. You’re out as soon as you lose your last life. Bull is safe.",
         "r3": "If everyone is eliminated in the same round, the player who lasted to the latest dart wins that round. Same dart = draw.",
         "r4": "After each full round, one new random number is added to the red zones (previous red zones remain)."
       },
@@ -728,13 +951,12 @@
       "addPlayer": "Add player",
       "duplicateNames": "Player names must be unique.",
       "lives": {
-        "0": "None (Sudden Death)",
         "1": "1 Life",
         "3": "3 Lives",
         "5": "5 Lives"
       },
       "livesLabel": "Lives",
-      "livesSubtitle": "Extra chances before elimination",
+      "livesSubtitle": "Starting lives",
       "minPlayers": "At least 2 players are required.",
       "mode": {
         "expanding": {
@@ -764,7 +986,7 @@
       "nextRandomCount": "{{count}} random sectors",
       "round": "Round {{round}}"
     },
-    "subtitle": "Survival mode: up to 3 darts per round. A red hit or a miss outside the scoring area costs a life or eliminates you.",
+    "subtitle": "Survival mode: up to 3 darts per round. A red hit or a miss outside the scoring area costs a life.",
     "throw": {
       "bull": "BULL",
       "danger": "Red Zone / Miss",
@@ -861,8 +1083,8 @@
     "rules": {
       "r1": "Each turn has 3 darts.",
       "r2": "Register each dart with Single/Double/Triple and board numbers 1-20.",
-      "r3": "If your running total no longer matches an open square, the queued claim is lost.",
-      "r4": "Lock the queued square at any time, or it auto-locks after throw 3 if still valid.",
+      "r3": "Each dart that brings your running total to an open square's target claims that square.",
+      "r4": "All matched squares are locked when the turn ends.",
       "title": "How it works"
     },
     "setup": {
@@ -887,9 +1109,9 @@
     "turn": {
       "activePlayer": "Active player",
       "double": "Double",
-      "lockSquare": "Lock square",
       "miss": "MISS",
       "noPossibleSquares": "No possible squares left - turn passes",
+      "pendingSquare": "Matched square",
       "quick25": "25",
       "selectHint": "Register each dart below. Use MISS if you don't score.",
       "single": "Single",
@@ -940,7 +1162,7 @@
   },
   "x01": {
     "setupTitle": "Your match. Your rules.",
-    "setupDescription": "A proper X01 match against Dartbot, with a broadcast view.",
+    "setupDescription": "Play 301 or 501 against Dartbot. Choose a level and get to zero first.",
     "matchSettings": "Match settings",
     "playerName": "Player name",
     "startScore": "Starting score",
@@ -1005,7 +1227,7 @@
     "undo": "Undo",
     "nextLeg": "Next leg",
     "botTurn": "Dartbot’s turn",
-    "broadcastBoard": "Broadcast dartboard",
+    "broadcastBoard": "Dartbot’s board",
     "pause": "Pause match",
     "resume": "Resume",
     "mute": "Mute sound",
@@ -1066,6 +1288,652 @@
       "highestCheckout": "Highest checkout",
       "oneEighties": "180s"
     },
-    "invalidRules": "This starting score cannot be finished with the selected entry and finish rules. Change the score or the rules."
+    "invalidRules": "This starting score cannot be finished with the selected entry and finish rules. Change the score or the rules.",
+    "removeDarts": "Remove the darts to continue",
+    "throwBull": "Throw one dart at the bull"
+  },
+  "titan": {
+    "games": "Party games",
+    "stats": "Stats",
+    "retry": "Try again",
+    "loadError": "Couldn’t load data",
+    "confirmEmail": "Confirm your email using the link we sent you.",
+    "today": "Today’s nine darts",
+    "start": "Start round",
+    "headline": "Nine darts.",
+    "headline2": "Every day.",
+    "intro": "Throw when it suits you, log your score and see where you stand with friends.",
+    "email": "Continue with email",
+    "local": "Play on one device",
+    "weeks": "Week {{week}} of {{count}}",
+    "more": "Show more",
+    "menu": "All leagues",
+    "watch": "Watch {{name}}’s throws",
+    "copyLink": "Copy invite link",
+    "copied": "Link copied",
+    "copyFailed": "Select and copy the code manually.",
+    "seasonHint": "The previous season stays in your history. Share the new code with your friends.",
+    "todayScore": "Today’s score",
+    "newDay": "A new league day has begun. Start the round again.",
+    "loadMembers": "Couldn’t load the standings",
+    "finished": "Finished",
+    "info": "League details",
+    "invite": "Invite friends",
+    "noAccess": "You’re not a member of this league.",
+    "weekly": "Weekly leagues",
+    "friends": "Friends’ leagues",
+    "waiting": "League created, but joining failed. Join with code {{code}}."
+  },
+  "party": {
+    "players": {
+      "title": "Party game players",
+      "add": "Add players",
+      "count": "{{count}} players",
+      "count_one": "{{count}} player",
+      "hint": "Check who’s playing. This device remembers the list for your next game.",
+      "active": "Include {{player}}",
+      "solo": "X01 is for one player against Dartbot. You selected {{count}}.",
+      "pair": "Up to two players. You selected {{count}}.",
+      "minimum": "Select at least two players or play against Dartbot.",
+      "botSolo": "Select one player to face Dartbot.",
+      "up": "Move {{player}} up",
+      "down": "Move {{player}} down",
+      "remove": "Remove {{player}}",
+      "clear": "Clear list",
+      "clearing": "Saving will remove all names.",
+      "missing": "Enter a name or remove the row.",
+      "temporary": "Your browser can only keep this list until you reload the page."
+    },
+    "zoneSummary": "Keep all three darts out of the red as the safe area shrinks. The last player standing wins.",
+    "gridSummary": "Match a number with up to three darts to claim its square. Get three in a row to win.",
+    "color": "Change color for {{player}}",
+    "mint": "Mint",
+    "ivory": "Ivory",
+    "blue": "Blue",
+    "rose": "Rose",
+    "emerald": "Emerald",
+    "amber": "Amber",
+    "purple": "Purple",
+    "cyan": "Cyan",
+    "red": "Red",
+    "green": "Green",
+    "difficulty": "Difficulty",
+    "fewerLegs": "Decrease legs to win",
+    "moreLegs": "Increase legs to win",
+    "board": "Interactive dartboard",
+    "boardHint": "Tap where your dart landed.",
+    "keyboardHint": "Use the arrow keys to aim. Hold Shift for larger steps and press Enter to place the dart.",
+    "hitPrompt": "Which dart hit red or missed the board first?",
+    "livesLeft": "Lives left: {{left}} of {{total}}",
+    "lifeLost": "Lost a life",
+    "draw": "Draw",
+    "roundWinner": "{{player}} wins the round!",
+    "guideHint": "Tap a number for checkout routes. Tap a highlighted square to claim it."
+  },
+  "xgame": {
+    "moreScores": "More",
+    "moreOptions": "More options",
+    "quickScores": "Quick scores",
+    "deleteDigit": "Delete last digit",
+    "setWinner": "{{name}} wins the set",
+    "nextSet": "Next set",
+    "oneDartLeft": "1 dart left",
+    "bullKeyboard": "Use the arrow keys to position your dart. Press Enter to mark the throw."
+  },
+  "daily": {
+    "autodarts": "Autodarts is ready. Play without a camera.",
+    "cameraTitle": "Frame the board",
+    "cameraNote": "This league requires a silent video of all nine darts. League members can watch it after you submit your score.",
+    "cameraTimer": "Your five minutes start when recording begins.",
+    "unsupported": "This browser can’t record video. Try a different browser or device.",
+    "interrupted": "We couldn’t record all nine darts. Start again with the board in view.",
+    "recording": "Recording without sound",
+    "expand": "Enlarge camera view",
+    "collapse": "Reduce camera view",
+    "stopVoice": "Turn off voice input",
+    "restartVoice": "Restart voice input",
+    "review": "Check your score",
+    "submit": "Submit score",
+    "uploading": "Uploading video…",
+    "saving": "Saving score…",
+    "uploadFailed": "The video didn’t upload. Your recording and scores are still here. Try again.",
+    "saveFailed": "We couldn’t confirm your score. Your throws are still here. Try again.",
+    "discardTitle": "Discard this attempt?",
+    "discardHint": "You’ll lose the throws you entered on this screen.",
+    "discard": "Discard"
+  },
+  "account": {
+    "editProfile": "Edit profile",
+    "changeEmail": "Change email",
+    "newEmail": "New email address",
+    "confirmEmail": "Check your inbox to confirm the change.",
+    "pendingEmail": "Confirmation sent to {{email}}",
+    "emailPartial": "The email change was requested, but we couldn’t save the date. Check your inbox.",
+    "saved": "Changes saved",
+    "refreshError": "Your changes were saved. Reload to see them.",
+    "changeDelay": "You can change this once every seven days.",
+    "availableOn": "You can change this again on {{date}}.",
+    "countryHint": "Changing your country also changes your national league.",
+    "helpPrivacy": "Help & privacy",
+    "signOutError": "Couldn’t log out. Please try again.",
+    "loadError": "Couldn’t load the data. Please try again.",
+    "retry": "Try again",
+    "leagueScores": "League scores",
+    "sharedLeagues": "Only scores from leagues you share are shown.",
+    "period": "Time period",
+    "last7": "7 days",
+    "last30": "30 days",
+    "allTime": "All time",
+    "bestNine": "Best nine darts",
+    "dailyAverage": "Three-dart average by day played",
+    "noScores": "No league scores yet",
+    "noScoresHint": "Record your first nine darts in a league to see your stats here.",
+    "noSharedScores": "No scores in your shared leagues yet.",
+    "noPeriodScores": "No scores in this period."
+  },
+  "scoring": {
+    "name": "Autodarts",
+    "title": "Automatic scoring",
+    "manual": "Manual scoring",
+    "ready": "Ready",
+    "takeout": "Remove the darts to continue",
+    "stopped": "Detection stopped",
+    "stoppedHelp": "Start detection in Autodarts Board Manager. This panel updates when the board is ready.",
+    "bull": "Throw one dart at the bull",
+    "unknown": "Check the last dart",
+    "offline": "Disconnected",
+    "connecting": "Connecting…",
+    "calibrating": "Calibrating…",
+    "address": "Board Manager address",
+    "invalid": "Enter a host or IP address, optionally with a port.",
+    "hint": "Use localhost on the board computer or its IP address on your Wi-Fi. This browser remembers the board for all games.",
+    "help": "Check that Board Manager is running and the address is correct. Allow local network access in your browser.",
+    "connect": "Connect Autodarts",
+    "reconnect": "Reconnect",
+    "disconnect": "Switch to manual",
+    "forget": "Disconnect Autodarts",
+    "off": "Off",
+    "manualGame": "Use manual scoring for this game"
+  },
+  "trainingBowling": {
+    "title": "Bowling 3D",
+    "summary": "Roll for a strike on a seaside pier or high among the clouds.",
+    "setup": {
+      "count": "1–8 players",
+      "launch": "Let’s bowl",
+      "start": "Play bowling",
+      "namesRequired": "Every player needs a name.",
+      "manual": "Tap the dartboard to record the exact hit. Use the arrow keys to aim and Space to roll.",
+      "length": "Frames",
+      "difficulty": "Difficulty",
+      "easy": "Easy",
+      "classic": "Classic",
+      "pro": "Pro",
+      "easyHint": "Bumpers keep your ball in play.",
+      "classicHint": "Aim at the centre of T20 for a strike.",
+      "proHint": "Small misses turn into wide hooks.",
+      "venue": "Lane {{index}} / {{length}}"
+    },
+    "venue": {
+      "cove": "Strike Bay",
+      "islands": "Sky Islands",
+      "aurora": "Northern Lights"
+    },
+    "loading": "Setting up the pins…",
+    "frame": "Frame {{index}} / {{length}}",
+    "ball": "Ball {{count}}",
+    "bonus": "Bonus ball",
+    "playerTurn": "{{name}} to bowl",
+    "aim": "Aim at {{hit}} with {{power}}% power. Adjust with the arrow keys and press Space to roll.",
+    "target": "Aim for {{hit}} · {{power}}%",
+    "manual": "Tap or drag to roll",
+    "power": "{{power}}% power",
+    "left_one": "{{count}} pin left",
+    "left": "{{count}} pins left",
+    "pins_one": "{{count}} pin",
+    "pins": "{{count}} pins",
+    "strike": "Strike!",
+    "spare": "Spare!",
+    "turkey": "Turkey!",
+    "double": "Double strike!",
+    "gutter": "Gutter ball!",
+    "empty": "No pins",
+    "estimate": "Estimated position",
+    "replay": "Replay",
+    "scorecard": "Scorecard",
+    "points": "Points",
+    "complete": "Game over",
+    "perfect": "Perfect game!",
+    "tied": "Shared victory!",
+    "cardHint": "A frame total appears once its bonuses are settled.",
+    "correction": "Choose a dart and mark the hit. Later balls in this frame are recalculated.",
+    "undo": "Undo last dart",
+    "discard": "This clears the scorecard. You keep the players, lane and difficulty.",
+    "rules": {
+      "title": "How to bowl",
+      "aim": {
+        "title": "One dart, one ball",
+        "body": "Hit left or right to steer. Near the bull is gentle. The double ring gives full power. A dart outside the board uses up a ball."
+      },
+      "hook": {
+        "title": "Find the pocket",
+        "body": "Aim at the centre of treble 20 (T20) on every fresh rack to hit the pocket between pins 1 and 3. For a spare, the yellow dot suggests a new target for the pins left standing. The dotted line previews the path."
+      },
+      "points": {
+        "title": "Strike or spare",
+        "body": "Knock down all ten on your first ball for a strike (X). Add the next two balls as a bonus. Clear them in two for a spare (/) and add the next ball. Otherwise each pin is worth one point."
+      },
+      "turn": {
+        "title": "Finish your frame",
+        "body": "Remove your darts after a strike or two balls. In the last frame a strike earns two extra balls and a spare earns one. Highest score wins. Ties share the win."
+      },
+      "input": {
+        "title": "Playing without Autodarts",
+        "body": "Enter the exact hit on screen, or use the arrow keys and Space. Correct a misread dart with Correct dart before the next player throws."
+      }
+    }
+  },
+  "trainingMiniGolf3d": {
+    "title": "Mini Golf 3D",
+    "summary": "Explore four worlds over 20 holes with a pinball finale in each.",
+    "setup": {
+      "count": "1–8 players",
+      "launch": "Tee off",
+      "manual": "Tap or drag on the dartboard, or aim with the arrow keys and press Space.",
+      "namesRequired": "Every player needs a name."
+    },
+    "preview": "Preview {{number}}",
+    "previous": "Previous preview",
+    "next": "Next preview",
+    "par": "Par {{count}}",
+    "course": {
+      "mill": "Windmill Rise",
+      "leap": "Cloud Leap",
+      "loop": "Sky Loop",
+      "spiral": "Spiral Falls",
+      "pinball": "Pinball Finale",
+      "press": "Marshmallow Press",
+      "ribbon": "Ribbon Rapids",
+      "soda": "Soda Springs",
+      "teacups": "Sugar Carousel",
+      "gumdrop": "Gumball Rally",
+      "beetles": "Scarab Crossing",
+      "dunes": "Rolling Ruins",
+      "canyon": "Copper Canyon",
+      "sirocco": "Dust Devils",
+      "pharaoh": "Pharaoh’s Vault",
+      "circuit": "Power Plant",
+      "polarity": "Magnetic Mile",
+      "express": "Hyper Express",
+      "skyline": "Rooftop Run",
+      "nova": "Supernova"
+    },
+    "hint": {
+      "mill": "Through the windmill",
+      "leap": "Land on the trampoline",
+      "loop": "Aim for the arrows",
+      "spiral": "Watch the spinner",
+      "pinball": "Bank past the flippers",
+      "press": "Slip under the marshmallows",
+      "ribbon": "Ride both banked turns",
+      "soda": "Hit the fizz pad to fly",
+      "teacups": "Weave between the cups",
+      "gumdrop": "Bounce into the bend",
+      "beetles": "Dodge beetles and sand",
+      "dunes": "Clear the double crest",
+      "canyon": "Bank past the boulders",
+      "sirocco": "Let the wind carry you",
+      "pharaoh": "Beat the golden spinner",
+      "circuit": "Pass the piston gates",
+      "polarity": "Bend around the magnets",
+      "express": "Chain both turbo pads",
+      "skyline": "Jump across the rooftops",
+      "nova": "Clear both flipper pairs"
+    },
+    "guide": "Aim {{sector}} · {{power}}%",
+    "manual": "Tap or drag to shoot",
+    "skipCamera": "Skip camera move",
+    "overview": "Show whole hole",
+    "return": "Back to the ball",
+    "lost": "Out of bounds!",
+    "discard": "This clears the scorecard. You keep your players.",
+    "loading": "Loading course…",
+    "graphics": "Couldn’t start the 3D view",
+    "support": "Check that hardware acceleration is enabled and your browser supports WebGPU or WebGL 2.",
+    "rules": {
+      "aim": {
+        "title": "Use the dartboard to aim",
+        "body": "The board matches the screen. 20 is up, 6 right and 11 left. Each hole has its own camera angle. The dots show the ball’s path. Aim assist softens small errors in direction and power near the suggested hit. Doubles give full power."
+      },
+      "ride": {
+        "title": "On the course",
+        "body": "Play one world or all 20 holes on the World Tour. Each fifth hole is pinball. Obstacles move when you shoot. Sand slows you down, magnets curve your shot and arrows give you a boost. A fall costs a dart. Putt gently to let the bowl guide you in."
+      },
+      "manual": {
+        "title": "Playing without a board",
+        "body": "Tap the dartboard or drag and release. Left and right change direction, up and down adjust power. Hold Shift for larger steps. Shoot with Space or Enter. Press C for an overview."
+      }
+    },
+    "putt": "Putt gently into the bowl",
+    "adventure": "World Tour"
+  },
+  "trainingMiniGolf": {
+    "title": "Mini Golf",
+    "summary": "Explore four worlds with a pinball finale every five holes.",
+    "world": {
+      "sky": "Sky Islands",
+      "candy": "Candy Land",
+      "desert": "Desert",
+      "neon": "Neon City"
+    },
+    "setup": {
+      "length": "Choose your round length",
+      "world": "Choose a world",
+      "route": "Choose your route",
+      "range": "Holes {{from}}–{{to}}",
+      "arrival": "Next stop",
+      "choose": "Choose courses",
+      "swap": "Pick a course already in this world to swap two holes.",
+      "slot": "Hole {{index}}",
+      "finalHole": "Finale",
+      "random": "Random",
+      "shuffle": "Shuffle courses",
+      "reset": "Reset",
+      "save": "Done",
+      "difficulty": "Choose your difficulty",
+      "start": "Start round",
+      "launch": "Tee off",
+      "count": "1–8 players",
+      "namesRequired": "Every player needs a name.",
+      "manual": "Click or drag on the dartboard around the ball. You can also use the arrow keys and Space."
+    },
+    "difficulty": {
+      "easy": {
+        "name": "Easy",
+        "hint": "Wide fairways and forgiving putts."
+      },
+      "medium": {
+        "name": "Medium",
+        "hint": "More obstacles and tighter turns."
+      },
+      "hard": {
+        "name": "Hard",
+        "hint": "Narrow fairways and tricky obstacles."
+      }
+    },
+    "hole": "Hole {{index}} / {{length}}",
+    "holes": "{{count}} holes",
+    "strokes": "{{count}} strokes",
+    "strokes_one": "{{count}} stroke",
+    "shots": "{{count}} / {{max}} shots",
+    "total": "{{count}} total",
+    "left": "{{count}} darts left",
+    "left_one": "{{count}} dart left",
+    "scorecard": "Scorecard",
+    "lowWins": "Fewest strokes wins. A tie means a shared win.",
+    "aim": "Aim {{hit}}, {{power}}% power. Arrow keys to adjust, Space to shoot.",
+    "byNumber": "Aim by direction",
+    "byClick": "Aim on the board",
+    "soft": "Near bull for a putt",
+    "power": "Doubles hit hardest",
+    "bend": "Aim towards {{number}}",
+    "yourTurn": "Your turn",
+    "takeout": "Take out your darts",
+    "seeResults": "See the final scores",
+    "ace": "Hole in one!",
+    "sunk": "In the cup!",
+    "skip": "Too fast!",
+    "limit": "Nine strokes",
+    "miss": "Miss",
+    "manualHint": "Click or drag to shoot",
+    "complete": "Round complete",
+    "solo": "Course complete!",
+    "tie": "Shared victory!",
+    "rank": "Rank",
+    "player": "Player",
+    "winner": "Winner",
+    "score": "Total strokes",
+    "finale": "Pinball Finale",
+    "correctHint": "Select a dart, then mark the hit on the board. Later shots are replayed from the new position.",
+    "discard": "This clears the scorecard. You keep your players, round length and difficulty.",
+    "rules": {
+      "title": "How to play",
+      "aim": {
+        "title": "Aim around the ball",
+        "body": "Throw towards a number to roll that way. Aim near the bull to putt or hit a double for a full drive. A fast ball can skip right over the cup."
+      },
+      "turn": {
+        "title": "Fewest strokes wins",
+        "body": "Each dart counts as one stroke, even a miss. Throw up to three darts, then pull them out to pass the turn. Everyone finishes the hole before moving on. After nine strokes you move on with a nine."
+      },
+      "finale": {
+        "title": "Pinball Finale",
+        "body": "Each world ends with pinball on its fifth hole. Ride the moving belts, bounce off bumpers and slingshots, and watch for spinners that curve your shot."
+      },
+      "manual": {
+        "title": "Playing without a board",
+        "body": "Click or drag on the circle around the ball and release to shoot. Left and right change direction. Up and down change power. Hold Shift for larger steps. Shoot with Space or Enter."
+      },
+      "correction": {
+        "title": "Fix a throw",
+        "body": "Use Correct dart to edit the current turn or undo the last shot. You can still edit the previous turn until the next throw."
+      }
+    },
+    "course": {
+      "taffy": "Taffy Twist",
+      "licorice": "Licorice Loop",
+      "sherbet": "Sherbet Slide",
+      "bonbon": "Bonbon Bend",
+      "wafer": "Wafer Ridge",
+      "fudge": "Fudge Falls",
+      "mirage": "Mirage",
+      "sphinx": "Sphinx Pass",
+      "dunes": "Singing Dunes",
+      "oasis": "Lost Oasis",
+      "mesa": "Red Mesa",
+      "temple": "Sun Temple",
+      "pulse": "Pulse Drive",
+      "circuit": "Short Circuit",
+      "laser": "Laser Lane",
+      "warp": "Warp Speed",
+      "prism": "Prism Peak",
+      "echo": "Echo Chamber",
+      "cyclone": "Sky Cyclone",
+      "gumball": "Gumball Rally",
+      "scarab": "Scarab Run",
+      "supernova": "Supernova",
+      "sunrise": "Sunrise Meadow",
+      "emerald": "Emerald Peaks",
+      "breeze": "Breezy Bluff",
+      "switchback": "Switchback Ridge",
+      "honey": "Honey Valley",
+      "falls": "Silver Falls",
+      "lagoon": "Blue Lagoon",
+      "summit": "High Summit",
+      "orchard": "Apple Orchard",
+      "boomerang": "Boomerang Bay",
+      "rose": "Wild Rose",
+      "rapids": "Rushing Rapids",
+      "wishbone": "Wishbone Bend",
+      "alpine": "Alpine Pass",
+      "garden": "Sky Garden",
+      "canyon": "Copper Canyon",
+      "surf": "Surf Break",
+      "crossing": "Fox Crossing",
+      "clouds": "Cloud Nine",
+      "gravity": "Gravity Well",
+      "orbit": "Neon Orbit",
+      "voltage": "High Voltage"
+    },
+    "chain": "{{count}}× combo!"
+  },
+  "trainingFleetHunter": {
+    "title": "Fleet Hunter",
+    "summary": "Scan the radar and sink the enemy fleet.",
+    "setup": {
+      "size": "Fleet size",
+      "each": "Ships each",
+      "accuracy": "Radar accuracy",
+      "saved": "Your choices are saved on this device.",
+      "deploy": "Deploy fleet",
+      "launch": "Start battle",
+      "count": "1–8 players",
+      "namesRequired": "Every player needs a name.",
+      "manual": "Click the radar or drag and release to fire. You can also aim with the arrow keys and press Space."
+    },
+    "level": {
+      "easy": "Easy",
+      "medium": "Medium",
+      "hard": "Hard"
+    },
+    "hint": {
+      "easy": "Near misses count",
+      "medium": "Close to the ship",
+      "hard": "Direct hits only"
+    },
+    "legend": "Fleet legend",
+    "speedboat": "Speedboat",
+    "submarine": "Submarine",
+    "carrier": "Carrier",
+    "hits": "{{count}} hit",
+    "hits_other": "{{count}} hits",
+    "aim": "Aim at {{segment}}, {{distance}} mm from bull. Arrow keys to move, Space to fire.",
+    "correctHint": "Select a dart, then mark the right spot on the radar. All later shots are recalculated.",
+    "botUndo": "Undoing your last dart also removes the darts Dartbot threw after it.",
+    "estimate": "Autodarts only sent the segment. The marker is an estimate.",
+    "approximate": "≈ Estimated position",
+    "fleets": "Fleets",
+    "ships": "{{count}} ship",
+    "ships_other": "{{count}} ships",
+    "points": "{{count}} pt",
+    "points_other": "{{count}} pts",
+    "out": "Out",
+    "hit": "Hit! {{damage}}/{{needed}}",
+    "sunk": "Ship sunk!",
+    "sunkShort": "Sunk",
+    "friendlyHit": "Friendly fire!",
+    "friendlySunk": "Own ship sunk!",
+    "eliminated": "{{player}} is out!",
+    "splash": "Splash!",
+    "missed": "Off the board",
+    "close": "So close!",
+    "takeout": "Take out",
+    "remove": "Remove all darts",
+    "up": "Now firing",
+    "thinking": "Taking aim…",
+    "finishedTurn": "Turn over",
+    "throw": "Throw dart {{index}} of 3",
+    "manual": "Click the radar to fire",
+    "visit": "This visit",
+    "rate": "{{rate}}% accuracy",
+    "friendly": "Friendly fire on",
+    "avoid": "Avoid striped ships",
+    "active": "Radar active",
+    "round": "Round {{count}}",
+    "secured": "Ocean secured",
+    "soloWin": "Fleet sunk!",
+    "soloDetail": "{{darts}} darts · {{rate}}% accuracy",
+    "survivor": "The last fleet afloat",
+    "sunkCount": "{{count}} ships sunk",
+    "discard": "Scores will be cleared and the ships will be moved. Your players and settings stay the same.",
+    "rules": {
+      "hunt": {
+        "title": "Watch the sweep",
+        "body": "The beam reveals ships as it passes. Damaged ships stay visible. In multiplayer, two white stripes mark your own ships. Aim at a hull or inside its gold ring. The ring shrinks on Medium. On Hard you must hit the hull."
+      },
+      "turn": {
+        "title": "Three darts per turn",
+        "body": "Throw up to three darts. Autodarts places each dart on the radar. Pull out all your darts to pass the turn, even if you stop early."
+      },
+      "win": {
+        "title": "Keep your fleet afloat",
+        "body": "Every hit earns one point, even when it damages your own fleet. Lose your last ship and you’re out. The last fleet afloat wins. In solo play, sink every ship in as few darts as possible."
+      },
+      "manual": {
+        "title": "Without a board",
+        "body": "Click on the radar, or drag and release. With a keyboard, use the arrows to aim, Shift for bigger steps and Home for the bull. Fire with Space or Enter. Choose Miss for a dart outside the board."
+      },
+      "correction": {
+        "title": "Correct a dart",
+        "body": "Select a dart to move it. Correct dart can also undo the last throw or edit the previous turn before the next dart lands. An ≈ marks an estimated position when the board only sends the segment."
+      }
+    }
+  },
+  "trainingBoardIsLava": {
+    "title": "The Board Is Lava",
+    "summary": "Hit the stone and avoid the lava. Stay close to the edge for bonus points.",
+    "intro": "The lava rises every round. How long can you last?",
+    "setup": {
+      "level": "Choose difficulty",
+      "novice": "Novice",
+      "intermediate": "Intermediate",
+      "expert": "Expert",
+      "start": "Play",
+      "count": "1–8 players",
+      "launch": "Start game",
+      "namesRequired": "All players need a name.",
+      "manual": "Without Autodarts, tap the board to log each hit."
+    },
+    "lives": "{{count}} life",
+    "lives_other": "{{count}} lives",
+    "round": "Round {{round}}",
+    "avoid": "Hit the stone. Avoid the lava!",
+    "bullOnly": "Only 25 and bull are safe!",
+    "visit": "This turn · {{count}} pts",
+    "out": "Out",
+    "standings": "Scores",
+    "points": "{{count}} pts",
+    "total": "Score",
+    "darts": "Darts",
+    "bulls": "Bulls",
+    "gameOver": "Game over",
+    "draw": "Shared victory!",
+    "best": "Personal best",
+    "record": "New personal best!",
+    "discard": "Scores and lives will reset. You’ll keep the players and difficulty.",
+    "result": "Results up next",
+    "board": "Dartboard",
+    "aim": "Aim at {{hit}}",
+    "hit": "Dart {{index}} · {{hit}}",
+    "safeNumbers": "Safe numbers · {{numbers}} and both bulls",
+    "manualHint": "Tap where your dart landed",
+    "practiceHint": "Aim and tap to throw",
+    "test": "Practice",
+    "keyboard": "Use the arrows to aim, Shift for bigger steps and Home for the bull. Press Space or Enter to throw.",
+    "lost": "Life lost",
+    "hitLava": "Lava!",
+    "safe": "Safe space",
+    "near": "Near lava",
+    "double": "Double",
+    "triple": "Treble",
+    "bull": "Bull",
+    "same": "All in one",
+    "ambience": "Volcano",
+    "rules": {
+      "aim": {
+        "title": "Stay on the stone",
+        "body": "Throw up to three darts per turn. Hit lava or miss the board and you lose a life. At zero lives you’re out. Three numbers sink each round until only 25 and bull remain. The order is shuffled for every game."
+      },
+      "score": {
+        "title": "Play close to the edge",
+        "body": "Each safe dart earns 5 points, plus 5 for each neighbouring number in lava. Add 5 for a double or 10 for a treble. Hit the same number with all three darts for another 5, even across different rings."
+      },
+      "bull": {
+        "title": "Risk a bull",
+        "body": "Both 25 and bull earn 15 points plus 5 for every number that has sunk. With six numbers in lava, that’s 45 points per dart."
+      },
+      "win": {
+        "title": "Highest score wins",
+        "body": "Play until everyone is out or the last player left is ahead. Tied players share the win. Playing alone? Beat your best score for this difficulty on this device."
+      },
+      "entry": {
+        "title": "Throwing and scoring",
+        "body": "With Autodarts, pull out your darts to pass the turn. Otherwise tap the board or use Enter dart. Practice adds a little scatter to each throw. Use the arrows to aim and Space to throw."
+      },
+      "correct": {
+        "title": "Correct a dart",
+        "body": "Tap a dart to change it. Correct dart also lets you undo a throw or change the last turn until the next dart lands."
+      }
+    }
   }
 }

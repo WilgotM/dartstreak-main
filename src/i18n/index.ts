@@ -1,54 +1,44 @@
-import i18n from "i18next";
+import i18n, { type BackendModule } from "i18next";
 import { initReactI18next } from "react-i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
+import {
+  APP_LANGUAGES,
+  DEFAULT_LANGUAGE,
+  LANGUAGE_STORAGE_KEY,
+} from "./languages";
+import english from "./locales/en.json";
 
-import { DEFAULT_LANGUAGE, LANGUAGE_STORAGE_KEY, resolveAppLanguage, SUPPORTED_LANGUAGE_CODES } from "./languages";
-import en from "./locales/en.json";
-import sv from "./locales/sv.json";
-import de from "./locales/de.json";
-import nl from "./locales/nl.json";
-import da from "./locales/da.json";
-import no from "./locales/no.json";
-import fr from "./locales/fr.json";
-import es from "./locales/es.json";
+const translations: BackendModule = {
+  type: "backend",
+  init() {},
+  async read(language, _namespace) {
+    return language === "sv"
+      ? (await import("./locales/sv.json")).default
+      : english;
+  },
+};
 
-i18n
+i18n.on("languageChanged", () => {
+  document.documentElement.lang = i18n.resolvedLanguage ?? DEFAULT_LANGUAGE;
+});
+
+export const ready = i18n
+  .use(translations)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: {
-      en: { translation: en },
-      sv: { translation: sv },
-      de: { translation: de },
-      nl: { translation: nl },
-      da: { translation: da },
-      no: { translation: no },
-      fr: { translation: fr },
-      es: { translation: es },
-    },
+    resources: { en: { translation: english } },
+    partialBundledLanguages: true,
     fallbackLng: DEFAULT_LANGUAGE,
-    supportedLngs: SUPPORTED_LANGUAGE_CODES,
+    supportedLngs: APP_LANGUAGES.map(({ code }) => code),
     load: "languageOnly",
-    nonExplicitSupportedLngs: true,
     cleanCode: true,
     detection: {
       order: ["localStorage", "navigator", "htmlTag"],
       lookupLocalStorage: LANGUAGE_STORAGE_KEY,
       caches: ["localStorage"],
     },
-    interpolation: {
-      escapeValue: false,
-    },
-    react: {
-      useSuspense: false,
-    },
+    interpolation: { escapeValue: false },
   });
-
-i18n.on("languageChanged", (language) => {
-  const resolved = resolveAppLanguage(language);
-  document.documentElement.lang = resolved.code;
-});
-
-document.documentElement.lang = resolveAppLanguage(i18n.resolvedLanguage || i18n.language).code;
 
 export default i18n;

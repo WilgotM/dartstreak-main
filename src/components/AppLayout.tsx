@@ -1,35 +1,100 @@
-import { ReactNode, useCallback, useState } from "react";
-import { BottomNav } from "@/components/BottomNav";
-import { DesktopNav } from "@/components/DesktopNav";
-import { MobileHeader } from "@/components/MobileHeader";
+import type { ReactNode } from "react";
+import { tabs, preload } from "@/navigation";
+import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useAuth } from "@/hooks/useAuth";
+import { Logo } from "@/components/Logo";
+import NavIcon from "@/components/NavIcon";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 
-interface AppLayoutProps {
-  children: ReactNode;
-  hideNav?: boolean;
-}
-
-export function AppLayout({ children, hideNav = false }: AppLayoutProps) {
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  const handleScroll = useCallback((e: React.UIEvent<HTMLElement>) => {
-    setIsScrolled(e.currentTarget.scrollTop > 50);
-  }, []);
+function Navigation() {
+  const { pathname } = useLocation();
+  const { t } = useTranslation();
+  const links = [
+    {
+      icon: "games",
+      label: t("titan.games"),
+      path: "/training",
+      active: pathname === "/" || pathname.startsWith("/training"),
+    },
+    {
+      icon: "leagues",
+      label: t("nav.leagues"),
+      path: "/leagues",
+      active: pathname.startsWith("/league") || pathname === "/dashboard",
+    },
+    {
+      icon: "stats",
+      label: t("titan.stats"),
+      path: "/stats",
+      active: pathname === "/stats",
+    },
+    {
+      icon: "profile",
+      label: t("nav.profile"),
+      path: "/profile",
+      active: pathname.startsWith("/profile"),
+    },
+  ] as const;
 
   return (
-    <div className="relative flex h-[100dvh] flex-col overflow-hidden app-shell-bg">
-      <div className="pointer-events-none fixed inset-0 z-0 app-shell-noise" />
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-0 h-[220px] bg-gradient-to-b from-black/30 via-black/12 to-transparent" />
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-0 h-[200px] bg-gradient-to-t from-black/22 via-black/8 to-transparent" />
+    <nav className="titan-nav">
+      {links.map(({ icon, active, path, label }) => (
+        <Link
+          key={icon}
+          to={path}
+          onPointerEnter={() => preload(tabs[path])}
+          onPointerDown={() => preload(tabs[path])}
+          onFocus={() => preload(tabs[path])}
+          aria-current={active ? "page" : undefined}
+        >
+          <NavIcon name={icon} />
+          <span>{label}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
 
-      {!hideNav && <DesktopNav isScrolled={isScrolled} />}
-      {!hideNav && <MobileHeader />}
-      <main
-        onScroll={handleScroll}
-        className={`relative z-[2] flex-1 overflow-y-auto overscroll-contain ${hideNav ? "" : "pt-[calc(60px+env(safe-area-inset-top))] md:pt-28"}`}
-      >
+export function Header({ guest = false, navigation = !guest }: { guest?: boolean; navigation?: boolean }) {
+  return (
+    <header className={guest ? "titan-header guest-header" : "titan-header"}>
+      <div>
+        <Link className="brand-link" to="/">
+          <Logo />
+        </Link>
+        {navigation && <Navigation />}
+        {guest && <LanguageSwitch />}
+      </div>
+    </header>
+  );
+}
+
+export function Footer() {
+  const { t } = useTranslation();
+  return (
+    <footer className="site-footer">
+      <Link to="/privacy">{t("common.privacyPolicy")}</Link>
+      <Link to="/terms">{t("common.termsOfService")}</Link>
+      <Link to="/contact">{t("common.contact")}</Link>
+    </footer>
+  );
+}
+
+export function AppLayout({
+  children,
+  hideNav = false,
+}: {
+  children: ReactNode;
+  hideNav?: boolean;
+}) {
+  const { user } = useAuth();
+  return (
+    <div className={hideNav ? "immersive" : "titan-shell"}>
+      {!hideNav && <Header guest={!user} navigation />}
+      <main className="titan-main" id="main">
         {children}
       </main>
-      {!hideNav && <BottomNav />}
     </div>
   );
 }

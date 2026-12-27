@@ -1,0 +1,203 @@
+.game-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 12px 20px;
+  align-items: center;
+}
+.player-menu.ghost-pill {
+  grid-column: 3;
+  gap: 9px;
+  padding: 10px 19px;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 550;
+}
+.player-menu svg {
+  stroke-width: 1.8;
+}
+.player-menu svg:last-child:not(:first-child) {
+  color: var(--muted-ink);
+}
+.player-summary {
+  grid-area: 1 / 2;
+  text-align: right;
+  color: var(--muted-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.player-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 85;
+  display: flex;
+  padding: max(14px, env(safe-area-inset-top))
+    max(12px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom))
+    max(12px, env(safe-area-inset-left));
+  background: #000a;
+  overflow: auto;
+  overscroll-behavior: contain;
+  animation: appear 0.16s var(--ease);
+}
+.player-dialog {
+  position: relative;
+  width: min(100%, 456px);
+  margin: auto;
+  padding: clamp(18px, 5vw, 28px);
+  border: 1px solid var(--hairline);
+  border-radius: 24px;
+  background: var(--canvas);
+  animation: rise 0.2s var(--ease);
+}
+.player-dialog > .circle-button {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+.player-editor h2 {
+  font-weight: 610;
+  line-height: 1.1;
+  font-size: 28px;
+  letter-spacing: -0.05em;
+  padding-right: 36px;
+}
+.player-editor p {
+  font-size: 15px;
+  line-height: 1.42;
+  margin-top: 10px;
+  color: var(--muted-ink);
+  text-wrap: pretty;
+}
+.player-editor [role="alert"] {
+  color: #ffb7ab;
+}
+.player-editor ol {
+  margin-top: 20px;
+}
+.player-editor li {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  border-bottom: 1px solid var(--hairline);
+}
+.player-editor li:first-child {
+  border-top: 1px solid var(--hairline);
+}
+.player-editor li > span {
+  width: 25px;
+  color: var(--muted-ink);
+  font-size: 14px;
+}
+.player-editor li:focus-within > span {
+  color: var(--mint);
+}
+.player-editor input {
+  min-width: 0;
+  flex: 1;
+  height: 44px;
+  border-radius: 8px;
+  padding: 0 6px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 500;
+}
+.player-editor input:focus {
+  outline: 1px solid var(--mint);
+  outline-offset: -1px;
+  background: var(--surface);
+}
+.player-editor input[aria-invalid="true"] {
+  color: #ffb7ab;
+}
+.player-editor li .circle-button:last-child {
+  margin-right: -10px;
+}
+.player-editor li button:disabled {
+  opacity: 0.26;
+}
+.player-editor-actions {
+  display: flex;
+  gap: 0 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-block: 4px 14px;
+}
+.player-editor-actions button {
+  font-size: 14px;
+  min-height: 44px;
+}
+.player-editor-actions button:not(.text-action) {
+  margin-left: auto;
+  color: var(--muted-ink);
+}
+.player-editor .pill {
+  width: 100%;
+}
+@media (max-width: 800px) {
+  .game-heading {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px;
+  }
+  .player-menu.ghost-pill {
+    grid-column: 2;
+    min-height: 44px;
+    padding: 9px 14px;
+    font-size: 14px;
+    gap: 7px;
+  }
+  .player-summary {
+    grid-area: 2 / 1 / auto / -1;
+    text-align: left;
+    font-size: 15px;
+  }
+}
+@media (max-width: 359px) {
+  .game-heading .page-title {
+    font-size: min(9vw, 30px);
+  }
+  .game-heading {
+    column-gap: 6px;
+  }
+  .player-menu.ghost-pill {
+    padding-inline: 10px;
+  }
+  .player-menu svg:last-child:not(:first-child) {
+    display: none;
+  }
+  .player-editor li > span {
+    width: 18px;
+  }
+}
+@media (max-width: 319px) {
+  .player-menu svg {
+    display: none;
+  }
+}
+.player-editor .dartbot-setup {
+  margin-top: 18px;
+}
+.dartbot-menu[role="listbox"] {
+  z-index: 90;
+}
+.player-active {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  cursor: pointer;
+}
+.player-active input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--mint);
+  cursor: pointer;
+}
+.game-link[aria-disabled] .game-art {
+  opacity: 0.43;
+  transform: none;
+}
+.game-link[aria-disabled] p {
+  color: #ffb7ab;
+}
