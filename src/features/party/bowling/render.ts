@@ -1,3 +1,4 @@
+import { gameRenderer } from "../renderer";
 import { isTV } from "@/tv";
 import { createTVPacing } from "../renderPacing";
 import {
@@ -12,8 +13,7 @@ import {
   SRGBColorSpace,
   Texture,
   TextureLoader,
-  UnsignedByteType,
-  WebGPURenderer,
+  BasicShadowMap,
   type Material,
 } from "three/webgpu";
 import { v } from "../miniGolf3d/art";
@@ -44,7 +44,7 @@ function world(venue: Venue, compact: boolean, maple: Texture, resin: Texture) {
     far: 16,
   });
   shadow.camera.updateProjectionMatrix();
-  shadow.mapSize.setScalar(compact ? 1024 : 2048);
+  shadow.mapSize.setScalar(isTV ? 512 : compact ? 1024 : 2048);
   shadow.normalBias = 0.0025;
   shadow.bias = -0.00023;
   shadow.radius = 2;
@@ -120,12 +120,7 @@ export function mountBowling(
   onReady: () => void,
   onFailure: (err: unknown) => void,
 ) {
-  const renderer = new WebGPURenderer({
-    antialias: true,
-    alpha: false,
-    forceWebGL: !navigator.gpu,
-    outputBufferType: UnsignedByteType,
-  });
+  const renderer = gameRenderer();
   const canvas = renderer.domElement as HTMLCanvasElement;
   const pacing = isTV ? createTVPacing() : null;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -154,7 +149,7 @@ export function mountBowling(
     fail,
   );
   maple.colorSpace = SRGBColorSpace;
-  maple.anisotropy = 8;
+  maple.anisotropy = isTV ? 1 : 8;
   const resin = loader.load(
     "/bowling/resin.webp",
     () => {
@@ -240,9 +235,9 @@ export function mountBowling(
       fail(error);
     }
   }
-  renderer.onDeviceLost = fail;
-  void renderer
-    .init()
+  if ("onDeviceLost" in renderer) renderer.onDeviceLost = fail;
+  else canvas.addEventListener("webglcontextlost", fail, { once: true });
+  void ("init" in renderer ? renderer.init() : Promise.resolve())
     .then(() => {
       if (!alive) {
         renderer.dispose();
@@ -250,9 +245,9 @@ export function mountBowling(
       }
       initialised = true;
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = PCFShadowMap;
+      renderer.shadowMap.type = isTV ? BasicShadowMap : PCFShadowMap;
       canvas.dataset.renderer =
-        "isWebGPUBackend" in renderer.backend ? "webgpu" : "webgl2";
+        "backend" in renderer && "isWebGPUBackend" in renderer.backend ? "webgpu" : "webgl2";
       host.appendChild(canvas);
       resize.observe(host);
       raf = requestAnimationFrame(frame);

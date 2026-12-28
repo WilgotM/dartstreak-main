@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import {
   BoxGeometry,
   BufferAttribute,
@@ -38,7 +39,7 @@ export function paint(size: number, draw: (ctx: CanvasRenderingContext2D) => voi
   const texture = new CanvasTexture(canvas);
   texture.colorSpace = SRGBColorSpace;
   texture.wrapS = texture.wrapT = RepeatWrapping;
-  texture.anisotropy = 4;
+  texture.anisotropy = isTV ? 1 : 4;
   return texture;
 }
 
@@ -46,8 +47,8 @@ const shapes = {
   box: () => new BoxGeometry(),
   rock: () => new IcosahedronGeometry(1, 0),
   bush: () => new IcosahedronGeometry(1, 1),
-  orb: () => new SphereGeometry(1, 14, 10),
-  cylinder: () => new CylinderGeometry(1, 1, 1, 16),
+  orb: () => new SphereGeometry(1, isTV ? 9 : 14, isTV ? 6 : 10),
+  cylinder: () => new CylinderGeometry(1, 1, 1, isTV ? 10 : 16),
   taper: () => new CylinderGeometry(0.73, 1, 1, 12),
   cone: () => new CylinderGeometry(0.035, 1, 1, 12),
   pine: () => new CylinderGeometry(0.08, 1, 1, 9),
@@ -83,9 +84,10 @@ export class Batch {
     for (const [shape, parts] of this.parts) {
       // Three stores small instance batches in a uniform block. WebGL 2
       // guarantees only 16 KiB, i.e. 256 mat4 transforms, on some GPUs.
+      const limit = isTV && !navigator.gpu ? 2048 : 256;
       const geometry = shapes[shape]();
-      for (let first = 0; first < parts.length; first += 256) {
-        const count = Math.min(256, parts.length - first);
+      for (let first = 0; first < parts.length; first += limit) {
+        const count = Math.min(limit, parts.length - first);
         const mesh = new InstancedMesh(geometry, material, count);
         for (let i = 0; i < count; i++) {
           const { matrix, color } = parts[first + i];

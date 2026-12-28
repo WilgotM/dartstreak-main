@@ -1,3 +1,4 @@
+import { gameRenderer } from "../renderer";
 import { isTV } from "@/tv";
 import { createTVPacing } from "../renderPacing";
 import {
@@ -10,8 +11,7 @@ import {
   PCFShadowMap,
   Scene,
   Texture,
-  UnsignedByteType,
-  WebGPURenderer,
+  BasicShadowMap,
   type Material,
 } from "three/webgpu";
 import { createCamera, type View } from "./camera";
@@ -37,6 +37,8 @@ function world(hole: SkyHole, compact: boolean) {
   sunlight.target.position.copy(target);
   sunlight.position.copy(target).add(v(-16, 29, 11));
   sunlight.castShadow = true;
+  sunlight.shadow.autoUpdate = !isTV;
+  sunlight.shadow.needsUpdate = true;
   Object.assign(sunlight.shadow.camera, {
     left: -size,
     right: size,
@@ -46,7 +48,7 @@ function world(hole: SkyHole, compact: boolean) {
     far: 73,
   });
   sunlight.shadow.camera.updateProjectionMatrix();
-  sunlight.shadow.mapSize.setScalar(compact ? 1024 : 2048);
+  sunlight.shadow.mapSize.setScalar(isTV ? 512 : compact ? 1024 : 2048);
   sunlight.shadow.normalBias = 0.028;
   sunlight.shadow.bias = -0.00027;
   sunlight.shadow.radius = 2;
@@ -74,7 +76,7 @@ function world(hole: SkyHole, compact: boolean) {
   const spin = islands ? landmarks(hole, group) : null;
   const ball = golfBall(hole, group);
   const rig = createCamera();
-  let elapsed = 0;
+  let elapsed = 0, shadowAt = 0;
   return {
     hole,
     scene,
@@ -82,6 +84,10 @@ function world(hole: SkyHole, compact: boolean) {
     update(view: View, now: number, dt: number, reduced: boolean) {
       if (!reduced) elapsed += dt;
       drift(elapsed);
+      if (isTV && now >= shadowAt) {
+        sunlight.shadow.needsUpdate = true;
+        shadowAt = now + 250;
+      }
 
       spin?.(elapsed);
       ball.update(view, now, reduced);
@@ -138,12 +144,7 @@ export function mountSky(
   onReady: () => void,
   onError: (reason: unknown) => void,
 ) {
-  const renderer = new WebGPURenderer({
-    antialias: true,
-    alpha: false,
-    outputBufferType: UnsignedByteType,
-    forceWebGL: !navigator.gpu,
-  });
+  const renderer = gameRenderer();
   const canvas = renderer.domElement as HTMLCanvasElement;
   const pacing = isTV ? createTVPacing() : null;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -241,9 +242,9 @@ export function mountSky(
     }
   }
 
-  renderer.onDeviceLost = fail;
-  void renderer
-    .init()
+  if ("onDeviceLost" in renderer) renderer.onDeviceLost = fail;
+  else canvas.addEventListener("webglcontextlost", fail, { once: true });
+  void ("init" in renderer ? renderer.init() : Promise.resolve())
     .then(() => {
       if (!running) {
         renderer.dispose();
@@ -251,9 +252,9 @@ export function mountSky(
       }
       initialized = true;
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = PCFShadowMap;
+      renderer.shadowMap.type = isTV ? BasicShadowMap : PCFShadowMap;
       canvas.dataset.renderer =
-        "isWebGPUBackend" in renderer.backend ? "webgpu" : "webgl2";
+        "backend" in renderer && "isWebGPUBackend" in renderer.backend ? "webgpu" : "webgl2";
       host.appendChild(canvas);
       resize.observe(host);
       frame = requestAnimationFrame(draw);

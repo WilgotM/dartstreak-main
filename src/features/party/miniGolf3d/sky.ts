@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import {
   BackSide,
   BufferAttribute,
@@ -183,8 +184,9 @@ export function skyBackdrop(
     rock = new Ribbon();
   const moving: ((time: number) => void)[] = [];
   scene.add(mountains(origin));
-  for (let i = 0; i < 70; i++) {
-    const a = (i * tau) / 70;
+  const cloudCount = isTV ? 32 : 70;
+  for (let i = 0; i < cloudCount; i++) {
+    const a = (i * tau) / cloudCount;
     const r = 32 + rand() * 36;
     const y = i % 3 ? -12 - 5 * rand() : 1 + 16 * rand();
     const p = origin.clone().add(v(r * Math.cos(a), y, r * Math.sin(a)));
