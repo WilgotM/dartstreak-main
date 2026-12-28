@@ -4,7 +4,10 @@ import { buildRound, type Stage } from "./worlds";
 import { botStroke, defaultAim } from "./aim";
 import { direction, simulate, type Flight, type Stroke } from "./physics";
 
-export const strokeLimit = 9;
+export const strokeLimit = (hole: Hole) =>
+  hole.world === "jurassic" || hole.world === "toybox" || hole.world === "carnival"
+    ? 12
+    : 9;
 export const visitLimit = 3;
 export const colours = [
   "#ff715b",
@@ -24,7 +27,10 @@ export type RoundOptions = {
 };
 // Both games share darts, visits, corrections and standings. Only the
 // course, the lie and the simulation that advances it depend on the field.
-export type Hole = Pick<Course, "name" | "world" | "table" | "path" | "cup">;
+export type Hole = Pick<Course, "name" | "path" | "cup"> & {
+  world: Course["world"] | "pirate" | "jurassic" | "toybox" | "carnival";
+  table?: Course["table"] | "kraken" | "extinction" | "arcade" | "circus";
+};
 export type Lie<H extends Hole> = H["path"][number];
 interface GolfEngine<H extends Hole> {
   simulate(hole: H, position: Lie<H>, shot: Stroke, record?: boolean): Flight<Lie<H>>;
@@ -53,12 +59,10 @@ export interface Game<H extends Hole = Course> {
 export const courseOf = <H extends Hole>(game: Game<H>) => game.courses[game.hole];
 export const playerOf = <H extends Hole>(game: Game<H>) => game.players[game.current];
 export const total = (p: Golfer) => p.scores.reduce((a, b) => a + b, 0);
-export const finishedHole = (p: Golfer, hole: number) =>
-  p.sunk || p.scores[hole] >= strokeLimit;
+export const finishedHole = <H extends Hole>(p: Golfer, game: Game<H>) =>
+  p.sunk || p.scores[game.hole] >= strokeLimit(courseOf(game));
 export const visitOver = <H extends Hole>(game: Game<H>) =>
-  game.complete ||
-  game.darts.length >= visitLimit ||
-  finishedHole(playerOf(game), game.hole);
+  game.complete || game.darts.length >= visitLimit || finishedHole(playerOf(game), game);
 
 export function startGolf(
   players: PartyPlayer[],
@@ -135,7 +139,7 @@ export function takeout<H extends Hole>(game: Game<H>): Game<H> {
   };
   for (let i = 1; i <= game.players.length; i++) {
     const current = (game.current + i) % game.players.length;
-    if (!finishedHole(game.players[current], game.hole)) return { ...reset, current };
+    if (!finishedHole(game.players[current], game)) return { ...reset, current };
   }
   const hole = game.hole + 1;
   if (hole === game.courses.length) return { ...reset, complete: true };

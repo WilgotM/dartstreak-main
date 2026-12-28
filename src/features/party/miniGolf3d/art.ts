@@ -20,7 +20,7 @@ import {
   Vector3,
   type Material,
 } from "three/webgpu";
-import { up } from "./courses";
+import { up, type SkyHole } from "./courses";
 
 export const v = (x = 0, y = 0, z = 0) => new Vector3(x, y, z);
 export const tau = Math.PI * 2;
@@ -43,15 +43,45 @@ export function paint(size: number, draw: (ctx: CanvasRenderingContext2D) => voi
   return texture;
 }
 
+// These patterns are immutable. Keep one GPU texture per pattern for the
+// lifetime of the renderer, including when a course has two decks.
+type Pattern =
+  | SkyHole["world"]
+  | "wood"
+  | "arrows"
+  | "dimples"
+  | "shade"
+  | "sea"
+  | "turbo"
+  | "pips"
+  | "grain";
+
+export class GolfTextures {
+  private maps = new Map<Pattern, CanvasTexture>();
+
+  paint(key: Pattern, size: number, draw: (ctx: CanvasRenderingContext2D) => void) {
+    const cached = this.maps.get(key);
+    if (cached) return cached;
+    const texture = paint(size, draw);
+    this.maps.set(key, texture);
+    return texture;
+  }
+
+  dispose() {
+    for (const texture of this.maps.values()) texture.dispose();
+    this.maps.clear();
+  }
+}
+
 const shapes = {
   box: () => new BoxGeometry(),
   rock: () => new IcosahedronGeometry(1, 0),
   bush: () => new IcosahedronGeometry(1, 1),
-  orb: () => new SphereGeometry(1, isTV ? 9 : 14, isTV ? 6 : 10),
+  orb: () => new SphereGeometry(1, isTV ? 7 : 14, isTV ? 5 : 10),
   cylinder: () => new CylinderGeometry(1, 1, 1, isTV ? 10 : 16),
-  taper: () => new CylinderGeometry(0.73, 1, 1, 12),
-  cone: () => new CylinderGeometry(0.035, 1, 1, 12),
-  pine: () => new CylinderGeometry(0.08, 1, 1, 9),
+  taper: () => new CylinderGeometry(0.73, 1, 1, isTV ? 8 : 12),
+  cone: () => new CylinderGeometry(0.035, 1, 1, isTV ? 8 : 12),
+  pine: () => new CylinderGeometry(0.08, 1, 1, isTV ? 7 : 9),
   petal: () => new SphereGeometry(1, 7, 4),
 };
 type Shape = keyof typeof shapes;
@@ -84,7 +114,7 @@ export class Batch {
     for (const [shape, parts] of this.parts) {
       // Three stores small instance batches in a uniform block. WebGL 2
       // guarantees only 16 KiB, i.e. 256 mat4 transforms, on some GPUs.
-      const limit = isTV && !navigator.gpu ? 2048 : 256;
+      const limit = isTV ? 2048 : 256;
       const geometry = shapes[shape]();
       for (let first = 0; first < parts.length; first += limit) {
         const count = Math.min(limit, parts.length - first);
@@ -109,6 +139,7 @@ export class Ribbon {
   private points: number[] = [];
   private uv: number[] = [];
   private colours: number[] = [];
+  private inks = new Map<string, Color>();
   private triangles: number[] = [];
   private previous: number | null = null;
   private row = 0;
@@ -123,7 +154,11 @@ export class Ribbon {
     const i = this.points.length / 3;
     this.points.push(p.x, p.y, p.z);
     this.uv.push(u, t);
-    const c = new Color(color);
+    let c = this.inks.get(color);
+    if (!c) {
+      c = new Color(color);
+      this.inks.set(color, c);
+    }
     this.colours.push(c.r, c.g, c.b);
     if (i > this.row && this.previous !== null) {
       const j = this.previous + i - this.row;

@@ -1411,8 +1411,9 @@
     }
   },
   "trainingMiniGolf3d": {
+    "browseHoles": "View holes",
     "title": "Mini Golf 3D",
-    "summary": "Explore four worlds over 20 holes with a pinball finale in each.",
+    "summary": "Explore eight worlds over 40 holes with a pinball finale in each.",
     "setup": {
       "count": "1–8 players",
       "launch": "Tee off",
@@ -1443,7 +1444,44 @@
       "polarity": "Magnetic Mile",
       "express": "Hyper Express",
       "skyline": "Rooftop Run",
-      "nova": "Supernova"
+      "nova": "Supernova",
+      "cove": "Cannonball Cove",
+      "wreck": "Shipwreck Shuffle",
+      "treasure": "Treasure Trouble",
+      "kraken": "Release the Kraken",
+      "jackpot": "Kraken’s Jackpot",
+      "valley": "Dino Valley",
+      "eggs": "Egg Escape",
+      "fossils": "Fossil Falls",
+      "rex": "T-Rex Run",
+      "extinction": "Extinction Pinball",
+      "blocktown": "Building Block City",
+      "railway": "Runaway Railway",
+      "turbo": "Turbo Tracks",
+      "domino": "Domino Disaster",
+      "carousel": "Carousel Chaos",
+      "striker": "Ring the Bell",
+      "haunt": "Ghost Train",
+      "coaster": "Skyline Express",
+      "circus": "Big Top Pinball",
+      "arcade": "Arcade Attack"
+    },
+    "approach": {
+      "valley": "Aim between the eggs",
+      "eggs": "Watch for rolling eggs",
+      "fossils": "Through the gate past the rock",
+      "rex": "Stay between the rocks",
+      "extinction": "Pass the first egg on the right",
+      "blocktown": "Aim between the blocks",
+      "railway": "Watch for crossing cars",
+      "turbo": "Dodge the duck and race car",
+      "domino": "Weave between the ducks",
+      "carousel": "Slip past the clown",
+      "striker": "Between the drums",
+      "haunt": "Dodge the ghost",
+      "coaster": "Weave between clowns",
+      "circus": "Aim past the clown",
+      "arcade": "Through the middle past the duck"
     },
     "hint": {
       "mill": "Through the windmill",
@@ -1465,7 +1503,27 @@
       "polarity": "Bend around the magnets",
       "express": "Chain both turbo pads",
       "skyline": "Jump across the rooftops",
-      "nova": "Clear both flipper pairs"
+      "nova": "Clear both flipper pairs",
+      "cove": "Ride the brass cannon",
+      "wreck": "Dodge the rolling barrels",
+      "treasure": "Find the chest shortcut",
+      "kraken": "Surf past the tentacles",
+      "jackpot": "Split the powder kegs",
+      "valley": "Between the giant feet",
+      "eggs": "Ride the spotted shell",
+      "fossils": "Surf the blue stream",
+      "rex": "Jump before the jaws snap",
+      "extinction": "Aim for the flying reptile",
+      "blocktown": "Catch the crane hook",
+      "railway": "Board the freight car",
+      "turbo": "Beat the car to the loop",
+      "domino": "Start the chain reaction",
+      "carousel": "Catch the swing between horses",
+      "striker": "Hit the red launch pad",
+      "haunt": "Catch the ghost cart",
+      "coaster": "Boost over the arrows",
+      "circus": "Aim for the fire ring",
+      "arcade": "Catch the red magnet"
     },
     "guide": "Aim {{sector}} · {{power}}%",
     "manual": "Tap or drag to shoot",
@@ -1478,13 +1536,17 @@
     "graphics": "Couldn’t start the 3D view",
     "support": "Check that hardware acceleration is enabled and your browser supports WebGPU or WebGL 2.",
     "rules": {
+      "turn": {
+        "title": "Fewest strokes wins",
+        "body": "Throw up to three darts, then remove them to pass the turn. Misses count too. The limit is 12 strokes per hole in Jurassic Jungle, Toybox Takeover and Carnival Madness and 9 in all other worlds. Everyone finishes before the next hole starts."
+      },
       "aim": {
         "title": "Use the dartboard to aim",
         "body": "The board matches the screen. 20 is up, 6 right and 11 left. Each hole has its own camera angle. The dots show the ball’s path. Aim assist softens small errors in direction and power near the suggested hit. Doubles give full power."
       },
       "ride": {
         "title": "On the course",
-        "body": "Play one world or all 20 holes on the World Tour. Each fifth hole is pinball. Obstacles move when you shoot. Sand slows you down, magnets curve your shot and arrows give you a boost. A fall costs a dart. Putt gently to let the bowl guide you in."
+        "body": "Play one world or all 40 holes on the World Tour. Each fifth hole is pinball. Obstacles move when you shoot. Sand slows you down, magnets curve your shot and arrows give you a boost. A fall costs a dart. Putt gently to let the bowl guide you in."
       },
       "manual": {
         "title": "Playing without a board",
@@ -1501,7 +1563,11 @@
       "sky": "Sky Islands",
       "candy": "Candy Land",
       "desert": "Desert",
-      "neon": "Neon City"
+      "neon": "Neon City",
+      "pirate": "Pirate’s Paradise",
+      "jurassic": "Jurassic Jungle",
+      "toybox": "Toybox Takeover",
+      "carnival": "Carnival Madness"
     },
     "setup": {
       "length": "Choose your round length",
@@ -1560,7 +1626,7 @@
     "ace": "Hole in one!",
     "sunk": "In the cup!",
     "skip": "Too fast!",
-    "limit": "Nine strokes",
+    "limit": "{{count}} strokes",
     "miss": "Miss",
     "manualHint": "Click or drag to shoot",
     "complete": "Round complete",

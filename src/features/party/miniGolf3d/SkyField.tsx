@@ -101,7 +101,12 @@ export default function SkyField({
         <div className="mg-guide">
           {remaining < 10
             ? t("trainingMiniGolf3d.putt")
-            : t("trainingMiniGolf3d.hint." + hole.name)}
+            : remaining < 40 &&
+                (hole.world === "jurassic" ||
+                  hole.world === "toybox" ||
+                  hole.world === "carnival")
+              ? t("trainingMiniGolf3d.approach." + hole.name)
+              : t("trainingMiniGolf3d.hint." + hole.name)}
         </div>
       </aside>
       <button

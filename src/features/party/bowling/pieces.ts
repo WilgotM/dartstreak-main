@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import {
   BufferGeometry,
   Color,
@@ -62,7 +63,7 @@ export function tenpin() {
   ];
   const geometry = new LatheGeometry(
     shape.map(([r, y]) => new Vector2(r, y - centre)),
-    36,
+    isTV ? 20 : 36,
   );
   const pos = geometry.getAttribute("position");
   const uv = geometry.getAttribute("uv");
@@ -106,8 +107,8 @@ function shell() {
     colours: number[] = [],
     normals: number[] = [],
     faces: number[] = [];
-  const sides = 96,
-    rings = 35;
+  const sides = isTV ? 60 : 96,
+    rings = isTV ? 20 : 35;
   const forward = v(0, 0, 1);
   const orientation = new Quaternion()
     .setFromAxisAngle(v(1), -0.64)
@@ -183,7 +184,50 @@ const glazes = [
   ["#71280a", "#ff7010", "#ffe964"],
 ];
 
+// The native WebGLRenderer cannot compile TSL node materials. Keep the
+// same shell, dye map, player palette and reflections in its Phong shader.
+function webGLBall(map: Texture) {
+  const mat = new MeshPhongMaterial({ shininess: 105, vertexColors: true, specular: new Color(0.19, 0.19, 0.19) });
+  const palette = [new Color(), new Color(), new Color()];
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.resin = { value: map };
+    shader.uniforms.glaze = { value: palette };
+    const varyings = "varying vec3 localPoint, localNormal;\n";
+    shader.vertexShader = varyings + shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      `#include <begin_vertex>
+       localPoint = position * 2.42;
+       localNormal = normal;`,
+    );
+    shader.fragmentShader = varyings + `uniform sampler2D resin;
+      uniform vec3 glaze[3];
+    ` + shader.fragmentShader.replace("#include <color_fragment>", `
+      vec3 weights = pow(abs(normalize(localNormal)), vec3(4.0));
+      weights /= dot(weights, vec3(1.0));
+      float dye = dot(weights, vec3(texture2D(resin, localPoint.yz).r,
+        texture2D(resin, localPoint.xz).r, texture2D(resin, localPoint.xy).r));
+      diffuseColor.rgb = mix(mix(glaze[0], glaze[1], smoothstep(0.04, 0.57, dye)),
+        glaze[2], smoothstep(0.51, 0.91, dye)) * vColor.rgb;
+    `).replace("#include <emissivemap_fragment>", `
+      vec3 eye = normalize(vViewPosition);
+      vec3 shine = inverseTransformDirection(reflect(-eye, normal), viewMatrix);
+      float rim = pow(1.0 - saturate(dot(normal, eye)), 3.2);
+      float gleam = pow(saturate(dot(shine, normalize(vec3(-0.38,0.68,0.627)))), 23.0);
+      float strip = pow(saturate(dot(shine, normalize(vec3(0.79,0.53,-0.24)))), 34.0);
+      totalEmissiveRadiance = vColor.r * (vec3(0.39,0.73,1.0) *
+        (rim * 0.48 + smoothstep(0.15,0.83,shine.y) * 0.075) +
+        vec3(1.0,0.98,0.85) * (gleam * 0.65 + strip * 0.5));
+    `);
+  };
+  const mesh = new Mesh(shell(), mat);
+  mesh.castShadow = true;
+  const setPlayer = (i: number) => palette.forEach((c, j) => c.set(glazes[i][j]));
+  setPlayer(0);
+  return { mesh, setPlayer };
+}
+
 export function resinBall(map: Texture) {
+  if (isTV) return webGLBall(map);
   const mat = new MeshPhongNodeMaterial({ shininess: 105, vertexColors: true });
   const dark = uniform(new Color()),
     mid = uniform(new Color()),

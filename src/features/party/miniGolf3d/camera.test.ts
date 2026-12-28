@@ -31,7 +31,7 @@ function setup(hole: SkyHole, aspect = 16 / 9) {
 
 describe("Mini Golf 3D camera", () => {
   it.each([1.1, 16 / 9, 2.1])(
-    "fits both rails and the flag on all 20 introductions at aspect %s",
+    "fits both rails and the flag on all 40 introductions at aspect %s",
     (aspect) => {
       for (const h of adventure) {
         const { update, camera } = setup(h, aspect);

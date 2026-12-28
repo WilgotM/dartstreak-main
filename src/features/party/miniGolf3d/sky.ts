@@ -18,7 +18,7 @@ import { Batch, randomSource, Ribbon, tau, v } from "./art";
 import { island, pine } from "./islands";
 
 export function dome(scene: Scene) {
-  const geo = new SphereGeometry(154, 48, 64);
+  const geo = new SphereGeometry(154, isTV ? 24 : 48, isTV ? 32 : 64);
   const pts = geo.getAttribute("position");
   const colours = [];
   const bottom = new Color("#beeaff"),
@@ -37,12 +37,13 @@ export function dome(scene: Scene) {
     colours.push(c.r, c.g, c.b);
   }
   geo.setAttribute("color", new BufferAttribute(new Float32Array(colours), 3));
-  scene.add(
-    new Mesh(
-      geo,
-      new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false }),
-    ),
+  const background = new Mesh(
+    geo,
+    new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false }),
   );
+  // Let opaque scenery fill depth before shading the full-screen sky.
+  if (isTV) background.renderOrder = 10;
+  scene.add(background);
   scene.background = horizon;
   scene.fog = new Fog("#beeaff", 27, 86);
 }

@@ -14,7 +14,7 @@ import {
 export type Stroke = { angle: number; power: number; label: string };
 export const miss: Stroke = { angle: 0, power: 0, label: "MISS" };
 export type Impact = Point & {
-  kind: Feature["kind"] | "rail" | "skip" | "cup";
+  kind: Feature["kind"] | "bell" | "domino" | "train" | "cannon" | "rail" | "skip" | "cup";
   at: number;
   feature?: number;
 };
@@ -29,7 +29,8 @@ export interface Flight<P extends Point = Point> {
 
 export const turn = Math.PI * 2;
 export const sectorAngle = (i: number) => (i * turn) / 20 - Math.PI / 2;
-export const direction = (from: Point, to: Point) => Math.atan2(to.y - from.y, to.x - from.x);
+export const direction = (from: Point, to: Point) =>
+  Math.atan2(to.y - from.y, to.x - from.x);
 export const sectorAt = (angle: number) =>
   DARTBOARD_NUMBERS[((Math.round(((angle + Math.PI / 2) * 20) / turn) % 20) + 20) % 20];
 
@@ -43,7 +44,11 @@ export function rangeFor(power: number) {
 }
 
 export function powerFor(length: number) {
-  return clamp((((Math.sqrt(320 * 320 + 4 * 410 * length) - 320) / 820) * 162) / 170, 0.02, 1);
+  return clamp(
+    (((Math.sqrt(320 * 320 + 4 * 410 * length) - 320) / 820) * 162) / 170,
+    0.02,
+    1,
+  );
 }
 
 export function strokeAt(angle: number, radius: number): Stroke {
@@ -92,13 +97,19 @@ const capture = { easy: 112, medium: 65, hard: 40 };
 // Fixed simulation steps are much smaller than the ball. Render frames are
 // sampled independently at 60 Hz. A correction can replay the exact shot at
 // any display refresh rate, including if a browser tab was in the background.
-export function simulate(course: Course, start: Point, stroke: Stroke, record = true): Flight {
+export function simulate(
+  course: Course,
+  start: Point,
+  stroke: Stroke,
+  record = true,
+): Flight {
   const p = { ...start };
   const frames: Point[] = record ? [start] : [];
   const impacts: Impact[] = [];
   if (!stroke.power) return { frames, impacts, end: p, sunk: false, duration: 320 };
 
-  const tolerance = course.difficulty === "easy" ? 29 : course.difficulty === "medium" ? 8 : 0;
+  const tolerance =
+    course.difficulty === "easy" ? 29 : course.difficulty === "medium" ? 8 : 0;
   let speed = Math.sqrt(2 * friction * rangeFor(stroke.power));
   let vx = Math.cos(stroke.angle) * speed,
     vy = Math.sin(stroke.angle) * speed;

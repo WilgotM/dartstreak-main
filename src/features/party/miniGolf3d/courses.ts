@@ -1,5 +1,6 @@
+import type { Hole } from "../miniGolf/game";
 import { Vector3 } from "three/webgpu";
-import { clamp, mix, type Table, type World } from "../miniGolf/courses";
+import { clamp, mix } from "../miniGolf/courses";
 
 export const radius = 0.155;
 export const cupRadius = 0.46;
@@ -37,16 +38,14 @@ export interface Post {
   height: number;
   kind: "bumper" | "pier";
 }
-export interface SkyHole {
+export interface SkyHole extends Hole {
   name: string;
   par: number;
-  table?: Table;
   movers: Mover[];
   pads: Pad[];
   drive?: number;
   arms: Arm[];
   heading: number;
-  world: World;
   strips: Strip[];
   route: Section[];
   path: Vector3[];
@@ -122,7 +121,7 @@ export class CourseBuilder {
       -Math.cos(heading) * Math.cos(pitch),
     );
     const right = new Vector3(Math.cos(heading), 0, Math.sin(heading)).applyAxisAngle(
-      forward,
+      new Vector3(Math.sin(heading), 0, -Math.cos(heading)),
       -bank,
     );
     const normal = new Vector3().crossVectors(right, forward).normalize();
@@ -197,21 +196,26 @@ export class CourseBuilder {
   }
 
   turn(r: number, angle: number, drop: number, bank: number, width: number) {
-    const steps = Math.ceil(Math.abs(angle) * r * 5);
+    const length = Math.abs(angle) * r;
+    const steps = Math.ceil(length * 5);
+    // Keep both edges descending. The derivative of 4u(1-u) is at most
+    // four, so the bank can absorb at most 88% of the centreline drop.
+    const lift = Math.min(Math.sin(bank), (0.22 * Math.abs(drop)) / (width + 0.38));
     const side = Math.sign(angle);
     const x = this.x + side * r * Math.cos(this.heading);
     const z = this.z + side * r * Math.sin(this.heading);
     for (let i = 1; i <= steps; i++) {
       const t = i / steps;
       const a = this.heading + angle * t;
-      const ramp = ease(t * 7) * ease((1 - t) * 7);
-      const slope = (drop * (1 - Math.cos(t * tau))) / (r * Math.abs(angle));
+      const u = ease(t);
+      const roll = Math.asin(lift * 4 * u * (1 - u));
+      const slope = (drop * 6 * t * (1 - t)) / length;
       const p = new Vector3(
         x - side * r * Math.cos(a),
-        this.y - drop * (t - Math.sin(t * tau) / tau),
+        this.y - drop * u,
         z - side * r * Math.sin(a),
       );
-      this.add(p, a, -Math.atan(slope), -side * bank * ramp, width, "slide");
+      this.add(p, a, -Math.atan(slope), -side * roll, width, "slide");
     }
     this.heading += angle;
     const end = this.route.at(-1).centre;
@@ -375,15 +379,62 @@ function pinball() {
 export const skyIslands = [windmill(), jump(), loop(), spiral(), pinball()];
 
 export interface Mover {
-  kind: "mallow" | "teacup" | "scarab" | "boulder" | "drone" | "piston";
+  axis?: Vector3;
+  kind:
+    | "foot"
+    | "pony"
+    | "phantom"
+    | "clown"
+    | "egg"
+    | "stone"
+    | "car"
+    | "brick"
+    | "duck"
+    | "shot"
+    | "barrel"
+    | "tentacle"
+    | "coin"
+    | "mallow"
+    | "teacup"
+    | "scarab"
+    | "boulder"
+    | "drone"
+    | "piston";
   origin: Vector3;
   radius: number;
   amplitude: number;
   speed: number;
   phase: number;
 }
+export interface Ride {
+  kind:
+    | "shell"
+    | "stream"
+    | "bird"
+    | "crane"
+    | "train"
+    | "domino"
+    | "magnet"
+    | "ghost"
+    | "swing"
+    | "cannonball";
+  path: Vector3[];
+  seconds: number;
+  exit: Vector3;
+}
 export interface Pad {
-  kind: "soda" | "sand" | "twister" | "turbo" | "magnet";
+  ride?: Ride;
+  kind:
+    | "ride"
+    | "spring"
+    | "cannon"
+    | "chest"
+    | "surge"
+    | "soda"
+    | "sand"
+    | "twister"
+    | "turbo"
+    | "magnet";
   origin: Vector3;
   radius: number;
 }
@@ -391,11 +442,22 @@ export interface Pad {
 export function moverAt(m: Mover, t: number, out: Vector3) {
   const a = m.phase + m.speed * t;
   out.copy(m.origin);
-  if (m.kind === "piston" || m.kind === "mallow")
+  if (m.axis) return out.addScaledVector(m.axis, m.amplitude * Math.sin(a));
+  if (m.kind === "foot") {
+    out.y += m.amplitude * Math.max(0, Math.sin(a));
+    out.z += 0.84 * Math.cos(a);
+  } else if (m.kind === "shot") {
+    // Opposing cannons take turns. The shot skims the deck, then
+    // rises at the opposite muzzle. Return its actual sphere centre.
+    const pass = a / tau;
+    const across = 1 - 2 * Math.abs((pass % 2) - 1);
+    out.x += m.amplitude * across;
+    out.y += m.radius + 0.6 * across ** 2;
+  } else if (m.kind === "piston" || m.kind === "mallow")
     out.y += (m.amplitude * (1 + Math.sin(a))) / 2;
   else {
     out.x += m.amplitude * Math.sin(a);
-    if (m.kind === "teacup") out.z += m.amplitude * Math.cos(a);
+    if (m.kind === "teacup" || m.kind === "pony") out.z += m.amplitude * Math.cos(a);
   }
   return out;
 }

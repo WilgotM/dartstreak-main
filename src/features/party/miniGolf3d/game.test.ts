@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { signatures, worlds } from "../miniGolf/courses";
-import { adventure, tours } from "./adventure";
+import { signatures, worlds, adventure, tours } from "./adventure";
 import { playerOf, strokeLimit, playStroke, visitOver, takeout } from "../miniGolf/game";
 import { sectorAt, strokeAt } from "../miniGolf/physics";
 import { reduceSession, session } from "../miniGolf/session";
-import { bowlDepth, skyIslands } from "./courses";
+import { at, bowlDepth, skyIslands } from "./courses";
 import { defaultAim, startSkyGolf } from "./game";
 import { simulate } from "./physics";
 import { assistedLaunch } from "./aim";
@@ -25,9 +24,22 @@ describe("Mini Golf 3D", () => {
     expect(new Set(sectors).size).toBe(5);
     expect(sectors.every((n) => ![1, 5, 20].includes(n))).toBe(true);
   });
+  it("keeps both edges descending through every downhill bend", () => {
+    for (const hole of adventure) {
+      for (let i = 1; i < hole.route.length; i++) {
+        const a = hole.route[i - 1],
+          b = hole.route[i];
+        if (b.surface !== "slide" || b.centre.y >= a.centre.y) continue;
+        for (const side of [-1, 1]) {
+          const rise = at(b, side * b.width).y - at(a, side * a.width).y;
+          expect(rise, hole.name).toBeLessThanOrEqual(1e-6);
+        }
+      }
+    }
+  });
   it.each(adventure)("has a playable route from tee to cup on $name", (h) => {
     let p = h.path[0];
-    for (let i = 0; i < strokeLimit; i++) {
+    for (let i = 0; i < strokeLimit(h); i++) {
       const aim = defaultAim(h, p);
       const f = simulate(h, p, aim);
       const fast = simulate(h, p, aim, false);
@@ -71,7 +83,12 @@ describe("Mini Golf 3D", () => {
     expect(f.end.z).toBeLessThan(-17);
   });
   it("plays the moving obstacles deterministically, including pinball chains", () => {
-    expect(drive(spiral).impacts.map((i) => i.kind)).toContain("spinner");
+    const tee = spiral.path[0];
+    const aim = defaultAim(spiral, tee);
+    const bankShot = strokeAt(aim.angle - 0.2, aim.power);
+    const flight = simulate(spiral, tee, bankShot);
+    expect(flight.impacts.map((i) => i.kind)).toContain("spinner");
+    expect(simulate(spiral, tee, bankShot).frames).toEqual(flight.frames);
     const f = drive(finale);
     expect(f.impacts.filter((i) => i.kind === "bumper").length).toBeGreaterThan(1);
     expect(f.impacts.map((i) => i.kind)).toContain("sling");
@@ -103,8 +120,8 @@ describe("Mini Golf 3D", () => {
 });
 
 describe("World Tour", () => {
-  it("contains four distinct five-hole tours with one signature finale each", () => {
-    expect(new Set(adventure.map((h) => h.name)).size).toBe(20);
+  it("contains eight distinct five-hole tours with one signature finale each", () => {
+    expect(new Set(adventure.map((h) => h.name)).size).toBe(40);
     for (const world of worlds) {
       const courses = tours[world];
       expect(courses).toHaveLength(5);
@@ -118,7 +135,7 @@ describe("World Tour", () => {
     const h = tours[world][4];
     const kinds: string[] = [];
     let p = h.path[0];
-    for (let i = 0; i < strokeLimit; i++) {
+    for (let i = 0; i < strokeLimit(h); i++) {
       const f = simulate(h, p, defaultAim(h, p));
       kinds.push(...f.impacts.map((hit) => hit.kind));
       if (f.sunk) break;
@@ -135,6 +152,19 @@ describe("World Tour", () => {
     expect(hits(tours.neon[1])).toContain("vortex");
     expect(hits(tours.neon[2]).filter((kind) => kind === "belt")).toHaveLength(2);
   });
+  it("allows four visits on the longer holes, including finales", () => {
+    const holes = [mill, ...tours.jurassic, ...tours.toybox, ...tours.carnival, finale];
+    let game = startSkyGolf([{ id: "a", name: "A", color: "#fff" }], holes);
+    const limits = [9, ...Array(15).fill(12), 9];
+    for (const limit of limits) {
+      for (let i = 0; i < limit; i++) {
+        game = playStroke(game, strokeAt(0, 0));
+        if (visitOver(game)) game = takeout(game);
+      }
+    }
+    expect(game.complete).toBe(true);
+    expect(playerOf(game).scores).toEqual(limits);
+  });
   it("retains both scorecards across all world changes", () => {
     let game = startSkyGolf(
       [
@@ -143,15 +173,16 @@ describe("World Tour", () => {
       ],
       adventure,
     );
-    for (let i = 0; i < adventure.length * strokeLimit * 2 && !game.complete; i++) {
+    const max = adventure.reduce((sum, h) => sum + strokeLimit(h), 0);
+    for (let i = 0; i < max * 2 && !game.complete; i++) {
       const h = game.courses[game.hole];
       game = playStroke(game, defaultAim(h, playerOf(game).pos));
       if (visitOver(game)) game = takeout(game);
     }
     expect(game.complete).toBe(true);
     for (const p of game.players) {
-      expect(p.scores).toHaveLength(20);
-      expect(p.scores.every((s) => s > 0 && s < strokeLimit)).toBe(true);
+      expect(p.scores).toHaveLength(40);
+      expect(p.scores.every((s, i) => s > 0 && s < strokeLimit(adventure[i]))).toBe(true);
     }
   });
 });

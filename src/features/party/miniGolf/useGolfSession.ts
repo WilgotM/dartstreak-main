@@ -31,6 +31,7 @@ export default function useGolfSession<H extends Hole>(
   const reduced = useReducedMotion();
   const speed = reduced ? 16 : game.engine.speed;
   const world = courseOf(game).world;
+  const limit = strokeLimit(courseOf(game));
   const [arrived, setArrived] = useState(world);
   const { hole, current: player } = game;
   const [shown, setShown] = useState({ hole: -1, player: -1 });
@@ -100,7 +101,7 @@ export default function useGolfSession<H extends Hole>(
       ? 1120
       : skip || play.flight.lost
         ? 690
-        : !play.stroke.power || golfer.scores[game.hole] === strokeLimit
+        : !play.stroke.power || golfer.scores[game.hole] === limit
           ? 600
           : 170;
     const timer = window.setTimeout(
@@ -108,7 +109,7 @@ export default function useGolfSession<H extends Hole>(
       play.flight.duration / speed + hold,
     );
     return () => clearTimeout(timer);
-  }, [play, speed, game.hole, golfer.scores]);
+  }, [play, speed, game.hole, golfer.scores, limit]);
 
   useEffect(() => {
     if (locked || game.complete || play || queued || (!bot && (automatic || !done))) return;

@@ -10,22 +10,26 @@ import {
   Mesh,
   PCFShadowMap,
   Scene,
-  Texture,
   BasicShadowMap,
   type Material,
 } from "three/webgpu";
 import { createCamera, type View } from "./camera";
 import { type SkyHole } from "./courses";
-import { v } from "./art";
+import { GolfTextures, v } from "./art";
 import { golfBall } from "./ball";
 import { fairway } from "./fairway";
 import { foundations } from "./islands";
 import { landmarks } from "./landmarks";
 import { scenery } from "./scenery";
 import { attractions } from "./attractions";
+import { jungle } from "./jungle";
+import { carnivalPark } from "./carnival";
+import { toyroom } from "./toyroom";
+import { harbour } from "./harbour";
+import { piracy } from "./piracy";
 import { sky } from "./sky";
 
-function world(hole: SkyHole, compact: boolean) {
+function world(hole: SkyHole, compact: boolean, textures: GolfTextures) {
   const scene = new Scene();
   const group = new Group();
   const sunlight = new DirectionalLight(
@@ -37,6 +41,8 @@ function world(hole: SkyHole, compact: boolean) {
   sunlight.target.position.copy(target);
   sunlight.position.copy(target).add(v(-16, 29, 11));
   sunlight.castShadow = true;
+  // Bake the course shadow once on TV. The moving ball already carries
+  // a separate contact shadow, updated against the fairway every frame.
   sunlight.shadow.autoUpdate = !isTV;
   sunlight.shadow.needsUpdate = true;
   Object.assign(sunlight.shadow.camera, {
@@ -59,11 +65,26 @@ function world(hole: SkyHole, compact: boolean) {
     sunlight.target,
   );
   const islands = hole.world === "sky";
-  const drift = islands ? sky(scene, hole) : scenery(scene, hole);
-  const move = attractions(hole, group);
+  const pirate = hole.world === "pirate";
+  const show =
+    hole.world === "jurassic"
+      ? jungle(scene, hole)
+      : hole.world === "toybox"
+        ? toyroom(scene, hole, textures)
+        : hole.world === "carnival"
+          ? carnivalPark(scene, hole)
+          : null;
+  const drift = show
+    ? null
+    : pirate
+      ? harbour(scene, hole, textures)
+      : islands
+        ? sky(scene, hole)
+        : scenery(scene, hole);
+  const move = show ?? (pirate ? piracy(hole, group) : attractions(hole, group));
   const bridge = new Group();
   group.add(bridge);
-  const wave = fairway(hole, group, bridge);
+  const wave = fairway(hole, group, bridge, textures);
   if (islands) foundations(hole, group, bridge);
   // Fade the upper deck out when the ball descends below the flyover.
   bridge.traverse((item) => {
@@ -74,20 +95,16 @@ function world(hole: SkyHole, compact: boolean) {
     }
   });
   const spin = islands ? landmarks(hole, group) : null;
-  const ball = golfBall(hole, group);
+  const ball = golfBall(hole, group, textures);
   const rig = createCamera();
-  let elapsed = 0, shadowAt = 0;
+  let elapsed = 0;
   return {
     hole,
     scene,
     camera: rig.camera,
     update(view: View, now: number, dt: number, reduced: boolean) {
       if (!reduced) elapsed += dt;
-      drift(elapsed);
-      if (isTV && now >= shadowAt) {
-        sunlight.shadow.needsUpdate = true;
-        shadowAt = now + 250;
-      }
+      drift?.(elapsed);
 
       spin?.(elapsed);
       ball.update(view, now, reduced);
@@ -106,7 +123,7 @@ function world(hole: SkyHole, compact: boolean) {
         });
       }
       const phase = view.mode === "menu" ? elapsed : ball.phase;
-      move(phase);
+      move(phase, elapsed, view, ball.pos);
       wave(elapsed, phase);
       if (scene.fog instanceof Fog) {
         // Keep the entire route readable when overview pulls the lens back.
@@ -125,11 +142,7 @@ function world(hole: SkyHole, compact: boolean) {
           materials.add(item.material);
         }
       });
-      for (const mat of materials) {
-        for (const value of Object.values(mat))
-          if (value instanceof Texture) value.dispose();
-        mat.dispose();
-      }
+      for (const mat of materials) mat.dispose();
       sunlight.shadow.dispose();
       scene.clear();
     },
@@ -145,6 +158,7 @@ export function mountSky(
   onError: (reason: unknown) => void,
 ) {
   const renderer = gameRenderer();
+  const textures = new GolfTextures();
   const canvas = renderer.domElement as HTMLCanvasElement;
   const pacing = isTV ? createTVPacing() : null;
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -152,6 +166,7 @@ export function mountSky(
     dirty = true;
   });
   let active: ReturnType<typeof world>;
+  let outgoing: ReturnType<typeof world> | undefined;
   let frame = 0,
     last = 0,
     initialized = false,
@@ -168,6 +183,8 @@ export function mountSky(
     cancelAnimationFrame(frame);
     resize.disconnect();
     active?.dispose();
+    outgoing?.dispose();
+    textures.dispose();
     if (initialized) renderer.dispose();
     canvas.remove();
   }
@@ -192,6 +209,13 @@ export function mountSky(
     const changed = view !== previous || dirty;
     const idle = view.mode === "menu";
     if (!changed && reduced) return;
+    const newHole = active?.hole !== view.hole;
+    if (
+      view.mode === "play" &&
+      view.play &&
+      (previous?.mode !== "play" || view.play !== previous.play)
+    )
+      pacing?.beginShot();
     if (pacing ? !pacing.due(now, idle, changed) : !changed && idle && now - last < 32)
       return;
     try {
@@ -201,17 +225,16 @@ export function mountSky(
         if (!width || !height) return;
         const ratio =
           pacing?.ratio(width, height) ??
-          Math.min(
-            window.devicePixelRatio || 1,
-            2,
-            Math.sqrt(2700000 / (width * height)),
-          );
+          Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2700000 / (width * height)));
         renderer.setDrawingBufferSize(width, height, ratio);
         dirty = false;
       }
-      if (!active || active.hole !== view.hole) {
-        active?.dispose();
-        active = world(view.hole, isTV || width < 800);
+      if (newHole) {
+        const next = world(view.hole, isTV || width < 800, textures);
+        // Keep shared shader programs referenced until the incoming materials
+        // have acquired them on their first draw.
+        outgoing = active;
+        active = next;
       }
       // Extend the frustum behind the HUD rather than covering the ball
       // with the dartboard on a phone.
@@ -228,10 +251,15 @@ export function mountSky(
         active.camera.clearViewOffset();
         active.camera.aspect = width / height;
       }
-      active.update(view, now, Math.min(0.08, (now - last) / 1000), reduced);
+      const dt = last ? Math.min(0.08, (now - last) / 1000) : 0;
+      active.update(view, now, dt, reduced);
       renderer.render(active.scene, active.camera);
+      outgoing?.dispose();
+      outgoing = undefined;
+      // Scene creation and the first shadow pass aren't camera travel time.
+      if (newHole) pacing?.beginShot();
       if (pacing) dirty = pacing.adapt(idle);
-      last = now;
+      last = newHole ? 0 : now;
       previous = view;
       if (!ready) {
         ready = true;
@@ -254,7 +282,9 @@ export function mountSky(
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = isTV ? BasicShadowMap : PCFShadowMap;
       canvas.dataset.renderer =
-        "backend" in renderer && "isWebGPUBackend" in renderer.backend ? "webgpu" : "webgl2";
+        "backend" in renderer && "isWebGPUBackend" in renderer.backend
+          ? "webgpu"
+          : "webgl2";
       host.appendChild(canvas);
       resize.observe(host);
       frame = requestAnimationFrame(draw);

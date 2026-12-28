@@ -1,0 +1,246 @@
+.golf-picker {
+  position: absolute;
+  inset: 0;
+  background: #0b1825;
+  --gutter: 5vw;
+  --size: min(1vw, 1.78dvh);
+}
+.golf-picker::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #051527e8, transparent 71%),
+    linear-gradient(0deg, #071525fa, transparent 56%);
+}
+.golf-mark,
+.golf-copy,
+.golf-track,
+.golf-keys {
+  position: absolute;
+  z-index: 1;
+  left: var(--gutter);
+}
+.golf-mark {
+  top: 6%;
+  width: calc(18 * var(--size));
+  transform: rotate(-5deg);
+}
+.golf-copy {
+  top: 34%;
+  text-shadow: 0 2px 6px #0006;
+}
+.golf-copy p,
+.golf-keys span {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.golf-copy p {
+  font-size: calc(2.15 * var(--size));
+  font-weight: 620;
+}
+.golf-copy svg + svg {
+  margin-left: 0.5em;
+}
+.golf-copy h1 {
+  font-size: calc(6.6 * var(--size));
+  letter-spacing: -0.05em;
+  line-height: 1;
+  font-weight: 840;
+  margin: 0.15em 0;
+}
+.golf-track,
+.golf-keys {
+  right: var(--gutter);
+  display: flex;
+  justify-content: space-between;
+}
+.golf-track {
+  bottom: 11%;
+  gap: 1.55vw;
+  height: 20%;
+}
+.golf-track button {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: calc(1.35 * var(--size));
+  background: #192638;
+  box-shadow: 0 3px 14px #0004;
+}
+.golf-track img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.golf-track strong {
+  position: absolute;
+  inset: auto 0 0;
+  text-align: left;
+  background: linear-gradient(transparent, #051221f2);
+  padding: 22% 6% 6%;
+  font-size: calc(1.76 * var(--size));
+  font-weight: 730;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+.golf-track .mg-go {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+.golf-position {
+  position: absolute;
+  right: 0;
+  bottom: 112%;
+  background: #081726d9;
+  padding: 0.43em 0.86em 0.31em;
+  border-radius: 3em;
+  font-size: calc(1.6 * var(--size));
+}
+.golf-keys {
+  bottom: 4%;
+  font-size: calc(1.75 * var(--size));
+}
+.golf-keys span:nth-child(2) {
+  margin-left: auto;
+  margin-right: 2em;
+}
+.golf-keys kbd {
+  font: inherit;
+  background: white;
+  color: #0c1a28;
+  padding: 0.15em 0.38em 0.02em;
+  border-radius: 0.32em;
+}
+html.tv .mg3[data-stage="menu"] .mg-back {
+  top: 5%;
+  left: 5%;
+}
+html.tv .mg3[data-stage="menu"] .mg-tools {
+  top: 5%;
+  right: 5%;
+}
+html.tv .golf-mark {
+  left: calc(5% + 66px);
+}
+html.tv .golf-track button:focus {
+  outline: 5px solid var(--mint) !important;
+  outline-offset: 5px;
+  transform: scale(1.025);
+}
+.golf-desktop::after {
+  background:
+    linear-gradient(0deg, #051323ef, transparent 58%),
+    linear-gradient(90deg, #06162ae0, transparent 78%);
+}
+.golf-desktop .golf-mark {
+  left: auto;
+  right: 5%;
+  top: 12%;
+  width: calc(21 * var(--size));
+}
+.golf-sidebar {
+  position: absolute;
+  z-index: 1;
+  inset: max(77px, 11%) auto 5% 4%;
+  width: clamp(280px, 31vw, 560px);
+  display: grid;
+  grid-template-rows: repeat(9, minmax(0, 1fr));
+  padding: 1.55dvh;
+  gap: 0.45dvh;
+  background: #071929e8;
+  border-radius: 3dvh;
+}
+.golf-sidebar button {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0 0.52em;
+  min-height: 0;
+  text-align: left;
+  font-size: clamp(17px, calc(2.15 * var(--size)), 38px);
+  letter-spacing: -0.025em;
+  font-weight: 650;
+  border-radius: 1.5dvh;
+  transition: background-color 0.12s var(--ease);
+}
+.golf-thumb {
+  flex-shrink: 0;
+  overflow: hidden;
+  height: 78%;
+  width: 21%;
+  border-radius: 0.9dvh;
+}
+.golf-sidebar button:hover {
+  background: #ffffff20;
+}
+.golf-sidebar button[aria-pressed="true"] {
+  background: var(--mint);
+  color: #082332;
+}
+.golf-desktop .golf-copy {
+  top: auto;
+  bottom: 8%;
+  left: max(39%, calc(4% + 310px));
+  right: 3%;
+}
+.golf-desktop .golf-copy h1 {
+  font-size: clamp(32px, 5.55vw, 95px);
+  text-wrap: balance;
+}
+.golf-desktop .golf-copy p {
+  font-size: clamp(18px, calc(2 * var(--size)), 32px);
+}
+.golf-switch,
+.golf-switch button,
+.golf-desktop .mg-go {
+  display: flex;
+  align-items: center;
+}
+.golf-switch {
+  gap: 0.68em;
+  font-size: clamp(17px, calc(1.95 * var(--size)), 32px);
+  width: fit-content;
+}
+.golf-switch button {
+  flex-shrink: 0;
+  width: max(44px, 1.9em);
+  aspect-ratio: 1;
+  background: #0c1e34aa;
+  border-radius: 50%;
+  justify-content: center;
+}
+.golf-switch button:hover {
+  background: #30526b;
+}
+.golf-desktop .mg-go {
+  margin-top: 3dvh;
+  gap: 0.6em;
+  font-weight: 720;
+  background: white;
+  color: #0b1c2a;
+  border-radius: 3em;
+  font-size: clamp(19px, calc(2.05 * var(--size)), 34px);
+  padding: 0.66em 1.4em;
+}
+.golf-desktop .mg-go:hover {
+  background: var(--mint);
+}
+@media (prefers-reduced-motion: reduce) {
+  .golf-sidebar button {
+    transition: none;
+  }
+}
+
+.golf-thumb img,
+.golf-track img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 72% center;
+  transform-origin: 95% 42%;
+  transform: scale(1.37);
+}

@@ -1411,8 +1411,9 @@
     }
   },
   "trainingMiniGolf3d": {
+    "browseHoles": "Visa hål",
     "title": "Mini Golf 3D",
-    "summary": "Utforska fyra världar med 20 hål och en flipperfinal i varje värld.",
+    "summary": "Utforska åtta världar med 40 hål och en flipperfinal i varje värld.",
     "setup": {
       "count": "1–8 spelare",
       "launch": "Slå ut",
@@ -1443,7 +1444,44 @@
       "polarity": "Magnetfältet",
       "express": "Nattåget",
       "skyline": "Taken i neon",
-      "nova": "Supernova"
+      "nova": "Supernova",
+      "cove": "Kanonviken",
+      "wreck": "Skeppsbrottet",
+      "treasure": "Skattgrottan",
+      "kraken": "Krakens grepp",
+      "jackpot": "Krakens jackpott",
+      "valley": "Dinodalen",
+      "eggs": "Äggflykten",
+      "fossils": "Fossilfallen",
+      "rex": "T-rex på jakt",
+      "extinction": "Vulkanflipper",
+      "blocktown": "Klossköping",
+      "railway": "Vilda järnvägen",
+      "turbo": "Turbobanan",
+      "domino": "Dominokaos",
+      "carousel": "Karusellkaos",
+      "striker": "Slå i klockan",
+      "haunt": "Spöktåget",
+      "coaster": "Himmelsexpressen",
+      "circus": "Cirkusflipper",
+      "arcade": "Arkadattack"
+    },
+    "approach": {
+      "valley": "Sikta mellan äggen",
+      "eggs": "Se upp för rullande ägg",
+      "fossils": "Genom porten förbi stenen",
+      "rex": "Håll mitten mellan stenarna",
+      "extinction": "Passera första ägget till höger",
+      "blocktown": "Sikta mellan klossarna",
+      "railway": "Se upp för korsande trafik",
+      "turbo": "Förbi ankan och racerbilen",
+      "domino": "Sicksack mellan ankorna",
+      "carousel": "Förbi clownen",
+      "striker": "Mellan studstrummorna",
+      "haunt": "Undvik spöket",
+      "coaster": "Kryssa mellan clownerna",
+      "circus": "Sikta förbi clownen",
+      "arcade": "Genom mitten förbi ankan"
     },
     "hint": {
       "mill": "Genom kvarnen",
@@ -1465,7 +1503,27 @@
       "polarity": "Skruva runt magneterna",
       "express": "Träffa båda fartplattorna",
       "skyline": "Hoppa mellan taken",
-      "nova": "Förbi båda flipperparen"
+      "nova": "Förbi båda flipperparen",
+      "cove": "Ta sikte på kanonen",
+      "wreck": "Undvik de rullande tunnorna",
+      "treasure": "Ta genvägen via kistan",
+      "kraken": "Surfa förbi tentaklerna",
+      "jackpot": "Sikta mellan kruttunnorna",
+      "valley": "Mellan jättefötterna",
+      "eggs": "Ta skjuts i ägget",
+      "fossils": "Följ den blå forsen",
+      "rex": "Hoppa undan käftarna",
+      "extinction": "Sikta på flygödlan",
+      "blocktown": "Fånga lyftkranens krok",
+      "railway": "Hoppa på godsvagnen",
+      "turbo": "Förbi bilen till loopen",
+      "domino": "Starta kedjereaktionen",
+      "carousel": "Fånga gungan mellan hästarna",
+      "striker": "Träffa den röda plattan",
+      "haunt": "Hoppa i spökvagnen",
+      "coaster": "Ta fart över pilarna",
+      "circus": "Sikta mot eldringen",
+      "arcade": "Fånga den röda magneten"
     },
     "guide": "Sikta på {{sector}} · {{power}} %",
     "manual": "Tryck eller dra för att slå",
@@ -1478,13 +1536,17 @@
     "graphics": "Det gick inte att starta 3D-vyn",
     "support": "Kontrollera att maskinvaruacceleration är på och att webbläsaren stöder WebGPU eller WebGL 2.",
     "rules": {
+      "turn": {
+        "title": "Minst antal slag vinner",
+        "body": "Kasta upp till tre pilar och ta ut dem för att byta spelare. Även missar räknas. Maxgränsen är 12 slag per hål i Jurassic Jungle, Toybox Takeover och Carnival Madness och 9 i övriga världar. Alla spelar klart innan nästa hål börjar."
+      },
       "aim": {
         "title": "Sikta med darttavlan",
         "body": "Tavlan följer skärmen. 20 är uppåt, 6 åt höger och 11 åt vänster. Varje hål har en egen kameravinkel. Prickarna visar bollbanan. Sikthjälpen dämpar små fel i riktning och kraft nära den markerade träffen. Dubbelringen ger full kraft."
       },
       "ride": {
         "title": "På banan",
-        "body": "Spela en värld eller alla 20 hål på världsturnén. Vart femte hål är flipper. Hindren rör sig när du slår. Sand bromsar, magneter böjer bollbanan och pilar ger fart. Ett fall kostar en pil. Putta mjukt så hjälper skålen bollen i hål."
+        "body": "Spela en värld eller alla 40 hål på världsturnén. Vart femte hål är flipper. Hindren rör sig när du slår. Sand bromsar, magneter böjer bollbanan och pilar ger fart. Ett fall kostar en pil. Putta mjukt så hjälper skålen bollen i hål."
       },
       "manual": {
         "title": "Spela utan tavla",
@@ -1501,7 +1563,11 @@
       "sky": "Himmelöarna",
       "candy": "Godisland",
       "desert": "Öknen",
-      "neon": "Neonstaden"
+      "neon": "Neonstaden",
+      "pirate": "Piratparadiset",
+      "jurassic": "Jurassic Jungle",
+      "toybox": "Toybox Takeover",
+      "carnival": "Carnival Madness"
     },
     "setup": {
       "length": "Välj rundans längd",
@@ -1560,7 +1626,7 @@
     "ace": "Hole in one!",
     "sunk": "I hål!",
     "skip": "För hårt!",
-    "limit": "Nio slag",
+    "limit": "{{count}} slag",
     "miss": "Miss",
     "manualHint": "Klicka eller dra för att slå",
     "complete": "Rundan är klar",

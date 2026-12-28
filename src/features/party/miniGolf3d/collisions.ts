@@ -62,7 +62,21 @@ function buildIndex(hole: SkyHole) {
     for (let i = 1; i < sections.length; i++) {
       const a = sections[i - 1],
         b = sections[i];
-      quad(at(a, -a.width), at(a, a.width), at(b, b.width), at(b, -b.width), a, false);
+      // A banked bend twists across the lane. Split it so the diagonal
+      // between the rails cannot form a ridge through the middle.
+      const slices = b.surface === "slide" ? 4 : 1;
+      for (let j = 0; j < slices; j++) {
+        const left = (2 * j) / slices - 1;
+        const right = (2 * (j + 1)) / slices - 1;
+        quad(
+          at(a, left * a.width),
+          at(a, right * a.width),
+          at(b, right * b.width),
+          at(b, left * b.width),
+          a,
+          false,
+        );
+      }
       for (const side of [-1, 1]) {
         quad(
           at(a, side * a.width),

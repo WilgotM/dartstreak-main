@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { local } from "@/lib/preferences";
+import type { Hole } from "./game";
 import { clamp, type World } from "./courses";
 import type { Impact } from "./physics";
 import type { Play } from "./session";
@@ -11,7 +12,7 @@ const tracks: Record<World, string> = {
   neon: "midnight",
 };
 
-type Cue = World | Impact["kind"] | "putt" | "miss" | "ace" | "round" | "turn";
+type Cue = Hole["world"] | Impact["kind"] | "putt" | "miss" | "ace" | "round" | "turn";
 function sound(ctx: AudioContext, kind: Cue, x = 0, strength = 0) {
   const now = ctx.currentTime;
   const pan = ctx.createStereoPanner();
@@ -50,11 +51,19 @@ function sound(ctx: AudioContext, kind: Cue, x = 0, strength = 0) {
     case "sky":
     case "candy":
     case "desert":
+    case "jurassic":
+    case "carnival":
+    case "toybox":
+    case "pirate":
     case "neon": {
       const arrival = {
         sky: [392, 494, 587, 880],
         candy: [622, 784, 932, 1175, 1245],
         desert: [294, 440, 523, 659, 587],
+        jurassic: [196, 294, 392, 494, 587],
+        carnival: [349, 440, 523, 659, 698],
+        toybox: [523, 659, 784, 1047],
+        pirate: [294, 440, 523, 659, 587],
         neon: [330, 494, 740, 988],
       };
       arrival[kind].forEach((f, i) => {
@@ -80,8 +89,27 @@ function sound(ctx: AudioContext, kind: Cue, x = 0, strength = 0) {
       tone(310, 1030, 0.13, 0.21, 0, "triangle");
       tone(1280, 890, 0.09, 0.17, 0.03);
       break;
+    case "bell":
+      tone(175, 56, 0.19, 0.19);
+      tone(988, 986, 0.092, 0.85, 0.36);
+      tone(2028, 2019, 0.032, 0.45, 0.36);
+      break;
     case "sling":
       tone(191, 1380, 0.15, 0.23, 0, "triangle");
+      break;
+    case "train":
+      for (const f of [415, 523]) tone(f, f * 1.04, 0.055, 0.62, 0, "triangle");
+      for (let i = 0; i < 8; i++) tone(160, 55, 0.07, 0.12, i * 0.19);
+      break;
+    case "domino":
+      for (let i = 0; i < 12; i++)
+        tone(750 + i * 25, 235, 0.065, 0.09, i * 0.078, "triangle");
+      tone(112, 435, 0.11, 0.32, 1);
+      break;
+    case "cannon":
+      tone(175, 33, 0.36, 0.8);
+      tone(88, 27, 0.12, 0.55, 0.04, "triangle");
+      tone(910, 96, 0.06, 0.11, 0, "sawtooth");
       break;
     case "belt":
       tone(170, 465, 0.075, 0.39, 0, "triangle");
@@ -127,7 +155,7 @@ export default function useGolfAudio(
   play: Play | null,
   speed: number,
   strokes: number,
-  world: World,
+  world: Hole["world"],
   complete: boolean,
   turn: string,
   threeD = false,
@@ -151,7 +179,13 @@ export default function useGolfAudio(
     if (!music) return;
     const outgoing = current.current;
     const audio = new Audio(
-      threeD ? `/mini-golf-3d/${world}.mp3` : `/mini-golf/${tracks[world]}.mp3`,
+      threeD ||
+        world === "pirate" ||
+        world === "jurassic" ||
+        world === "toybox" ||
+        world === "carnival"
+        ? `/mini-golf-3d/${world}.mp3`
+        : `/mini-golf/${tracks[world]}.mp3`,
     );
     current.current = audio;
     audio.loop = true;

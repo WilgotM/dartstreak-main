@@ -211,6 +211,7 @@ describe("Mini Golf on a physical board", () => {
   it("keeps simultaneous repeated hits, physical takeouts and the next throw in order", () => {
     lobby();
     click("Tee off");
+    expect(current()).toContain("0 strokes");
     frame([soft, soft, soft]);
     frame([soft, soft, soft]);
     frame([]);
@@ -224,8 +225,10 @@ describe("Mini Golf on a physical board", () => {
     expect(current()).toContain("Player 2");
     expect(totals()).toEqual([3, 1]);
     tick();
+    expect(current()).toContain("1 stroke");
     frame([]);
     expect(current()).toContain("Player 1");
+    expect(current()).toContain("3 strokes");
   });
   it("keeps the next visit when a missing dart and a correction are resolved late", () => {
     lobby();

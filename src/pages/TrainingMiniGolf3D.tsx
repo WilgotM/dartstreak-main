@@ -1,6 +1,7 @@
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { isTV } from "@/tv";
 import PracticeButton from "@/features/party/PracticeButton";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useTVBack } from "@/features/party/useTVBack";
 import { useTranslation } from "react-i18next";
@@ -16,6 +17,10 @@ import {
   Candy,
   TreePalm,
   Building2,
+  Anchor,
+  Bone,
+  Blocks,
+  FerrisWheel,
   Route,
 } from "lucide-react";
 import { AppLayout } from "@/components/AppLayout";
@@ -25,10 +30,12 @@ import { setManualOverride } from "@/features/scoring/useBoard";
 import useGameFullscreen from "@/hooks/useGameFullscreen";
 import { Lobby, Panel } from "@/features/party/miniGolf/Panels";
 import GolfMatch from "@/features/party/miniGolf/GolfMatch";
-import { tours, adventure } from "@/features/party/miniGolf3d/adventure";
-import { worlds, type World } from "@/features/party/miniGolf/courses";
+import { tours, adventure, type Tour } from "@/features/party/miniGolf3d/adventure";
 import { startSkyGolf } from "@/features/party/miniGolf3d/game";
 import type { View } from "@/features/party/miniGolf3d/camera";
+import TourMenu from "@/features/party/miniGolf3d/TourMenu";
+import { cover, choices } from "@/features/party/miniGolf3d/menu";
+import CourseImage from "@/features/party/miniGolf3d/CourseImage";
 import SkyField from "@/features/party/miniGolf3d/SkyField";
 import "@/features/party/miniGolf/scene.css";
 import "@/features/party/miniGolf/field.css";
@@ -36,12 +43,15 @@ import "@/features/party/miniGolf/match.css";
 import "@/features/party/miniGolf/responsive.css";
 import "@/features/party/miniGolf3d/scene.css";
 
-const choices = [...worlds, "adventure"] as const;
 const icons = {
   sky: CloudSun,
   candy: Candy,
   desert: TreePalm,
   neon: Building2,
+  pirate: Anchor,
+  jurassic: Bone,
+  toybox: Blocks,
+  carnival: FerrisWheel,
   adventure: Route,
 };
 function Rules({ onClose }: { onClose: () => void }) {
@@ -50,7 +60,7 @@ function Rules({ onClose }: { onClose: () => void }) {
     <Panel className="mg-rules" title={t("trainingMiniGolf.rules.title")} onClose={onClose}>
       {[
         "trainingMiniGolf3d.rules.aim",
-        "trainingMiniGolf.rules.turn",
+        "trainingMiniGolf3d.rules.turn",
         "trainingMiniGolf3d.rules.ride",
         "trainingMiniGolf3d.rules.manual",
         "trainingMiniGolf.rules.correction",
@@ -74,8 +84,15 @@ export default function TrainingMiniGolf3D() {
   const [rules, setRules] = useState(false);
   const [round, setRound] = useState(0);
   const navigate = useNavigate();
-  useTVBack(!round && !lobby && !rules ? () => navigate("/training", { replace: true }) : null);
-  const [tour, setTour] = useState<World | "adventure">("sky");
+  const compact = useMediaQuery("(max-aspect-ratio: 23/20), (max-height: 480px)");
+  const mobile = !isTV && compact;
+  const [holes, showHoles] = useState(false);
+  useTVBack(
+    !round && !lobby && !rules
+      ? () => (holes ? showHoles(false) : navigate("/training", { replace: true }))
+      : null,
+  );
+  const [tour, setTour] = useState<Tour | "adventure">("sky");
   const courses = tour === "adventure" ? adventure : tours[tour];
   const title = (key: typeof tour) =>
     key === "adventure"
@@ -93,16 +110,16 @@ export default function TrainingMiniGolf3D() {
     setManualOverride(manual);
     setup.remember();
     setLobby(false);
+    setStatus("loading");
     setRound(1);
   };
   const toggle = () => {
     owned.current = !fullscreen;
     void toggleFullscreen();
   };
-  useLayoutEffect(() => {
-    if (!round) scene.current = { mode: "menu", hole: courses[preview] };
-  }, [preview, round, courses]);
+  const playing = round > 0;
   useEffect(() => {
+    if (!playing) return;
     let stop: () => void;
     let cancelled = false;
     const fail = (error: unknown) => {
@@ -125,7 +142,7 @@ export default function TrainingMiniGolf3D() {
       cancelled = true;
       stop?.();
     };
-  }, [attempt]);
+  }, [attempt, playing]);
   useEffect(
     () => () => {
       setManualOverride(false);
@@ -167,7 +184,7 @@ export default function TrainingMiniGolf3D() {
   return (
     <AppLayout hideNav>
       <div className="mg-scene mg3" data-tour={tour} data-stage={round ? "match" : "menu"}>
-        <div className="mg3-canvas" ref={host} aria-hidden />
+        {playing && <div className="mg3-canvas" ref={host} aria-hidden />}
         {round ? (
           <GolfMatch
             key={round}
@@ -185,6 +202,22 @@ export default function TrainingMiniGolf3D() {
           </GolfMatch>
         ) : (
           <>
+            {!mobile ? (
+              <TourMenu
+                tour={tour}
+                holes={holes}
+                showHoles={showHoles}
+                preview={preview}
+                inspect={setPreview}
+                select={(key) => {
+                  setTour(key);
+                  setPreview(cover(key));
+                }}
+                launch={() => (setup.configured ? start() : setLobby(true))}
+              />
+            ) : (
+              <CourseImage name={courses[preview].name} />
+            )}
             <Link
               to="/training"
               className="mg-icon mg-back"
@@ -199,93 +232,101 @@ export default function TrainingMiniGolf3D() {
               )}
               {tools}
             </nav>
-            <section className="mg3-menu">
-              <h1>
-                <img
-                  src="/mini-golf-3d/logo.webp"
-                  alt={t("trainingMiniGolf3d.title")}
-                  draggable={false}
-                />
-              </h1>
-              <div className="mg-choices">
-                <div
-                  className="mg3-worlds"
-                  role="group"
-                  aria-label={t("trainingMiniGolf.setup.world")}
-                >
-                  {choices.map((key) => {
-                    const Icon = icons[key];
-                    return (
-                      <button
-                        key={key}
-                        type="button"
-                        data-choice={key}
-                        aria-pressed={key === tour}
-                        title={title(key)}
-                        aria-label={title(key)}
-                        onClick={() => {
-                          setTour(key);
-                          setPreview(key === "sky" ? 2 : key === "neon" ? 4 : 0);
-                        }}
-                      >
-                        <Icon aria-hidden strokeWidth={2.55} />
-                      </button>
-                    );
-                  })}
+            {mobile && (
+              <>
+                <section className="mg3-menu">
+                  <h1>
+                    <img
+                      src="/mini-golf-3d/logo.webp"
+                      alt={t("trainingMiniGolf3d.title")}
+                      draggable={false}
+                    />
+                  </h1>
+                  <div className="mg-choices">
+                    <div
+                      className="mg3-worlds"
+                      role="group"
+                      aria-label={t("trainingMiniGolf.setup.world")}
+                    >
+                      {choices.map((key) => {
+                        const Icon = icons[key];
+                        return (
+                          <button
+                            key={key}
+                            type="button"
+                            data-choice={key}
+                            aria-pressed={key === tour}
+                            title={title(key)}
+                            aria-label={title(key)}
+                            onClick={() => {
+                              setTour(key);
+                              setPreview(cover(key));
+                            }}
+                          >
+                            <Icon aria-hidden strokeWidth={2.55} />
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <h2 aria-live="polite">{title(tour)}</h2>
+                    <p>
+                      <span>
+                        <Flag size={17} fill="currentColor" aria-hidden />
+                        {t("trainingMiniGolf.holes", { count: courses.length })}
+                      </span>
+                      <span>
+                        <Users size={19} aria-hidden />
+                        {t("trainingMiniGolf3d.setup.count")}
+                      </span>
+                    </p>
+                    <button
+                      type="button"
+                      className="mg-go"
+                      onClick={() => (setup.configured ? start() : setLobby(true))}
+                    >
+                      {t("trainingMiniGolf.setup.start")}
+                    </button>
+                  </div>
+                </section>
+                <div className="mg3-tour">
+                  <button
+                    type="button"
+                    className="mg-icon"
+                    aria-label={t("trainingMiniGolf3d.previous")}
+                    onClick={() =>
+                      setPreview((n) => (n + courses.length - 1) % courses.length)
+                    }
+                  >
+                    <ChevronLeft aria-hidden />
+                  </button>
+                  <div aria-live="polite">
+                    <span>
+                      {tour === "adventure"
+                        ? t("trainingMiniGolf.world." + courses[preview].world)
+                        : t("trainingMiniGolf3d.preview", { number: preview + 1 })}{" "}
+                      · {t("trainingMiniGolf3d.par", { count: courses[preview].par })}
+                    </span>
+                    <strong>
+                      {t("trainingMiniGolf3d.course." + courses[preview].name)}
+                    </strong>
+                  </div>
+                  <button
+                    type="button"
+                    className="mg-icon"
+                    aria-label={t("trainingMiniGolf3d.next")}
+                    onClick={() => setPreview((n) => (n + 1) % courses.length)}
+                  >
+                    <ChevronRight aria-hidden />
+                  </button>
                 </div>
-                <h2 aria-live="polite">{title(tour)}</h2>
-                <p>
-                  <span>
-                    <Flag size={17} fill="currentColor" aria-hidden />
-                    {t("trainingMiniGolf.holes", { count: courses.length })}
-                  </span>
-                  <span>
-                    <Users size={19} aria-hidden />
-                    {t("trainingMiniGolf3d.setup.count")}
-                  </span>
-                </p>
-                <button
-                  type="button"
-                  className="mg-go"
-                  onClick={() => (setup.configured ? start() : setLobby(true))}
-                >
-                  {t("trainingMiniGolf.setup.start")}
-                </button>
-              </div>
-            </section>
-            <div className="mg3-tour">
-              <button
-                type="button"
-                className="mg-icon"
-                aria-label={t("trainingMiniGolf3d.previous")}
-                onClick={() => setPreview((n) => (n + courses.length - 1) % courses.length)}
-              >
-                <ChevronLeft aria-hidden />
-              </button>
-              <div aria-live="polite">
-                <span>
-                  {tour === "adventure"
-                    ? t("trainingMiniGolf.world." + courses[preview].world)
-                    : t("trainingMiniGolf3d.preview", { number: preview + 1 })}{" "}
-                  · {t("trainingMiniGolf3d.par", { count: courses[preview].par })}
-                </span>
-                <strong>{t("trainingMiniGolf3d.course." + courses[preview].name)}</strong>
-              </div>
-              <button
-                type="button"
-                className="mg-icon"
-                aria-label={t("trainingMiniGolf3d.next")}
-                onClick={() => setPreview((n) => (n + 1) % courses.length)}
-              >
-                <ChevronRight aria-hidden />
-              </button>
-            </div>
-            <div className="mg-brand">
-              <Logo />
-            </div>
+                <div className="mg-brand">
+                  <Logo />
+                </div>
+              </>
+            )}
           </>
         )}
-        {status === "loading" && (
+        {playing && status === "loading" && (
           <div className="mg3-loading" role="status">
             {t("trainingMiniGolf3d.loading")}
           </div>
@@ -295,11 +336,13 @@ export default function TrainingMiniGolf3D() {
             setup={setup}
             onClose={() => setLobby(false)}
             onStart={start}
-            onFullscreen={!isTV && document.fullscreenEnabled && !fullscreen ? toggle : undefined}
+            onFullscreen={
+              !isTV && document.fullscreenEnabled && !fullscreen ? toggle : undefined
+            }
           />
         )}
         {rules && <Rules onClose={() => setRules(false)} />}
-        {status === "failed" && (
+        {playing && status === "failed" && (
           <div className="mg-dimmer">
             <section className="mg-panel" role="alert">
               <h2>{t("trainingMiniGolf3d.graphics")}</h2>

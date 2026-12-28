@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useReducer, useState } from "react";
+import { isTV } from "@/tv";
+import type { RollRequest, RollResult } from "./roll.worker";
+import { useRef, useEffect, useMemo, useReducer, useState } from "react";
 import { setManualOverride, useBoard, useBoardState } from "@/features/scoring/useBoard";
 import useMatchScreen from "../useMatchScreen";
 import type { PartyPlayer } from "../usePartyPlayers";
@@ -30,7 +32,28 @@ export default function useBowling(players: PartyPlayer[], lanes: Lane[], paused
   const queued = !!pending.length;
   const lane = laneOf(game);
   const mask = rackOf(frameOf(game));
-  const guide = useMemo(() => suggest(lane, mask), [lane, mask]);
+  const guide = useMemo(() => state.guide ?? suggest(lane, mask), [state.guide, lane, mask]);
+  const worker = useRef<Worker | null>(null);
+  const request = useRef(0);
+
+  useEffect(() => {
+    if (!isTV || typeof Worker === "undefined") return;
+    try {
+      const current = new Worker(new URL("./roll.worker.ts", import.meta.url), { type: "module" });
+      worker.current = current;
+      current.onerror = () => {
+        worker.current = null;
+        current.terminate();
+      };
+      return () => {
+        current.terminate();
+        worker.current = null;
+      };
+    } catch {
+      // WebViews that prohibit workers still use the same synchronous solver.
+      worker.current = null;
+    }
+  }, []);
   useMatchScreen(!game.complete);
 
   const board = useBoardState();
@@ -51,9 +74,44 @@ export default function useBowling(players: PartyPlayer[], lanes: Lane[], paused
     else if (!automatic || bot || game.complete) setOccupied(true);
   }, [automatic, bot, game.complete, physical]);
 
+  // Key the job to the head of the queue, not its length. A second dart
+  // or takeout received while calculating must not restart the first shot.
+  const input = pending[0];
   useEffect(() => {
-    if (!paused && !play && queued && !missing) dispatch({ type: "process" });
-  }, [paused, play, pending, queued, missing]);
+    if (paused || play || !input || missing) return;
+    const current = worker.current;
+    if (!current || typeof input === "string" || done) {
+      dispatch({ type: "process" });
+      return;
+    }
+    const id = ++request.current;
+    let active = true;
+    function finish() {
+      if (!active) return false;
+      active = false;
+      clearTimeout(timeout);
+      current.onmessage = current.onerror = current.onmessageerror = null;
+      return true;
+    }
+    function fallback() {
+      if (!finish()) return;
+      current.terminate();
+      worker.current = null;
+      dispatch({ type: "process" });
+    }
+    const timeout = window.setTimeout(fallback, 2500);
+    current.onmessage = ({ data }: MessageEvent<RollResult>) => {
+      if (id !== data.id || !finish()) return;
+      dispatch({ type: "process", prepared: { game, shot: input, flight: data.flight, guide: data.guide } });
+    };
+    current.onerror = current.onmessageerror = fallback;
+    try {
+      current.postMessage({ id, lane, mask, shot: input } satisfies RollRequest);
+    } catch {
+      fallback();
+    }
+    return () => { finish(); };
+  }, [paused, play, input, missing, done, game, lane, mask]);
 
   // A throw already rolling finishes behind a dialog. Later inputs wait for
   // its dismissal. This keeps the audio, camera and the real board in sync.

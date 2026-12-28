@@ -192,8 +192,10 @@ export function mountBowling(
     const changed = dirty || view !== seen;
     const elapsed = now - last;
     if (!changed && reduced) return;
+    if (pacing && view.mode === "play" && view.play &&
+        (seen?.mode !== "play" || view.play !== seen.play)) pacing.beginShot();
     if (
-      pacing ? !pacing.due(now, !rolling, changed) : !changed && !rolling && elapsed < 31
+      pacing ? !pacing.due(now, view.mode === "menu", changed) : !changed && !rolling && elapsed < 31
     )
       return;
     try {
@@ -216,7 +218,7 @@ export function mountBowling(
       world3d.update(view, w, h, clock, dt, now, reduced);
       world3d.shadow.needsUpdate = !!(changed || rolling);
       renderer.render(world3d.scene, world3d.camera);
-      if (pacing) dirty = pacing.adapt(!rolling);
+      if (pacing) dirty = pacing.adapt(view.mode === "menu");
       else if (rolling && !reduced && !changed && elapsed < 180) {
         slow = Math.max(0, slow + (elapsed > 31 ? 1 : -1));
         if (slow >= 20 && scale > 0.72) {
@@ -244,7 +246,9 @@ export function mountBowling(
         return;
       }
       initialised = true;
-      renderer.shadowMap.enabled = true;
+      // The TV uses the moving contact shadows from action.ts. A second
+      // depth pass for the entire lane misses the 50 Hz display deadline.
+      renderer.shadowMap.enabled = !isTV;
       renderer.shadowMap.type = isTV ? BasicShadowMap : PCFShadowMap;
       canvas.dataset.renderer =
         "backend" in renderer && "isWebGPUBackend" in renderer.backend ? "webgpu" : "webgl2";

@@ -285,3 +285,21 @@ describe("Darts and pin physics", () => {
     expect(Math.abs(weak.x)).toBeGreaterThan(Math.abs(strong.x));
   });
 });
+
+it("applies a prepared roll once and keeps later throws and takeout in order", () => {
+  const game = start(2);
+  const queued = [miss, shot, "clear" as const].reduce(
+    (state, input) => reduceSession(state, { type: "receive", input }), session(game),
+  );
+  const flight = simulate(lanes[0], miss, fullRack);
+  const prepared = { game, shot: miss, flight, guide: suggest(lanes[0], fullRack) };
+  const process = { type: "process" as const, prepared };
+  const result = reduceSession(queued, process);
+  expect(result.play).toEqual(reduceSession(queued, { type: "process" }).play);
+  expect(result.pending).toEqual([shot, "clear"]);
+  expect(reduceSession(result, process)).toBe(result);
+  const settled = reduceSession(result, { type: "settle", play: result.play! });
+  expect(reduceSession(settled, process)).toBe(settled);
+  const restarted = { ...queued, game: start(2) };
+  expect(reduceSession(restarted, process)).toBe(restarted);
+});

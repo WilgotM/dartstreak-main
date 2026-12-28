@@ -24,11 +24,20 @@ const ry = (a: number) => new Quaternion().setFromAxisAngle(v(0, 1, 0), a);
 
 const candy = ["#fc508d", "#34e8cd", "#ffb835", "#ab63ee", "#ff824e"];
 
-function atmosphere(scene: Scene, h: SkyHole) {
+export function atmosphere(scene: Scene, h: SkyHole) {
   const [top, sky, horizon, low] = {
     candy: ["#8364ff", "#fb9fcf", "#ffdbbb", "#ff92bd"],
     desert: ["#218dd3", "#74d6f5", "#ffdfa1", "#e78950"],
     neon: ["#0c0937", "#431685", "#f24db3", "#251151"],
+    jurassic: h.table
+      ? ["#702460", "#ed5648", "#ffbe65", "#9c3541"]
+      : ["#007dc4", "#53dbe7", "#fff6bd", "#66c98b"],
+    carnival:
+      h.name === "haunt"
+        ? ["#171438", "#543385", "#eb89ab", "#291448"]
+        : ["#353186", "#dc608e", "#ffcb87", "#783874"],
+    toybox: ["#519fe4", "#b5ebff", "#fff0bb", "#df8756"],
+    pirate: ["#147ce0", "#4bdafa", "#fff1c7", "#0eafbf"],
     sky: ["", "", "", ""],
   }[h.world].map((c) => new Color(c));
   const dome = new SphereGeometry(150, 48, 64),

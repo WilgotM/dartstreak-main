@@ -17,12 +17,12 @@ import {
 } from "three/webgpu";
 import { clamp } from "../miniGolf/courses";
 import { closestSection, radius, up, type SkyHole } from "./courses";
-import { paint, randomSource, tau, v } from "./art";
+import { type GolfTextures, randomSource, tau, v } from "./art";
 import type { RoundView, View } from "./camera";
 import { simulate } from "./physics";
 
-function dimples() {
-  return paint(512, (ctx) => {
+function dimples(textures: GolfTextures) {
+  return textures.paint("dimples", 512, (ctx) => {
     ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, 512, 512);
     for (let j = 0; j < 17; j++) {
@@ -117,6 +117,7 @@ function confetti(group: Group, pin: Vector3) {
   });
   group.add(shapes);
   const m = new Matrix4(),
+    rotation = new Matrix4(),
     point = v();
   return (t: number) => {
     shapes.visible = t > 0 && t < 1;
@@ -125,7 +126,7 @@ function confetti(group: Group, pin: Vector3) {
       point.copy(pin).addScaledVector(speed, t);
       point.y -= 7 * t * t;
       m.makeRotationX(i + t * 9)
-        .multiply(new Matrix4().makeRotationZ(i * t))
+        .multiply(rotation.makeRotationZ(i * t))
         .setPosition(point);
       shapes.setMatrixAt(i, m);
     });
@@ -133,15 +134,15 @@ function confetti(group: Group, pin: Vector3) {
   };
 }
 
-export function golfBall(hole: SkyHole, group: Group) {
-  const material = new MeshStandardMaterial({ map: dimples(), roughness: 0.29 });
+export function golfBall(hole: SkyHole, group: Group, textures: GolfTextures) {
+  const material = new MeshStandardMaterial({ map: dimples(textures), roughness: 0.29 });
   const geo = new SphereGeometry(radius, 36, 24);
   const ball = new Mesh(geo, material);
   const halo = new Mesh(
     new RingGeometry(0.29, 0.35, 44),
     new MeshBasicMaterial({ color: "#fff570" }),
   );
-  const shade = paint(64, (ctx) => {
+  const shade = textures.paint("shade", 64, (ctx) => {
     const grad = ctx.createRadialGradient(32, 32, 3, 32, 32, 32);
     grad.addColorStop(0, "#102510da");
     grad.addColorStop(1, "#10251000");

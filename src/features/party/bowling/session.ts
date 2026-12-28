@@ -28,11 +28,12 @@ interface Session {
   last: Play | null;
   revealed: boolean;
   pending: Input[];
+  guide?: Shot;
 }
 
 type Action =
   | { type: "receive"; input: Input }
-  | { type: "process" }
+  | { type: "process"; prepared?: { game: Game; shot: Shot; flight: Flight; guide: Shot } }
   | { type: "reveal" | "settle"; play: Play }
   | { type: "replay" | "undo" }
   | { type: "fill"; shot: Shot }
@@ -58,20 +59,26 @@ export function reduceSession(state: Session, action: Action): Session {
     case "process": {
       if (play || !pending.length || needsEntry(state)) return state;
       const [input, ...rest] = pending;
+      const prepared = action.prepared;
+      if (prepared && (game !== prepared.game || input !== prepared.shot)) return state;
       if (input === "clear") {
         const next = takeout(game);
         return {
           ...state,
           game: next,
+          guide: next === game ? state.guide : undefined,
           pending: next.complete || playerOf(next).botLevelId ? [] : rest,
         };
       }
       if (visitOver(game) || input === "unread") return { ...state, pending: rest };
       const frame = frameOf(game);
-      const flight = simulate(laneOf(game), input, rackOf(frame));
+      const flight = prepared?.flight ?? simulate(laneOf(game), input, rackOf(frame));
       const roll = makeRoll(frame, input, flight.after);
       const clip = { flight, roll, start: game, replay: false };
-      return { game: bowl(game, roll), play: clip, last: clip, pending: rest, revealed: false };
+      return {
+        game: bowl(game, roll), play: clip, last: clip, pending: rest,
+        revealed: false, guide: prepared?.guide,
+      };
     }
     case "reveal":
       return play === action.play ? { ...state, revealed: true } : state;
@@ -86,9 +93,9 @@ export function reduceSession(state: Session, action: Action): Session {
         ? { ...state, pending: [action.shot, ...pending.slice(1)] }
         : state;
     case "edit":
-      return { ...state, game: edit(game, action.index, action.shot), last: null };
+      return { ...state, guide: undefined, game: edit(game, action.index, action.shot), last: null };
     case "undo":
-      return { ...state, game: undo(game), last: null };
+      return { ...state, guide: undefined, game: undo(game), last: null };
   }
 }
 

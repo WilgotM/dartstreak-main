@@ -11,7 +11,6 @@ import {
   takeout,
   total,
   visitLimit,
-  visitOver,
   type Game,
   type Hole,
 } from "./game";
@@ -198,7 +197,7 @@ export function Scoreboard({
         <ol aria-label={t("trainingMiniGolf.scorecard")}>
           {game.players.map((p, i) => {
             const active = i === game.current;
-            const finished = finishedHole(p, game.hole) && (!active || !play);
+            const finished = finishedHole(p, game) && (!active || !play);
             const n = p.scores[game.hole];
             const remaining = visitLimit - game.darts.length;
             return (
@@ -231,19 +230,10 @@ export function Scoreboard({
                         <Check size={16} aria-hidden />
                         {t("trainingMiniGolf.strokes", { count: n })}
                       </>
-                    ) : active &&
-                      !play &&
-                      !waiting &&
-                      !problem &&
-                      !missing &&
-                      !visitOver(game) ? (
-                      t(
-                        p.botLevelId
-                          ? "trainingDartbot.throwing"
-                          : "trainingMiniGolf.yourTurn",
-                      )
+                    ) : active ? (
+                      t("trainingMiniGolf.strokes", { count: n })
                     ) : (
-                      t("trainingMiniGolf.shots", { count: n, max: strokeLimit })
+                      t("trainingMiniGolf.shots", { count: n, max: strokeLimit(courseOf(game)) })
                     )}
                   </span>
                 </button>
@@ -302,7 +292,7 @@ export function Feedback({
     return () => timers.forEach(clearTimeout);
   }, [flight, speed]);
   const sunk = flight.sunk && ended;
-  const limit = n === strokeLimit && ended && !sunk;
+  const limit = n === strokeLimit(courseOf(game)) && ended && !sunk;
   return (
     <div
       className="mg-call mg-feedback"
@@ -314,7 +304,7 @@ export function Feedback({
         {sunk
           ? t(n === 1 ? "trainingMiniGolf.ace" : "trainingMiniGolf.sunk")
           : limit
-            ? t("trainingMiniGolf.limit")
+            ? t("trainingMiniGolf.limit", { count: n })
             : !stroke.power
               ? t("trainingMiniGolf.miss")
               : ended && flight.lost

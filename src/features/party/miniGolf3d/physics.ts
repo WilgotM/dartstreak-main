@@ -14,6 +14,7 @@ import {
   type SkyHole,
 } from "./courses";
 import { assistedLaunch, shotScale } from "./aim";
+import { ridePoint } from "./rides";
 import { contacts } from "./collisions";
 
 export interface SkyFlight extends Flight {
@@ -71,12 +72,12 @@ export function simulate(
     boosted = false,
     lastKick = -1,
     overCup = false;
-  function hit(kind: Impact["kind"]) {
+  function hit(kind: Impact["kind"], feature?: number) {
     if (!record) return;
     const at = elapsed * 1000;
     const last = impacts.at(-1);
     if (last?.kind === kind && at - last.at < 85) return;
-    impacts.push({ kind, at, x: p.x, y: p.y });
+    impacts.push({ kind, at, x: p.x, y: p.y, feature });
   }
   function bounce(normal: Vector3, elasticity: number) {
     const closing = -velocity.dot(normal);
@@ -84,15 +85,18 @@ export function simulate(
     return closing;
   }
 
-  for (let step = 1; step <= 3000; step++) {
+  simulation: for (let step = 1; step <= 3000; step++) {
     elapsed = step * dt;
     velocity.y -= gravity * dt;
     p.addScaledVector(velocity, dt);
     if (p.y < hole.floor) break;
     for (const m of hole.movers) {
       moverAt(m, elapsed, centre);
-      if (p.y + radius < centre.y || p.y > centre.y + 1.4 + radius) continue;
-      n.subVectors(p, centre).setY(0);
+      n.subVectors(p, centre);
+      if (m.kind !== "shot") {
+        if (p.y + radius < centre.y || p.y > centre.y + 1.4 + radius) continue;
+        n.y = 0;
+      }
       const distance = n.length();
       if (distance >= radius + m.radius) continue;
       if (distance < 1e-6) n.set(0, 0, -1);
@@ -184,7 +188,45 @@ export function simulate(
         if (distance > pad.radius || Math.abs(pad.origin.y - p.y) > 0.6) continue;
         const first = !activated.has(index);
         if (first) activated.add(index);
-        if (pad.kind === "sand") {
+        if (pad.ride && first && velocity.dot(s.forward) > 0) {
+          // Carry a captured ball along the same spline as the animated prop.
+          // Keep the 240 Hz clock and 60 Hz replay grid aligned on release.
+          const ride = pad.ride,
+            ticks = Math.round(ride.seconds / dt);
+          hit(
+            ride.kind === "cannonball"
+              ? "cannon"
+              : ride.kind === "train"
+                ? "train"
+                : ride.kind === "domino"
+                  ? "domino"
+                  : "vortex",
+            index,
+          );
+          if (record) {
+            for (let i = 4 - (step % 4); i <= ticks; i += 4) {
+              const u = i / ticks;
+              const point = ridePoint(ride, u, new Vector3());
+              if (u < 0.11) point.lerp(p, 1 - u / 0.11);
+              frames.push(point);
+            }
+          }
+          step += ticks;
+          const offset = p.x - pad.origin.x;
+          p.copy(ride.path.at(-1));
+          velocity.copy(ride.exit);
+          // Keep the player's entry line on release. A glancing grab
+          // still completes the ride, but needs a more considered putt.
+          const deflection = offset / pad.radius;
+          velocity.applyAxisAngle(up, deflection * 0.33);
+          velocity.multiplyScalar(1 - 0.17 * deflection ** 2);
+          support.copy(p);
+          still = stationary = air = 0;
+          continue simulation;
+        } else if (pad.kind === "spring" && first && velocity.dot(s.forward) > 0) {
+          velocity.set(-p.x * 0.61, 8.4, -12);
+          hit(hole.name === "striker" ? "bell" : "sling", index);
+        } else if (pad.kind === "sand") {
           if (first) hit("sand");
           velocity.multiplyScalar(Math.exp(-dt * 1.35));
         } else if (pad.kind === "magnet" || pad.kind === "twister") {
@@ -196,8 +238,23 @@ export function simulate(
             velocity.addScaledVector(s.forward, 5 * dt);
           }
           velocity.addScaledVector(relative, dt * strength * 22).clampLength(0, 20);
-        } else if (first && velocity.dot(s.forward) > 0) {
-          if (pad.kind === "soda") {
+        } else if (!pad.ride && first && velocity.dot(s.forward) > 0) {
+          if (pad.kind === "cannon" || pad.kind === "chest" || pad.kind === "surge") {
+            // Solve the ballistic arc to the landing zone, preserving some of
+            // the entry offset. Side shots can still bypass the launcher.
+            const chest = pad.kind === "chest";
+            const surf = pad.kind === "surge";
+            const flight = surf ? 1.03 : chest ? 1.65 : 1.52;
+            const x = chest ? -14 : surf ? p.x * 0.53 : 0;
+            const y = chest ? -3.8 : surf ? -1.5 : hole.table ? -2.9 : -2.2;
+            const z = chest ? -4 : surf ? -16.3 : hole.table ? -31 : -22;
+            velocity.set(
+              (x - p.x) / flight,
+              (y + radius - p.y) / flight + (gravity * flight) / 2,
+              (z - p.z) / flight,
+            );
+            hit(chest ? "vortex" : surf ? "sling" : "cannon");
+          } else if (pad.kind === "soda") {
             velocity.z = Math.min(-12, velocity.z);
             velocity.x = velocity.x * 0.58 - p.x * 0.7;
             velocity.y = 8.7;

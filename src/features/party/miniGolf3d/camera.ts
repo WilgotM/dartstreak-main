@@ -31,6 +31,25 @@ function preview(hole: SkyHole, aspect: number, time: number) {
   const wide = aspect > 1.15;
   const centre =
     {
+      valley: v(-3, 4.7, -9),
+      eggs: v(6, 1, -10),
+      fossils: v(-7, -0.5, -11),
+      rex: v(-6, 1.48, -12),
+      extinction: v(0, 2.1, -19),
+      blocktown: v(-5, 2, -10),
+      railway: v(8, 1.3, -13),
+      turbo: v(3, 3, -11),
+      domino: v(-2, 1, -16),
+      carousel: v(0, 2, -10),
+      striker: v(-2, 1, -11),
+      haunt: v(2, 1, -10),
+      coaster: v(2, 3, -12),
+      circus: v(0, 2, -18),
+      arcade: v(0, 0, -18),
+      cove: v(0, 1.75, -11),
+      treasure: v(-6, 0, -12),
+      kraken: v(-5, 1.45, -13),
+      wreck: v(1, 1, -11),
       mill: v(0, 2.7, -9.5),
       leap: v(0, 0.6, -11.2),
       loop: v(2.15, 2.75, -11),
@@ -40,6 +59,23 @@ function preview(hole: SkyHole, aspect: number, time: number) {
     hole.route[Math.floor(hole.route.length * 0.43)].centre.clone().add(v(0, 0.7));
   const heading =
     ({
+      valley: 0.42,
+      eggs: -0.24,
+      fossils: -0.55,
+      rex: 0.41,
+      extinction: -0.22,
+      blocktown: 0.55,
+      railway: -1.04,
+      turbo: -0.71,
+      domino: 0.69,
+      carousel: -0.52,
+      striker: 0.51,
+      haunt: -0.48,
+      coaster: -0.75,
+      circus: 0.38,
+      arcade: -0.55,
+      treasure: -0.35,
+      kraken: 0.53,
       mill: -0.48,
       leap: -0.66,
       loop: -0.95,
@@ -48,7 +84,19 @@ function preview(hole: SkyHole, aspect: number, time: number) {
     }[hole.name] ?? (hole.heading > 0 ? -0.8 : 0.8)) +
     0.075 * Math.sin(time * 0.13);
   const size =
-    hole.name === "spiral" ? 27 : hole.table ? 26 : hole.world === "sky" ? 19 : 22;
+    hole.world === "jurassic" || hole.world === "carnival"
+      ? hole.table
+        ? 35
+        : 26
+      : hole.name === "railway"
+        ? 28
+        : hole.name === "spiral"
+          ? 27
+          : hole.table
+            ? 26
+            : hole.world === "sky"
+              ? 19
+              : 22;
   const distance = size * (wide ? 0.88 : Math.max(1.05, 0.87 / aspect));
   const eye = centre
     .clone()
@@ -162,7 +210,9 @@ function follow(view: RoundView, p: Vector3, aspect: number, ahead: Vector3) {
     target.lerp(p.clone().lerp(ahead, 0.68), ease(p.distanceTo(start) / 4));
   }
   const loop =
-    h.name === "loop" ? ease((section.s - 3) / 8) * ease((42 - section.s) / 8) : 0;
+    h.name === "loop" || h.name === "turbo" || h.name === "coaster"
+      ? ease((section.s - 3) / 8) * ease((42 - section.s) / 8)
+      : 0;
   if (loop) target.lerp(v(2.3, 3.25, -11), 0.7 * loop);
   const spiral =
     h.name === "spiral" ? ease((section.s - 3) / 6) * ease((remaining - 6) / 6) : 0;
@@ -245,7 +295,10 @@ function flyover(h: SkyHole, aspect: number, t: number): Pose {
     .lerp(h.path[0], ease(1 - t * 6))
     .lerp(h.cup, ease(6 * t - 5));
   target.y += 0.65;
-  const loop = h.name === "loop" ? ease((distance - 4) / 8) * ease((43 - distance) / 9) : 0;
+  const loop =
+    h.name === "loop" || h.name === "turbo" || h.name === "coaster"
+      ? ease((distance - 4) / 8) * ease((43 - distance) / 9)
+      : 0;
   if (loop) target.lerp(v(2.3, 3.3, -11), loop * 0.72);
   const spiral =
     h.name === "spiral" ? ease((distance - 4) / 7) * ease((end - distance) / 8) : 0;

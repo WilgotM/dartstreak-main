@@ -21,17 +21,25 @@ import {
   type Section,
   type SkyHole,
 } from "./courses";
-import { Batch, paint, randomSource, Ribbon, tau, v } from "./art";
+import { duck, paddle } from "./toys";
+import { egg } from "./dinosaurs";
+import { keg, flipper } from "./piracy";
+import { Batch, type GolfTextures, randomSource, Ribbon, tau, v } from "./art";
 
-function grassTexture(world: SkyHole["world"]) {
+function grassTexture(textures: GolfTextures, world: SkyHole["world"] | "turbo") {
   const [a, b] = {
     sky: ["#70c941", "#8cd949"],
     candy: ["#36ccaf", "#5edcbc"],
     desert: ["#ffcb71", "#ffe094"],
+    jurassic: ["#89c739", "#addb4a"],
+    carnival: ["#21b7a2", "#38cfb2"],
+    toybox: ["#55c4ef", "#70daf4"],
+    turbo: ["#ff9023", "#ffa62f"],
+    pirate: ["#36bc83", "#61d28b"],
     neon: ["#323677", "#41498d"],
   }[world];
   const rand = randomSource(182);
-  return paint(512, (ctx) => {
+  return textures.paint(world, 512, (ctx) => {
     ctx.fillStyle = a;
     ctx.fillRect(0, 0, 512, 512);
     ctx.fillStyle = b;
@@ -44,29 +52,34 @@ function grassTexture(world: SkyHole["world"]) {
         for (let j = 0; j < 512; j += 128) ctx.strokeRect(i, j, 128, 128);
       return;
     }
-    for (let i = 0; i < 43000; i++) {
-      const x = rand() * 512,
-        y = rand() * 512;
-      ctx.fillStyle = rand() > 0.46 ? "#efff9035" : "#12663a21";
-      ctx.fillRect(x, y, 0.65 + rand() * 1.3, 1 + rand() * 3);
-    }
-    for (let i = 0; i < 600; i++) {
-      const x = rand() * 512,
-        y = rand() * 512;
-      ctx.strokeStyle = i % 2 ? "#29732d38" : "#faff7a38";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + 2, y + 3);
-      ctx.lineTo(x + 3, y - 1);
-      ctx.stroke();
-    }
+    // The fibres are identical in all daylight worlds. Composite the
+    // transparent layer once per palette instead of replaying 43k draws.
+    const grain = textures.paint("grain", 512, (ctx) => {
+      for (let i = 0; i < 43000; i++) {
+        const x = rand() * 512,
+          y = rand() * 512;
+        ctx.fillStyle = rand() > 0.46 ? "#efff9035" : "#12663a21";
+        ctx.fillRect(x, y, 0.65 + rand() * 1.3, 1 + rand() * 3);
+      }
+      for (let i = 0; i < 600; i++) {
+        const x = rand() * 512,
+          y = rand() * 512;
+        ctx.strokeStyle = i % 2 ? "#29732d38" : "#faff7a38";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 2, y + 3);
+        ctx.lineTo(x + 3, y - 1);
+        ctx.stroke();
+      }
+    });
+    ctx.drawImage(grain.image, 0, 0);
   });
 }
 
-function woodTexture() {
+function woodTexture(textures: GolfTextures) {
   const rand = randomSource(43);
-  return paint(256, (ctx) => {
+  return textures.paint("wood", 256, (ctx) => {
     ctx.fillStyle = "#ffca94";
     ctx.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 68; i++) {
@@ -89,7 +102,7 @@ function woodTexture() {
   });
 }
 
-function surface(hole: SkyHole, group: Group, detail: Batch) {
+function surface(textures: GolfTextures, hole: SkyHole, group: Group, detail: Batch) {
   const turf = new Ribbon(),
     timber = new Ribbon(),
     trim = new Ribbon();
@@ -97,6 +110,10 @@ function surface(hole: SkyHole, group: Group, detail: Batch) {
     candy: ["#e53676", "#fff9dd", "#fb579c"],
     desert: ["#90452a", "#ffd276", "#e78746"],
     neon: ["#452589", "#36e6ff", "#ec3ca2"],
+    jurassic: ["#71382c", "#ffe569", "#c66d28"],
+    carnival: ["#982356", "#ffde65", "#fc3951"],
+    toybox: ["#273e9b", "#fff492", "#f8512b"],
+    pirate: ["#773b2e", "#ffcb56", "#c25f32"],
     sky: null,
   }[hole.world];
   const beams = [
@@ -174,14 +191,24 @@ function surface(hole: SkyHole, group: Group, detail: Batch) {
     turf.start();
     timber.start();
     const across = Array.from({ length: 63 }, (_, i) => (i - 31) / 32);
-    for (const s of sections) {
+    // Only the putting bowl needs dense transverse samples. The rest of
+    // the plank is planar across its width. Duplicate the join once to
+    // keep the two indexed ribbons independent and their UVs continuous.
+    const sparse = ["pirate", "jurassic", "toybox", "carnival"].includes(hole.world);
+    const transition =
+      sparse && strip === hole.strips.at(-1)
+        ? sections.findIndex((s) => s.s >= hole.route.at(-1).s - 6)
+        : -1;
+    let dense = !sparse || transition === 0;
+    for (let i = 0; i < sections.length; i++) {
+      const s = sections[i];
       const w = s.width;
       const shade = s.surface === "loop" ? "#dcffcf" : "#ffffff";
       for (const x of [
         -w,
         -w + 0.13,
         -w + 0.35,
-        ...across.map((f) => f * (w - 0.35)),
+        ...(dense ? across.map((f) => f * (w - 0.35)) : [0]),
         w - 0.35,
         w - 0.13,
         w,
@@ -199,6 +226,12 @@ function surface(hole: SkyHole, group: Group, detail: Batch) {
         );
       }
       turf.next();
+      if (!dense && i === transition) {
+        turf.start();
+        dense = true;
+        i--;
+        continue;
+      }
       const base = s.centre.distanceTo(hole.cup) < 3 ? -0.82 : -0.21;
       timber.pair(at(s, w, base), at(s, -w, base), s.s / 0.8, "#a26548");
     }
@@ -227,21 +260,23 @@ function surface(hole: SkyHole, group: Group, detail: Batch) {
     }
   }
 
-  const material = (map: ReturnType<typeof paint>) =>
+  const material = (map: ReturnType<GolfTextures["paint"]>) =>
     new MeshLambertMaterial({
       map,
       side: DoubleSide,
       vertexColors: true,
     });
   group.add(
-    turf.mesh(material(grassTexture(hole.world))),
-    timber.mesh(material(woodTexture())),
+    turf.mesh(
+      material(grassTexture(textures, hole.name === "turbo" ? "turbo" : hole.world)),
+    ),
+    timber.mesh(material(woodTexture(textures))),
     trim.mesh(),
   );
 }
 
-function boost(group: Group) {
-  const arrows = paint(256, (ctx) => {
+function boost(group: Group, textures: GolfTextures) {
+  const arrows = textures.paint("arrows", 256, (ctx) => {
     ctx.fillStyle = "#176478";
     ctx.fillRect(0, 0, 256, 256);
     ctx.fillStyle = "#26c9b3";
@@ -318,13 +353,19 @@ function flag(hole: SkyHole, group: Group, detail: Batch) {
   return update;
 }
 
-export function fairway(hole: SkyHole, group: Group, bridge: Group) {
+export function fairway(
+  hole: SkyHole,
+  group: Group,
+  bridge: Group,
+  textures: GolfTextures,
+) {
   const detail = new Batch();
   if (hole.name === "spiral") {
     const sections = hole.route;
     const seam = sections.findIndex((s) => s.s >= 23);
     const top = new Batch();
     surface(
+      textures,
       {
         ...hole,
         strips: [
@@ -336,6 +377,7 @@ export function fairway(hole: SkyHole, group: Group, bridge: Group) {
     );
     bridge.add(top.build());
     surface(
+      textures,
       {
         ...hole,
         strips: [{ sections: sections.slice(seam), startRail: false, endRail: true }],
@@ -343,12 +385,62 @@ export function fairway(hole: SkyHole, group: Group, bridge: Group) {
       group,
       detail,
     );
-  } else surface(hole, group, detail);
+  } else surface(textures, hole, group, detail);
   const animate = obstacles(hole, group, detail);
   const wave = flag(hole, group, detail);
-  if (hole.route.some((s) => s.surface === "boost")) boost(group);
+  if (hole.route.some((s) => s.surface === "boost")) boost(group, textures);
   for (const { centre: p, radius: r, kind } of hole.posts) {
     if (kind === "pier") continue;
+    if (hole.world === "carnival") {
+      detail.add("cylinder", "#cc234d", p.clone().add(v(0, 0.42)), v(r, 0.8, r));
+      for (const y of [0.09, 0.76])
+        detail.add(
+          "cylinder",
+          "#ffcf46",
+          p.clone().add(v(0, y)),
+          v(r + 0.04, 0.14, r + 0.04),
+        );
+      detail.add(
+        "cylinder",
+        "#fff2c0",
+        p.clone().add(v(0, 0.84)),
+        v(r * 0.92, 0.05, r * 0.92),
+      );
+      const lug = (i: number) =>
+        p
+          .clone()
+          .add(
+            v(
+              r * Math.sin((tau * i) / 12),
+              i % 2 ? 0.13 : 0.74,
+              r * Math.cos((tau * i) / 12),
+            ),
+          );
+      for (let j = 0; j < 12; j++) detail.rod("#fff8cf", lug(j), lug(j + 1), 0.065, false);
+      for (let j = 0; j < 5; j++) {
+        const a = (tau * j) / 5;
+        detail.rod(
+          "#eb2850",
+          p.clone().add(v(0, 0.88)),
+          p.clone().add(v(0.62 * r * Math.sin(a), 0.88, 0.62 * r * Math.cos(a))),
+          0.15,
+          false,
+        );
+      }
+      continue;
+    }
+    if (hole.world === "toybox") {
+      duck(detail, r, p, -Math.sign(p.x));
+      continue;
+    }
+    if (hole.world === "jurassic") {
+      egg(detail, p.clone().add(v(0, 0.35)), r, p.x < 0 ? "#fa463c" : "#008c92");
+      continue;
+    }
+    if (hole.world === "pirate") {
+      keg(detail, p, r, true);
+      continue;
+    }
     if (hole.table || hole.world !== "sky") {
       const colour =
         hole.world === "desert"
@@ -430,7 +522,7 @@ function obstacles(hole: SkyHole, group: Group, detail: Batch) {
           next = hole.route[i + 2];
         const a = at(s, side * (s.width + 0.18), 0.53);
         const b = at(next, side * (next.width + 0.18), 0.53);
-        detail.rod("#522565", a, b, 0.145);
+        detail.rod(hole.world === "pirate" ? "#18445b" : "#522565", a, b, 0.145);
         detail.add(
           "orb",
           ["#fff9b4", "#ff4585", "#61ffff"][(i / 2) % 3],
@@ -462,7 +554,24 @@ function obstacles(hole: SkyHole, group: Group, detail: Batch) {
       batch.add("cylinder", colour, v(x, 0.23), v(0.23, 0.43, 0.23));
       batch.add("cylinder", "#ffce20", v(x, 0.46), v(0.17, 0.06, 0.17));
     }
-    const mesh = batch.build();
+    if (hole.world === "carnival") {
+      for (let i = 1; i < length * 3; i++)
+        batch.add(
+          "petal",
+          i % 2 ? "#ffd14b" : "#fc4677",
+          v(i / 3, 0.49),
+          v(0.095, 0.068, 0.095),
+        );
+      batch.add("orb", "#ffcf42", v(length, 0.24), v(0.29, 0.29, 0.29));
+    }
+    const mesh =
+      hole.world === "pirate"
+        ? flipper(length)
+        : hole.world === "jurassic"
+          ? tail(length)
+          : hole.world === "toybox"
+            ? paddle(length)
+            : batch.build();
     mesh.position.copy(arm.pivot);
     group.add(mesh);
     return (t: number) => {
@@ -470,4 +579,25 @@ function obstacles(hole: SkyHole, group: Group, detail: Batch) {
     };
   });
   return (t: number) => arms.forEach((update) => update(t));
+}
+
+function tail(length: number) {
+  const b = new Batch();
+  for (let i = 0; i < 13; i++) {
+    const u = i / 12;
+    b.add(
+      "petal",
+      i % 2 ? "#088b74" : "#18aa78",
+      v(length * u, 0.26),
+      v(0.41, 0.34 - u * 0.15, 0.38 - u * 0.19),
+    );
+    if (i % 2 === 0)
+      b.add(
+        "cone",
+        "#ffd446",
+        v(length * u, 0.71 - u * 0.23),
+        v(0.23 - u * 0.08, 0.52 - u * 0.2, 0.2),
+      );
+  }
+  return b.build();
 }
