@@ -1,6 +1,8 @@
+import { isTV } from "@/tv";
 import PracticeButton from "@/features/party/PracticeButton";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useTVBack } from "@/features/party/useTVBack";
 import { useTranslation } from "react-i18next";
 import {
   ChevronLeft,
@@ -71,6 +73,8 @@ export default function TrainingMiniGolf3D() {
   const [lobby, setLobby] = useState(false);
   const [rules, setRules] = useState(false);
   const [round, setRound] = useState(0);
+  const navigate = useNavigate();
+  useTVBack(!round && !lobby && !rules ? () => navigate("/training", { replace: true }) : null);
   const [tour, setTour] = useState<World | "adventure">("sky");
   const courses = tour === "adventure" ? adventure : tours[tour];
   const title = (key: typeof tour) =>
@@ -147,7 +151,7 @@ export default function TrainingMiniGolf3D() {
       >
         <CircleHelp aria-hidden />
       </button>
-      {document.fullscreenEnabled && (
+      {!isTV && document.fullscreenEnabled && (
         <button
           type="button"
           className="mg-icon"
@@ -291,7 +295,7 @@ export default function TrainingMiniGolf3D() {
             setup={setup}
             onClose={() => setLobby(false)}
             onStart={start}
-            onFullscreen={document.fullscreenEnabled && !fullscreen ? toggle : undefined}
+            onFullscreen={!isTV && document.fullscreenEnabled && !fullscreen ? toggle : undefined}
           />
         )}
         {rules && <Rules onClose={() => setRules(false)} />}

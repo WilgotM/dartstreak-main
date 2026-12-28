@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import PracticeButton from "@/features/party/PracticeButton";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
@@ -121,7 +122,7 @@ export default function TrainingBoardIsLava() {
       >
         <CircleHelp aria-hidden />
       </button>
-      {document.fullscreenEnabled && (
+      {!isTV && document.fullscreenEnabled && (
         <button
           type="button"
           className="lava-icon"
@@ -231,7 +232,7 @@ export default function TrainingBoardIsLava() {
             setup={setup}
             onClose={() => setLobby(false)}
             onStart={start}
-            onFullscreen={document.fullscreenEnabled && !fullscreen ? toggle : undefined}
+            onFullscreen={!isTV && document.fullscreenEnabled && !fullscreen ? toggle : undefined}
           />
         )}
         {rules && <Rules onClose={() => setRules(false)} />}

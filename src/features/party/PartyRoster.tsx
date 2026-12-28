@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { useTranslation } from "react-i18next";
 import { Maximize, Minus, Plus } from "lucide-react";
 import DartbotSetup from "@/components/training/DartbotSetup";
@@ -96,7 +97,7 @@ export default function PartyRoster({
           </button>
         )}
       </div>
-      {board.mode === "board" ? (
+      {isTV ? null : board.mode === "board" ? (
         <button
           type="button"
           className="roster-without"

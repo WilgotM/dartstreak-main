@@ -306,3 +306,42 @@ it("adds unique names in a TV lobby and opens the keyboard only on request", asy
   click("Spara");
   expect(loadPartyGroup().names).toEqual(["Åsa"]);
 });
+
+it("updates the TV shelf focus immediately and only previews the last rapid selection", () => {
+  tv.isTV = true;
+  vi.useFakeTimers();
+  try {
+    const { container } = render(<TrainingHub />, { wrapper: MemoryRouter });
+    const tiles = container.querySelectorAll<HTMLAnchorElement>(".game-link");
+    expect(tiles.length).toBe(9);
+    const title = () => container.querySelector(".tv-feature h2")?.textContent;
+    const initial = title();
+    act(() => tiles[2].focus());
+    act(() => tiles[7].focus());
+    expect(tiles[7].dataset.current).toBe("true");
+    expect(document.activeElement).toBe(tiles[7]);
+    expect(title()).toBe(initial);
+    act(() => vi.advanceTimersByTime(180));
+    expect(title()).toBe(tiles[7].querySelector("h2")?.textContent);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+it("takes Down to Save and Up back to the same TV player", () => {
+  tv.isTV = true;
+  savePartyGroup({ names: ["Alex", "Sam"], recent: ["Kim"] });
+  render(<PartyPlayerMenu />);
+  click("2 players");
+  const sam = screen.getByRole("button", { name: "Sam" });
+  const save = screen.getByRole("button", { name: "Save" });
+  sam.focus();
+  fireEvent.keyDown(sam, { key: "ArrowDown" });
+  expect(document.activeElement).toBe(save);
+  fireEvent.keyDown(save, { key: "ArrowUp" });
+  expect(document.activeElement).toBe(sam);
+  click("Alex");
+  click("Kim");
+  const order = document.querySelectorAll(".tv-order bdi");
+  expect(Array.from(order, (item) => item.textContent)).toEqual(["Sam", "Kim"]);
+});

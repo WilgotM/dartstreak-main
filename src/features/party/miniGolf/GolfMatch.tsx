@@ -1,3 +1,4 @@
+import { useTVBack } from "../useTVBack";
 import { isTV } from "@/tv";
 import { BoardControls } from "@/features/scoring/BoardControls";
 import { useState, type ReactNode } from "react";
@@ -55,6 +56,7 @@ export default function GolfMatch<H extends Hole>({
     game.hole + "-" + golfer.id,
     variant === "trainingMiniGolf3d",
   );
+  useTVBack(() => game.complete ? onMenu() : setOverlay("menu"));
   const onCard = () => setOverlay("card");
   const controls = (
     <>

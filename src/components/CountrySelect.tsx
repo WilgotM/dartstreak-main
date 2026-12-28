@@ -1,3 +1,5 @@
+import { isTV } from "@/tv";
+import { TVChoice } from "./TVChoice";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, ChevronDown } from "lucide-react";
@@ -32,6 +34,13 @@ export default function CountrySelect({
   const selectedCountry = useMemo(
     () => options.find((country) => country.code === value.toUpperCase()),
     [options, value],
+  );
+
+  if (isTV) return (
+    <TVChoice id={id} disabled={disabled} title={t("profile.selectCountry")}
+      value={value.toUpperCase()} onChange={onChange}
+      options={options.map(({ code, label }) => ({ value: code, label }))}
+    />
   );
 
   return (

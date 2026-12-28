@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { useRef, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { useTranslation } from "react-i18next";
@@ -28,10 +29,18 @@ export default function PartyPanel({
       }}
     >
       <Dialog.Portal>
-        <Dialog.Overlay className={prefix + "-dimmer"}>
+        <Dialog.Overlay data-party-panel={prefix} className={prefix + "-dimmer"}>
           <Dialog.Content
             className={prefix + "-panel " + className}
             aria-describedby={undefined}
+            onOpenAutoFocus={(event) => {
+              if (!isTV) return;
+              const panel = event.currentTarget as HTMLElement;
+              const cancel = panel.querySelector<HTMLButtonElement>(":scope > .ghost-pill:last-child");
+              if (!cancel || cancel.disabled) return;
+              event.preventDefault();
+              cancel.focus({ preventScroll: true });
+            }}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
               if (document.querySelector("." + prefix + "-panel")) return;

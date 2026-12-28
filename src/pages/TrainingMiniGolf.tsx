@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import PracticeButton from "@/features/party/PracticeButton";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -85,7 +86,7 @@ export default function TrainingMiniGolf() {
       ? "trainingTicTacToe.actions.exitFullscreen"
       : "trainingTicTacToe.actions.enterFullscreen",
   );
-  const screen = document.fullscreenEnabled && (
+  const screen = !isTV && document.fullscreenEnabled && (
     <button
       type="button"
       className="mg-icon"
@@ -218,7 +219,7 @@ export default function TrainingMiniGolf() {
             setup={setup}
             onClose={() => setLobby(false)}
             onStart={start}
-            onFullscreen={document.fullscreenEnabled && !fullscreen ? toggle : undefined}
+            onFullscreen={!isTV && document.fullscreenEnabled && !fullscreen ? toggle : undefined}
           />
         )}
         {rules && <Rules onClose={() => setRules(false)} />}

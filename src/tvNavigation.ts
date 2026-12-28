@@ -54,13 +54,28 @@ export function distance(from: DOMRect, to: DOMRect, key: string) {
         ? a.left + a.right - b.left - b.right
         : a.top + a.bottom - b.top - b.bottom,
     ) / 2;
-  if (across > 0 && gap < -4) return Infinity;
+  if (across >= 0 && gap < -4) return Infinity;
   return Math.max(0, gap) + Math.max(0, across) * 2 + offset * 0.15;
 }
 
 function focus(target: Target) {
   target.focus({ preventScroll: true });
-  target.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (target.matches(".game-link")) {
+    if (window.scrollY) window.scrollTo(0, 0);
+    return;
+  }
+  target.scrollIntoView({
+    behavior: "instant",
+    block: "nearest",
+    inline: "nearest",
+  });
+}
+
+// A single horizontal shelf. Up and Down leave it for adjacent menus.
+export function gameNeighbor(index: number, key: string, count: number) {
+  if (key === "ArrowLeft") return Math.max(0, index - 1);
+  if (key === "ArrowRight") return Math.min(count - 1, index + 1);
+  return null;
 }
 
 export function startTVNavigation() {
@@ -116,6 +131,18 @@ export function startTVNavigation() {
     const active = document.activeElement as Target | null;
     const key = event.key;
     if (
+      key === "Escape" &&
+      active?.closest(".titan-header, .game-heading, .game-hub > .text-action, .game-hub .site-footer") &&
+      scope() === document.body
+    ) {
+      const current = document.querySelector<Target>(".game-link[data-current=true]");
+      if (current) {
+        event.preventDefault();
+        focus(current);
+        return;
+      }
+    }
+    if (
       key === "Enter" &&
       active?.matches("input[type=checkbox],input[type=radio]")
     ) {
@@ -135,23 +162,59 @@ export function startTVNavigation() {
       return;
     event.preventDefault();
     const root = scope();
+    if (root === document.body && active?.matches(".game-list > a.game-link")) {
+      if (key === "ArrowUp") {
+        const players = document.querySelector<Target>(".game-heading .player-menu");
+        if (players) return focus(players);
+      }
+      const tiles = Array.from(active.parentElement!.children);
+      const next = gameNeighbor(tiles.indexOf(active), key, tiles.length);
+      if (next !== null) {
+        if (tiles[next] !== active) focus(tiles[next] as Target);
+        return;
+      }
+    }
+    if (root === document.body && active?.matches(".game-heading button") && !vertical) {
+      const sibling = document.querySelector<Target>(
+        key === "ArrowLeft" ? ".game-heading .board-menu" : ".game-heading .player-menu",
+      );
+      if (sibling && sibling !== active) focus(sibling);
+      return;
+    }
+    if (
+      vertical &&
+      root === document.body &&
+      active?.matches(
+        key === "ArrowDown"
+          ? ".game-heading button"
+          : ".game-hub > .text-action, .game-hub .site-footer a",
+      )
+    ) {
+      const current = document.querySelector<Target>(
+        ".game-link[data-current=true]",
+      );
+      if (current) return focus(current);
+    }
     if (!active || !root.contains(active) || !available(active))
       return recover();
     const from = active.getBoundingClientRect();
     let best = Infinity;
     let next: Target | undefined;
     for (const target of root.querySelectorAll<Target>(controls)) {
-      if (target === active || !available(target)) continue;
+      if (
+        target === active ||
+        target.matches(".game-link[data-current=false]") ||
+        !available(target)
+      )
+        continue;
       const score = distance(from, target.getBoundingClientRect(), key);
       if (score < best) {
         best = score;
         next = target;
       }
     }
-    if (next) {
-      focus(next);
-      if (next.matches(".game-link") && window.scrollY) window.scrollTo(0, 0);
-    } else if (vertical) {
+    if (next) focus(next);
+    else if (vertical) {
       // Let the remote read long rules and legal pages beyond their last link.
       let container = active.parentElement;
       while (

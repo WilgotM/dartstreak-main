@@ -1,3 +1,5 @@
+import { isTV } from "@/tv";
+import { TVChoice } from "@/components/TVChoice";
 import { useState, type ReactNode } from "react";
 import { ArrowRight, Check, ChevronDown, Minus, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -24,6 +26,13 @@ function ColorPicker({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
+  if (isTV) return (
+    <TVChoice title={label} value={value} onChange={onChange}
+      options={Object.entries(palette).map(([name, color]) => ({
+        value: color, label: t(colorKey(name)), color,
+      }))}
+    />
+  );
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger

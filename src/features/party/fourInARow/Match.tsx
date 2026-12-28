@@ -1,3 +1,4 @@
+import { useTVBack } from "../useTVBack";
 import { isTV } from "@/tv";
 import { BoardControls } from "@/features/scoring/BoardControls";
 import { useState, type CSSProperties, type ReactNode } from "react";
@@ -52,6 +53,7 @@ export default function Match({
   const canEdit = !isTV && !missing && ((!bot && !!darts.length) || !!prior?.darts.length);
   const showBoard = match.configured && !demo;
   const exit = () => (result ? onMenu() : setOverlay("menu"));
+  useTVBack(() => exit());
   const demoReady = !bot && !done && !result;
   const mark = manual ? match.mark : demo && demoReady ? match.tryDart : undefined;
   const stateLabel = winner

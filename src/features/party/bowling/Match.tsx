@@ -1,3 +1,4 @@
+import { useTVBack } from "../useTVBack";
 import { isTV } from "@/tv";
 import { BoardControls } from "@/features/scoring/BoardControls";
 import {
@@ -113,6 +114,7 @@ export default function Match({
     window.addEventListener("keydown", change);
     return () => window.removeEventListener("keydown", change);
   }, [preview, dialog, paused]);
+  useTVBack(() => overhead ? setOverhead(false) : finished ? onMenu() : setDialog("menu"));
   const settings = (
     <>
       <div

@@ -1,3 +1,5 @@
+import { useTVBack } from "./useTVBack";
+import { isTV } from "@/tv";
 import {
   useEffect,
   useLayoutEffect,
@@ -81,6 +83,11 @@ export default function PartyPage({
   };
 
   const setup = stage === "setup";
+  const [leaving, setLeaving] = useState(false);
+  useTVBack(setup ? null : () => {
+    if (stage === "bull") onBack();
+    else setLeaving(true);
+  });
   const grid = game === "trainingTicTacToe";
   const backLabel =
     stage === "bull"
@@ -94,7 +101,7 @@ export default function PartyPage({
     : t("trainingTicTacToe.actions.enterFullscreen");
 
   return (
-    <AppLayout hideNav={!setup || fullscreen}>
+    <AppLayout hideNav={isTV || !setup || fullscreen}>
       <div
         className="party"
         data-stage={stage}
@@ -113,7 +120,7 @@ export default function PartyPage({
               <button
                 type="button"
                 className="party-tool party-back"
-                onClick={onBack}
+                onClick={isTV && stage === "match" ? () => setLeaving(true) : onBack}
                 aria-label={backLabel}
                 title={backLabel}
               >
@@ -158,7 +165,7 @@ export default function PartyPage({
                 {rules}
               </DialogContent>
             </Dialog>
-            {document.fullscreenEnabled && (
+            {!isTV && document.fullscreenEnabled && (
               <button
                 type="button"
                 className="circle-button"
@@ -180,6 +187,22 @@ export default function PartyPage({
           <p className="party-error" role="alert">
             {t("dartControls.fullscreenUnavailable")}
           </p>
+        )}
+        {isTV && leaving && (
+          <Dialog open onOpenChange={setLeaving}>
+            <DialogContent className="party-rules" aria-describedby={undefined}>
+              <DialogTitle>{t("trainingLastOrders.confirmMenu")}</DialogTitle>
+              <button className="pill" onClick={() => setLeaving(false)}>
+                {t("common.cancel")}
+              </button>
+              <button className="ghost-pill" onClick={() => {
+                setLeaving(false);
+                onBack();
+              }}>
+                {t("trainingLastOrders.endGame")}
+              </button>
+            </DialogContent>
+          </Dialog>
         )}
         {children}
       </div>

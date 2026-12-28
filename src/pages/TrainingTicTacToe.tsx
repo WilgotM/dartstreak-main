@@ -1,3 +1,5 @@
+import { isTV } from "@/tv";
+import { TVChoice } from "@/components/TVChoice";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { RotateCcw, RefreshCw, Minus, Plus, Undo2 } from "lucide-react";
@@ -464,6 +466,14 @@ export default function TrainingTicTacToe() {
         >
           <div className="party-field">
             <label htmlFor="grid-level">{t("party.difficulty")}</label>
+            {isTV ? (
+              <TVChoice id="grid-level" title={t("party.difficulty")} value={difficulty}
+                onChange={(level) => setDifficulty(level as Difficulty)}
+                options={[...difficultyOrder].reverse().map((level) => ({
+                  value: level, label: t(levelKey(level) + ".label"),
+                }))}
+              />
+            ) : (
             <select
               id="grid-level"
               value={difficulty}
@@ -477,6 +487,7 @@ export default function TrainingTicTacToe() {
                 </option>
               ))}
             </select>
+            )}
             <small>{t(levelKey(difficulty) + ".description")}</small>
           </div>
           <div className="grid-length">

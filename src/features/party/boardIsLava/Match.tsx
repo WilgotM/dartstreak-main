@@ -1,3 +1,4 @@
+import { useTVBack } from "../useTVBack";
 import { isTV } from "@/tv";
 import { BoardControls } from "@/features/scoring/BoardControls";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -147,6 +148,7 @@ export default function Match({
   const enter = () => setOverlay("enter");
   const controls = t("trainingLastOrders.controls");
   const ranks = t("trainingBoardIsLava.standings");
+  useTVBack(() => game.complete ? onMenu() : setOverlay("leave"));
   const showMenu = () => setOverlay("controls");
   const next = () => {
     if (done) match.advance();

@@ -246,7 +246,7 @@ export default function TrainingLastOrders() {
           >
             <CircleHelp aria-hidden />
           </button>
-          {document.fullscreenEnabled && (
+          {!isTV && document.fullscreenEnabled && (
             <button
               type="button"
               className="lo-icon"
@@ -289,7 +289,7 @@ export default function TrainingLastOrders() {
             setup={setup}
             onClose={() => setLobby(false)}
             onStart={start}
-            onFullscreen={document.fullscreenEnabled && !fullscreen ? toggleScreen : undefined}
+            onFullscreen={!isTV && document.fullscreenEnabled && !fullscreen ? toggleScreen : undefined}
           />
         )}
         {rules && <Rules onClose={() => setRules(false)} />}

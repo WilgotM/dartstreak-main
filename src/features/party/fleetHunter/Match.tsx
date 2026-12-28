@@ -1,3 +1,4 @@
+import { useTVBack } from "../useTVBack";
 import { isTV } from "@/tv";
 import { BoardControls } from "@/features/scoring/BoardControls";
 import { useState, type ReactNode } from "react";
@@ -48,6 +49,7 @@ export default function Match({
     finished,
     session.waiting,
   );
+  useTVBack(() => finished ? onMenu() : setDialog("menu"));
   const settings = (
     <>
       <button type="button" aria-pressed={music} onClick={() => setMusic(!music)}>

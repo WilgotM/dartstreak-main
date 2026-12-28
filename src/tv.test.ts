@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { distance } from "./tvNavigation";
+import { distance, gameNeighbor } from "./tvNavigation";
 import { watchTVUpdates } from "./tvUpdates";
 
 afterEach(() => {
@@ -53,4 +53,13 @@ it("rechecks the idle hub before applying a newer TV build", async () => {
   dialog.remove();
   resume();
   await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
+});
+
+it("keeps shelf edges stable and exits vertically to the menus", () => {
+  for (let i = 0; i < 9; i++) {
+    expect(gameNeighbor(i, "ArrowLeft", 9)).toBe(Math.max(0, i - 1));
+    expect(gameNeighbor(i, "ArrowRight", 9)).toBe(Math.min(8, i + 1));
+    expect(gameNeighbor(i, "ArrowUp", 9)).toBeNull();
+    expect(gameNeighbor(i, "ArrowDown", 9)).toBeNull();
+  }
 });

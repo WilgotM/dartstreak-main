@@ -1,3 +1,4 @@
+import TVShelf from "./TVShelf";
 import { isTV } from "@/tv";
 import { Footer } from "@/components/AppLayout";
 import { BoardControls } from "@/features/scoring/BoardControls";
@@ -134,39 +135,43 @@ export default function TrainingHub() {
           }
         />
       </header>
-      <div className="game-list">
-        {games.map(({ slug, title, description, art }) => {
-          const reason = !isTV && limit(slug);
-          const className = "game-link game-" + slug;
-          const content = (
-            <>
-              <div className="game-art" aria-hidden>
-                {art}
+      {isTV ? (
+        <TVShelf games={games} needsPlayers={(game) => !roster.names.length || !!limit(game)} />
+      ) : (
+        <div className="game-list">
+          {games.map(({ slug, title, description, art }) => {
+            const reason = !isTV && limit(slug);
+            const className = "game-link game-" + slug;
+            const content = (
+              <>
+                <div className="game-art" aria-hidden>
+                  {art}
+                </div>
+                <div>
+                  <h2>
+                    {title}
+                    {!reason && <ChevronRight aria-hidden size={19} />}
+                  </h2>
+                  <p>
+                    {reason
+                      ? t(reason, { count: roster.names.length })
+                      : description}
+                  </p>
+                </div>
+              </>
+            );
+            return reason ? (
+              <div key={slug} className={className} aria-disabled="true">
+                {content}
               </div>
-              <div>
-                <h2>
-                  {title}
-                  {!reason && <ChevronRight aria-hidden size={19} />}
-                </h2>
-                <p>
-                  {reason
-                    ? t(reason, { count: roster.names.length })
-                    : description}
-                </p>
-              </div>
-            </>
-          );
-          return reason ? (
-            <div key={slug} className={className} aria-disabled="true">
-              {content}
-            </div>
-          ) : (
-            <Link key={slug} className={className} to={"/training/" + slug}>
-              {content}
-            </Link>
-          );
-        })}
-      </div>
+            ) : (
+              <Link key={slug} className={className} to={"/training/" + slug}>
+                {content}
+              </Link>
+            );
+          })}
+        </div>
+      )}
       {!isTV && !user && <BoardControls guest />}
       {!user && (
         <Link className="text-action" to="/auth">

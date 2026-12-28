@@ -1197,6 +1197,11 @@
     "waiting": "League created, but joining failed. Join with code {{code}}."
   },
   "party": {
+    "choosePlayers": "Choose players",
+    "openGame": "Open game",
+    "playersMenu": "Players",
+    "throwOrder": "Throwing order",
+    "emptyOrder": "Choose a name to begin",
     "players": {
       "title": "Party game players",
       "add": "Add players",
@@ -1204,6 +1209,7 @@
       "count_one": "{{count}} player",
       "hint": "Check who’s playing. This device remembers the list for your next game.",
       "recent": "Recent players",
+      "range": "{{minimum}}–{{maximum}} players",
       "tvHint": "Select players in throwing order. This profile remembers their names.",
       "newName": "New name",
       "deselect": "Clear selection",

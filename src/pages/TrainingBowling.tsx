@@ -129,7 +129,7 @@ export default function TrainingBowling() {
       >
         <CircleHelp aria-hidden />
       </button>
-      {document.fullscreenEnabled && (
+      {!isTV && document.fullscreenEnabled && (
         <button
           className="mg-icon"
           type="button"
@@ -297,7 +297,7 @@ export default function TrainingBowling() {
             setup={setup}
             onClose={close}
             onStart={start}
-            onFullscreen={document.fullscreenEnabled && !fullscreen ? toggle : undefined}
+            onFullscreen={!isTV && document.fullscreenEnabled && !fullscreen ? toggle : undefined}
           />
         )}
         {dialog === "rules" && <Rules onClose={close} />}

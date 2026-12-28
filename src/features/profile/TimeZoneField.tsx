@@ -1,3 +1,5 @@
+import { isTV } from "@/tv";
+import { TVChoice } from "@/components/TVChoice";
 import { useMemo } from "react";
 import { ChevronDown } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -40,6 +42,12 @@ export default function TimeZoneField({
   return (
     <div className="field">
       <label htmlFor="account-timezone">{t("profile.timezone")}</label>
+      {isTV ? (
+        <TVChoice id="account-timezone" title={t("profile.timezone")} value={value}
+          onChange={onChange}
+          options={options.map((zone) => ({ value: zone, label: zone.replace(/_/g, " ") }))}
+        />
+      ) : (
       <div className="account-zone">
         <select
           id="account-timezone"
@@ -55,6 +63,7 @@ export default function TimeZoneField({
         </select>
         <ChevronDown size={16} aria-hidden />
       </div>
+      )}
       <small id="zone-hint">{t("profile.timezoneDescription")}</small>
     </div>
   );

@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -36,6 +37,7 @@ export default function CookieConsent() {
   if (!open || (pathname === "/privacy" && !explicit)) return null;
   return (
     <aside aria-label={t("cookie.title")} className="privacy-choice">
+      {isTV && <h2>{t("cookie.title")}</h2>}
       <p>
         {t("cookie.description")}{" "}
         <Link to="/privacy" onClick={() => setExplicit(false)}>

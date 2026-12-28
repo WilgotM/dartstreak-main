@@ -1,3 +1,4 @@
+import { useTVBack } from "../useTVBack";
 import { isTV } from "@/tv";
 import { BoardControls } from "@/features/scoring/BoardControls";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -169,6 +170,7 @@ export default function Match({ players, mode, paused, demo, onRestart, onMenu }
   const onSelect = isTV || botLevel || board.blocked ? undefined : selectDart;
   const selectPrevious = (index: number) => setOverlay({ index, previous: true });
   const announcement = won ? game : reveal;
+  useTVBack(() => won ? onMenu() : setOverlay("menu"));
   const options = (
     <>
       <button type="button" aria-pressed={music} onClick={() => setMusic(!music)}>

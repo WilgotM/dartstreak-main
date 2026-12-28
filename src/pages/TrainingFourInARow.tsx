@@ -129,7 +129,7 @@ export default function TrainingFourInARow() {
       >
         <CircleHelp aria-hidden />
       </button>
-      {document.fullscreenEnabled && (
+      {!isTV && document.fullscreenEnabled && (
         <button
           type="button"
           className="four-icon"
@@ -182,7 +182,7 @@ export default function TrainingFourInARow() {
             <Lobby
               setup={setup}
               onStart={(demo = false) => setMatch({ id: 1, starter: 0, demo })}
-              onFullscreen={document.fullscreenEnabled && !fullscreen ? toggle : undefined}
+              onFullscreen={!isTV && document.fullscreenEnabled && !fullscreen ? toggle : undefined}
             />
             <div className="four-brand">
               <Logo />

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Check, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -42,7 +42,10 @@ export default function TVPlayerEditor({
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState("");
   const addButton = useRef<HTMLButtonElement>(null);
+  const lastPlayer = useRef<HTMLButtonElement | null>(null);
+  const saveButton = useRef<HTMLButtonElement>(null);
   const count = selected.length;
+  const order = bot && count === 1 ? [...selected, t("trainingDartbot.name")] : selected;
   const max = bot ? 1 : partyCapacity(slug).maximum;
   const limit =
     bot && count > 1 ? "party.players.botSolo" : partyLimit(slug, count, bot);
@@ -50,6 +53,20 @@ export default function TVPlayerEditor({
   const canSave = !adding && !limit && (count > 0 || clearing);
   const name = draft.trim();
   const duplicate = pool.some((other) => nameKey(other) === nameKey(name));
+
+  // Radix listens for Escape on document capture. Handle the inner
+  // name editor first so Back preserves the unfinished roster.
+  useEffect(() => {
+    if (!adding) return;
+    function back(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      finishAdding();
+    }
+    window.addEventListener("keydown", back, true);
+    return () => window.removeEventListener("keydown", back, true);
+  }, [adding]);
 
   function toggle(player: string) {
     if (selected.includes(player))
@@ -67,6 +84,42 @@ export default function TVPlayerEditor({
   return (
     <form
       className="tv-player-editor"
+      onKeyDown={(event) => {
+        if (adding || event.defaultPrevented) return;
+        const target = event.target as HTMLButtonElement;
+        if (event.key === "ArrowDown" && target.closest(".tv-pool")) {
+          // Follow the same column, skipping fully disabled rows.
+          const buttons = Array.from(target.parentElement!.querySelectorAll("button"));
+          const columns = 5;
+          const index = buttons.indexOf(target);
+          const column = index % columns;
+          for (let row = index - column + columns; row < buttons.length; row += columns) {
+            const next = buttons.slice(row, row + columns)
+              .filter((button) => !button.disabled);
+            if (!next.length) continue;
+            event.preventDefault();
+            const below = buttons[row + column];
+            (next.includes(below) ? below : next[next.length - 1]).focus();
+            return;
+          }
+          event.preventDefault();
+          if (canSave) {
+            lastPlayer.current = target;
+            saveButton.current?.focus();
+          } else {
+            // Never land on Forget names when an incomplete group can't save.
+            target.form?.querySelector<HTMLButtonElement>(
+              ".tv-pool-footer button:first-child:enabled",
+            )?.focus();
+          }
+        } else if (
+          event.key === "ArrowUp" && target === saveButton.current &&
+          lastPlayer.current?.isConnected && !lastPlayer.current.disabled
+        ) {
+          event.preventDefault();
+          lastPlayer.current.focus();
+        }
+      }}
       onSubmit={(event) => {
         event.preventDefault();
         if (adding) {
@@ -106,7 +159,10 @@ export default function TVPlayerEditor({
               disabled={index < 0 && max > 1 && count >= max}
               onClick={() => toggle(player)}
             >
-              <span aria-hidden>{index >= 0 ? index + 1 : null}</span>
+              <span aria-hidden>
+                {Array.from(player)[0]?.toLocaleUpperCase()}
+                {index >= 0 && <small>{index + 1}</small>}
+              </span>
               <bdi>{player}</bdi>
             </button>
           );
@@ -122,6 +178,18 @@ export default function TVPlayerEditor({
           {t("trainingRedZone.setup.addPlayer")}
         </button>
       </div>
+      {!adding && (
+        <div className="tv-order" aria-live="polite">
+          <h3>{t("party.throwOrder")}</h3>
+          {count ? (
+            <ol>
+              {order.map((player, index) => (
+                <li key={index}><span>{index + 1}</span><bdi>{player}</bdi></li>
+              ))}
+            </ol>
+          ) : <p>{t("party.emptyOrder")}</p>}
+        </div>
+      )}
       {adding && (
         <div className="tv-pool-entry">
           <input
@@ -160,7 +228,7 @@ export default function TVPlayerEditor({
               {t("party.players.forget")}
             </button>
           )}
-          <button type="submit" className="pill" disabled={!canSave}>
+          <button ref={saveButton} type="submit" className="pill" data-tv-autofocus disabled={!canSave}>
             {t("common.save")}
           </button>
         </div>

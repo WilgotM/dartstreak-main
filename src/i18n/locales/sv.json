@@ -1197,6 +1197,11 @@
     "waiting": "Ligan skapades men du kunde inte läggas till. Gå med med koden {{code}}."
   },
   "party": {
+    "choosePlayers": "Välj spelare",
+    "openGame": "Öppna spel",
+    "playersMenu": "Spelare",
+    "throwOrder": "Kastordning",
+    "emptyOrder": "Välj ett namn för att börja",
     "players": {
       "title": "Spelare i partyspel",
       "add": "Lägg till spelare",
@@ -1204,6 +1209,7 @@
       "count_one": "{{count}} spelare",
       "hint": "Kryssa i vilka som spelar. Listan sparas på den här enheten och följer med till nästa spel.",
       "recent": "Senaste spelare",
+      "range": "{{minimum}}–{{maximum}} spelare",
       "tvHint": "Välj spelare i kastordning. Den här profilen minns namnen.",
       "newName": "Nytt namn",
       "deselect": "Avmarkera alla",
