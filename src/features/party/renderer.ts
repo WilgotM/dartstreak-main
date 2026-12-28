@@ -5,7 +5,7 @@ import { isTV } from "@/tv";
 // Native WebGL uses hardware instance attributes instead of passing every
 // model matrix through the WebGPU compatibility backend's uniform buffers.
 export function gameRenderer() {
-  if (isTV && !navigator.gpu) {
+  if (isTV) {
     return new WebGLRenderer({
       antialias: false,
       alpha: false,
