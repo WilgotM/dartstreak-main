@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Undo2 } from "lucide-react";
@@ -121,7 +122,13 @@ export function Editor({ game, missing, onClose, onEntry, onUndo }: EditorProps)
             />
           </div>
           <p>
-            {t(missing ? "trainingLastOrders.unreadHint" : "trainingMiniGolf.correctHint")}
+            {t(
+              isTV
+                ? "trainingMiniGolf.remoteAim"
+                : missing
+                  ? "trainingLastOrders.unreadHint"
+                  : "trainingMiniGolf.correctHint",
+            )}
           </p>
           <button type="button" className="pill" onClick={() => onEntry(index, miss)}>
             {t("trainingMiniGolf.miss")}

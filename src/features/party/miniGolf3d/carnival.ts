@@ -1,4 +1,5 @@
 import { InstancedMesh, type Scene, type Vector3 } from "three/webgpu";
+import { wheelX } from "./clearance";
 import { Batch, Ribbon, v, tau, randomSource } from "./art";
 import { at, type SkyHole, type Mover } from "./courses";
 import { ridePoint } from "./rides";
@@ -134,7 +135,7 @@ function midway(stage: Stage, h: SkyHole) {
   scene.add(canvas.mesh());
   // Upright passenger cabins counter-rotate around the moving axle.
   const centre = v(
-    h.name === "striker" || h.name === "coaster" ? 17 : -18,
+    wheelX(h, h.name === "striker" || h.name === "coaster" ? 17 : -18, -24, 10.5),
     floor + 12,
     -24,
   );

@@ -223,3 +223,37 @@
     animation-delay: 0s;
   }
 }
+html.tv .lava-stage::before,
+html.tv .lava-stage::after { content: none; }
+html.tv .lava-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  pointer-events: none;
+  background: radial-gradient(ellipse, #120e11ed 12%, #1a1013aa 64%, #100d10),
+    url("/board-is-lava/crust.webp") center / cover;
+  color: #ffe4c9;
+  font-size: 22px;
+}
+html.tv .lava-loading strong {
+  font-size: 46px;
+  letter-spacing: -0.045em;
+  color: white;
+}
+html.tv .lava-loading::before {
+  content: "";
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 5px solid #ff743b44;
+  border-top-color: #ffae67;
+  border-right-color: #fa632b;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.tv .lava-loading::before { animation: lava-wait 1.2s linear infinite; }
+  @keyframes lava-wait { to { transform: rotate(360deg); } }
+}

@@ -53,7 +53,7 @@ export function mountScene(
   const start = openedAt / 1000;
   let lastFrame = 0;
   let current = initial;
-  let intro = !initial.darts.length && initial.lava.length === 3;
+  let intro = !isTV && !initial.darts.length && initial.lava.length === 3;
   let quality = 1;
   let slowFrames = 0;
   const sink = new Float32Array(21);
@@ -80,6 +80,7 @@ export function mountScene(
       uniforms,
       vertexShader: groundVertex,
       fragmentShader: groundFragment,
+      precision: isTV ? "mediump" : null,
       depthWrite: true,
     }),
   );
@@ -92,6 +93,8 @@ export function mountScene(
       side: DoubleSide,
     }),
   );
+  // Let opaque stone cover the expensive lava shader before it runs.
+  if (isTV) board.renderOrder = -1;
   const embers = makeEmbers();
   const shards = makeShards();
   const key = new DirectionalLight(0xffefcf, 3.8);
@@ -112,11 +115,23 @@ export function mountScene(
   scene.add(...darts);
   const now = () => performance.now() / 1000;
   let hitAt = -10;
+  let activeUntil = 0;
 
   function loadedTexture() {
     if (disposed || ++loaded < 2) return;
     // Never rewind to an empty crater if the SVG is already in play.
     if (now() - start > 0.6) intro = false;
+    if (isTV) {
+      // The first impact otherwise compiles the instanced colour shader mid-throw.
+      // Warm a single pixel behind the loading screen, including a coloured shard.
+      shards.mesh.setColorAt(0, key.color);
+      shards.mesh.count = 1;
+      renderer.setScissor(0, 0, 1, 1);
+      renderer.setScissorTest(true);
+      renderer.render(scene, camera);
+      renderer.setScissorTest(false);
+      shards.mesh.count = 0;
+    }
     resize();
   }
 
@@ -164,6 +179,8 @@ export function mountScene(
     const hit = next.feedback;
     if (hit && hit !== current.feedback) {
       intro = false;
+      activeUntil = time + 2.4;
+      pacing?.beginShot();
       hitAt = time;
       impact.set(hit.x, -hit.y, 0, hit.points ? 0 : 1);
       if (!motion.matches) {
@@ -172,6 +189,7 @@ export function mountScene(
     }
     if (current.lava.length !== next.lava.length) {
       intro = false;
+      activeUntil = time + 2.4;
       for (let k = 0; k < 20; k++) {
         const n = DARTBOARD_NUMBERS[k];
         if (!next.lava.includes(n) || current.lava.includes(n)) continue;
@@ -186,12 +204,13 @@ export function mountScene(
 
   function draw(timestamp: number) {
     frame = 0;
-    if (pacing && !pacing.due(timestamp, false, dirty || motion.matches || paused)) {
+    const idle = timestamp / 1000 > activeUntil;
+    if (pacing && !pacing.due(timestamp, idle, dirty || motion.matches || paused)) {
       requestDraw();
       return;
     }
     dirty = false;
-    if (pacing?.adapt(false)) resize();
+    if (pacing?.adapt(idle)) resize();
     const time = now();
     const elapsed = time - start;
     const reduced = motion.matches;
@@ -272,8 +291,7 @@ export function mountScene(
         // Ignore tab switches and one-off shader compilation. On sustained
         // frame pressure reduce pixel work without changing the hit geometry.
         const dt = time - lastFrame;
-        slowFrames =
-          dt > 0.026 && dt < 0.2 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+        slowFrames = dt > 0.026 && dt < 0.2 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
         if (quality > 0.65 && slowFrames > 35) {
           quality *= 0.8;
           slowFrames = 0;

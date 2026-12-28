@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Undo2 } from "lucide-react";
@@ -148,7 +149,8 @@ export function Editor({
                 setAim(null);
               }}
             >
-              {i + 1} · {r.shot.label === "MISS" ? t("trainingMiniGolf.miss") : r.shot.label}
+              {i + 1} ·{" "}
+              {r.shot.label === "MISS" ? t("trainingMiniGolf.miss") : r.shot.label}
             </button>
           ))}
         </div>
@@ -156,7 +158,15 @@ export function Editor({
       <div className="mg-entry">
         <Dial shot={shot} onAim={setAim} onRoll={(s) => onEntry(index, s)} />
       </div>
-      <p>{t(missing ? "trainingLastOrders.unreadHint" : "trainingBowling.correction")}</p>
+      <p>
+        {t(
+          isTV
+            ? "trainingMiniGolf.remoteAim"
+            : missing
+              ? "trainingLastOrders.unreadHint"
+              : "trainingBowling.correction",
+        )}
+      </p>
       <button className="pill" type="button" onClick={() => onEntry(index, miss)}>
         {t("trainingMiniGolf.miss")}
       </button>

@@ -189,14 +189,14 @@ export default function GolfMatch<H extends Hole>({
               </button>
             </>
           )}
-          {!isTV && (<button
+          <button
             type="button"
             className="mg-correct"
             disabled={!match.canCorrect}
             onClick={() => setOverlay("edit")}
           >
             {t("trainingLastOrders.correctDart")}
-          </button>)}
+          </button>
         </div>
       </footer>
       {overlay === "card" && <Scorecard variant={variant} game={game} onClose={close} />}

@@ -853,3 +853,33 @@ html.tv [data-party-panel] [role=dialog] > button.ghost-pill:focus {
     animation: tv-slide 180ms var(--ease);
   }
 }
+
+/* Keep the logical target so the next direction still moves from the same place. */
+html.tv.tv-idle :is(.mg-match,.lava-match,.bowl-match,.fh-match,.four-match,.lo-match) button:focus:not([tabindex="-1"]) {
+  outline: none !important;
+  box-shadow: none;
+}
+html.tv [data-party-panel] .mg-editor:has(.mg-entry) {
+  width: min(940px, 94vw);
+  grid-template-columns: 1fr 406px;
+  grid-auto-flow: row;
+  align-items: center;
+  padding: 34px;
+  gap: 18px 36px;
+  font-size: 20px;
+}
+html.tv .mg-editor > :not(.mg-entry) { grid-column: 1; }
+html.tv .mg-editor > .mg-entry {
+  grid-area: 1 / 2 / span 6;
+  width: 362px;
+}
+html.tv .mg-editor .mg-aim { width: 100% !important; }
+html.tv .mg-editor .mg-readout { top: 100%; font-size: 19px; }
+html.tv [data-party-panel] button[data-adjusting=true]:focus:not([tabindex="-1"]) {
+  outline-color: var(--mint) !important;
+  box-shadow: 0 0 0 9px #10242d, inset 0 0 0 3px var(--mint);
+}
+html.tv :is(.mg-editor,.lava-editor,.four-pad,.lo-pad,.fh-editor) button {
+  min-height: 44px;
+  font-size: 18px;
+}

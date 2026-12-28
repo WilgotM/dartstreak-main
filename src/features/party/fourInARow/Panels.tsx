@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { useTranslation } from "react-i18next";
 import { Undo2 } from "lucide-react";
 import DartPad from "@/components/training/DartPad";
@@ -136,7 +137,7 @@ export function Entry({
           game={game}
           active={index}
           onSelect={missing ? undefined : onSelect}
-          add={!previous}
+          add={!isTV && !previous}
         />
         <div className="four-pad-targets" aria-label={t("trainingFourInARow.columns")}>
           {targets.map((target, col) => (

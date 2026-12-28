@@ -97,6 +97,9 @@ function world(hole: SkyHole, compact: boolean, textures: GolfTextures) {
   const spin = islands ? landmarks(hole, group) : null;
   const ball = golfBall(hole, group, textures);
   const rig = createCamera();
+  const projected = v();
+  const xs = new Float32Array(8),
+    ys = new Float32Array(8);
   let elapsed = 0;
   return {
     hole,
@@ -132,6 +135,32 @@ function world(hole: SkyHole, compact: boolean, textures: GolfTextures) {
         scene.fog.far = scene.fog.near + 59;
       }
       ball.align(rig.camera);
+    },
+    placeNames(view: View, width: number, height: number) {
+      if (view.mode === "menu" || !view.labels) return;
+      const tags = view.labels.children;
+      for (let i = 0; i < tags.length; i++) {
+        const tag = tags[i] as HTMLElement;
+        projected.copy(i ? view.others[i - 1].pos : ball.pos).project(rig.camera);
+        const x = ((1 + projected.x) * width) / 2;
+        let y = ((1 - projected.y) * height) / 2 - 22;
+        const hidden =
+          (!i && view.sunk && !view.play) ||
+          Math.abs(projected.z) > 1 ||
+          Math.abs(projected.x) > 1 ||
+          Math.abs(projected.y) > 1;
+        if (tag.hidden !== hidden) tag.hidden = hidden;
+        xs[i] = hidden ? Infinity : x;
+        if (hidden) continue;
+        for (let j = 0; j < i; j++) {
+          if (Math.abs(xs[j] - x) < 126 && Math.abs(ys[j] - y) < 28) {
+            y = ys[j] - 29;
+            j = -1;
+          }
+        }
+        ys[i] = y;
+        tag.style.transform = `translate3d(${Math.round(x)}px,${Math.round(y)}px,0) translate(-50%,-100%)`;
+      }
     },
     dispose() {
       const materials = new Set<Material>();
@@ -254,6 +283,7 @@ export function mountSky(
       const dt = last ? Math.min(0.08, (now - last) / 1000) : 0;
       active.update(view, now, dt, reduced);
       renderer.render(active.scene, active.camera);
+      active.placeNames(view, width, height);
       outgoing?.dispose();
       outgoing = undefined;
       // Scene creation and the first shadow pass aren't camera travel time.

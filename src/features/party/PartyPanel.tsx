@@ -33,10 +33,18 @@ export default function PartyPanel({
           <Dialog.Content
             className={prefix + "-panel " + className}
             aria-describedby={undefined}
+            onEscapeKeyDown={(event) => {
+              if (isTV && document.activeElement?.matches('[data-adjusting="true"]'))
+                event.preventDefault();
+            }}
             onOpenAutoFocus={(event) => {
               if (!isTV) return;
               const panel = event.currentTarget as HTMLElement;
-              const cancel = panel.querySelector<HTMLButtonElement>(":scope > .ghost-pill:last-child");
+              const cancel =
+                panel.querySelector<HTMLButtonElement>(
+                  '.mg-throws [aria-pressed="true"], .lava-entries [aria-pressed="true"], .fh-edits [aria-pressed="true"], [data-tv-autofocus]',
+                ) ??
+                panel.querySelector<HTMLButtonElement>(":scope > .ghost-pill:last-child");
               if (!cancel || cancel.disabled) return;
               event.preventDefault();
               cancel.focus({ preventScroll: true });

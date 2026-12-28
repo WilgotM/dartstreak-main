@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import {
   useEffect,
   useId,
@@ -131,6 +132,9 @@ export default function Board({
   const face = useRef<HTMLDivElement>(null);
   const control = useRef<HTMLButtonElement>(null);
   const view = useRef<ReturnType<typeof mountScene> | null>(null);
+  const [loading, setLoading] = useState(
+    isTV && !!window.WebGL2RenderingContext && !!window.ResizeObserver,
+  );
   const [ready, setReady] = useState(false);
   const [showAim, setShowAim] = useState(false);
   const hint = useId();
@@ -153,29 +157,40 @@ export default function Board({
     if (!window.WebGL2RenderingContext || !window.ResizeObserver) return;
     let active = true;
     const openedAt = performance.now();
+    const timeout = window.setTimeout(() => setLoading(false), 5000);
+    function finish(ok: boolean) {
+      if (!active) return;
+      window.clearTimeout(timeout);
+      setLoading(false);
+      setReady(ok);
+    }
     void import("./scene")
       .then(({ mountScene }) => {
         if (!active) return;
         // Some browsers expose the constructor even with hardware acceleration
         // disabled. Probe the actual canvas before starting a renderer.
-        const context = canvas.current.getContext("webgl2", { antialias: true, alpha: false });
-        if (!context) return;
+        const context = canvas.current.getContext("webgl2", {
+          antialias: !isTV,
+          alpha: false,
+        });
+        if (!context) return finish(false);
         const { state, paused } = last.current;
         view.current = mountScene(
           canvas.current,
           context,
           face.current,
           state,
-          setReady,
+          finish,
           openedAt,
         );
         view.current.update(state, paused);
       })
       .catch(() => {
-        if (active) setReady(false);
+        finish(false);
       });
     return () => {
       active = false;
+      window.clearTimeout(timeout);
       view.current?.dispose();
       view.current = null;
     };
@@ -228,21 +243,31 @@ export default function Board({
   const hintText = safe.length
     ? t("trainingBoardIsLava.safeNumbers", { numbers: safe.join(", ") })
     : t("trainingBoardIsLava.bullOnly");
+  const waitingForScene = loading && !feedback && !game.darts.length && !game.previous;
   return (
     <div
       className="lava-stage"
       data-ready={ready}
-      data-start={game.round === 1 && !game.darts.length && !game.previous}
+      data-start={!isTV && game.round === 1 && !game.darts.length && !game.previous}
     >
+      {waitingForScene && (
+        <div className="lava-loading" role="status">
+          <strong>{t("trainingBoardIsLava.title")}</strong>
+          <span>{t("common.loading")}</span>
+        </div>
+      )}
       <canvas ref={canvas} aria-hidden />
       <div className="lava-face" ref={face}>
-        {!ready && <FlatBoard {...state} />}
+        {!ready && !waitingForScene && <FlatBoard {...state} />}
         <div className="lava-numbers" aria-hidden>
           {DARTBOARD_NUMBERS.map((number, i) => (
             <span
               key={number}
               data-gone={lava.includes(number)}
-              style={position(Math.sin(i * segment) * 1.129, -Math.cos(i * segment) * 1.129)}
+              style={position(
+                Math.sin(i * segment) * 1.129,
+                -Math.cos(i * segment) * 1.129,
+              )}
             >
               {number}
             </span>

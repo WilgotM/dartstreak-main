@@ -169,7 +169,7 @@ export default function Match({
           game={game}
           onRestart={() => onRestart(trial)}
           onMenu={onMenu}
-          onEdit={!isTV && match.canEdit ? () => edit() : undefined}
+          onEdit={match.canEdit ? () => edit() : undefined}
           record={score > previousBest}
           best={solo ? Math.max(score, previousBest) : 0}
         />
@@ -194,7 +194,7 @@ export default function Match({
             <Slots
               game={game}
               manual={manual}
-              canEdit={!isTV && match.canEdit}
+              canEdit={match.canEdit}
               enter={enter}
               edit={edit}
             />

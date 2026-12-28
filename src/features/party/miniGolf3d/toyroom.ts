@@ -38,13 +38,16 @@ import {
   toyActor,
 } from "./toys";
 import { ridePoint } from "./rides";
+import { roomBounds, wheelX } from "./clearance";
 
 function bedroom(stage: Stage, h: SkyHole) {
   const { scene, b, floor, side } = stage,
     rand = randomSource(1536);
   const base = floor - 0.21;
-  for (let j = 0; j < 52; j++) {
-    const z = j * 1.86 - 62;
+  const { back, side: furniture } = roomBounds(h);
+  const wall = furniture + 9;
+  for (let j = 0; j < 58; j++) {
+    const z = j * 1.86 - 72;
     b.add(
       "box",
       ["#e9ad67", "#edb976", "#f1c883"][j % 3],
@@ -60,23 +63,28 @@ function bedroom(stage: Stage, h: SkyHole) {
       );
   }
   for (const s of [-1, 1]) {
-    b.add("box", "#88c6f7", v(43 * s, base + 15, -12), v(1, 38, 103));
-    b.add("box", cream, v(42 * s, base + 1.25, -12), v(0.61, 2.52, 103));
+    b.add("box", "#88c6f7", v(wall * s, base + 15, -12), v(1, 38, 103));
+    b.add("box", cream, v((wall - 1) * s, base + 1.25, -12), v(0.61, 2.52, 103));
     for (let j = 0; j < 14; j++)
-      b.add("box", "#74b6ef", v(42.46 * s, base + 16, j * 6 - 53), v(0.15, 31, 2.92));
+      b.add(
+        "box",
+        "#74b6ef",
+        v((wall - 0.54) * s, base + 16, j * 6 - 53),
+        v(0.15, 31, 2.92),
+      );
   }
-  b.add("box", "#7cc0ee", v(0, base + 16, -51), v(102, 42, 1));
-  b.add("box", cream, v(0, base + 1, -50.5), v(100, 2.1, 1));
+  b.add("box", "#7cc0ee", v(0, base + 16, back), v(2 * wall, 42, 1));
+  b.add("box", cream, v(0, base + 1, back + 0.5), v(2 * wall, 2.1, 1));
   // The window, quilt and bookshelf give the room its oversized scale.
   for (let j = -1; j < 2; j++) {
     const x = j * 22;
-    b.add("box", cream, v(x, base + 18, -50), v(16, 18, 0.61));
+    b.add("box", cream, v(x, base + 18, back + 1), v(16, 18, 0.61));
     for (const s of [-1, 1])
       for (const k of [-1, 1])
         b.add(
           "box",
           "#b9edff",
-          v(x + s * 3.86, base + 18 + k * 4.29, -49.55),
+          v(x + s * 3.86, base + 18 + k * 4.29, back + 1.45),
           v(7.23, 8, 0.35),
         );
     for (const s of [-1, 1])
@@ -84,33 +92,38 @@ function bedroom(stage: Stage, h: SkyHole) {
         b.add(
           "cylinder",
           i % 2 ? red : pink,
-          v(x + s * (7.4 + i), base + 17, -48.91),
+          v(x + s * (7.4 + i), base + 17, back + 2.09),
           v(0.84, 21, 0.78),
         );
   }
   for (let row = 0; row < 3; row++) {
-    b.add("box", cream, v(side * 32, base + row * 6, -12), v(7, 0.47, 45));
+    b.add("box", cream, v(side * (furniture - 2), base + row * 6, -12), v(7, 0.47, 45));
     for (let j = 0; j < 21; j++) {
       const height = 3.4 + rand() * 2.2;
       b.add(
         "box",
         colours[(j + row * 3) % 7],
-        v(side * 32, base + row * 6 + height / 2, -32 + j * 2),
+        v(side * (furniture - 2), base + row * 6 + height / 2, -32 + j * 2),
         v(5.73, height, 1.92),
       );
       b.add(
         "box",
         cream,
-        v(side * 29.12, base + row * 6 + height * 0.71, -32 + j * 2),
+        v(side * (furniture - 4.88), base + row * 6 + height * 0.71, -32 + j * 2),
         v(0.08, 0.38, 1.58),
       );
     }
   }
-  b.add("box", red, v(-side * 34, base + 3, -15), v(15, 6, 36));
-  b.add("box", cream, v(-side * 34, base + 7, -15), v(14.86, 3.8, 35.9));
-  b.add("box", blue, v(-side * 34, base + 9, -11), v(15.23, 2.24, 28));
+  b.add("box", red, v(-side * furniture, base + 3, -15), v(15, 6, 36));
+  b.add("box", cream, v(-side * furniture, base + 7, -15), v(14.86, 3.8, 35.9));
+  b.add("box", blue, v(-side * furniture, base + 9, -11), v(15.23, 2.24, 28));
   for (let j = 0; j < 8; j++)
-    b.add("box", aqua, v(-side * 34, base + 9.1, -23 + j * 3.45), v(15.27, 2.25, 1.24));
+    b.add(
+      "box",
+      aqua,
+      v(-side * furniture, base + 9.1, -23 + j * 3.45),
+      v(15.27, 2.25, 1.24),
+    );
   for (let j = 0; j < 62; j++) {
     const x = rand() * 50 - 22,
       z = rand() * 52 - 43;
@@ -476,7 +489,7 @@ export function toyroom(scene: Scene, h: SkyHole, textures: GolfTextures) {
         tilt(a + pi / 2),
       );
     }
-    ferris(stage, v(11, 3, -9));
+    ferris(stage, v(wheelX(h, 11, -9, 4.6), 3, -9));
   }
   if (h.name === "domino") {
     domino(stage, textures);
@@ -484,7 +497,7 @@ export function toyroom(scene: Scene, h: SkyHole, textures: GolfTextures) {
   }
   if (h.table) {
     cabinet(stage, h);
-    ferris(stage, v(12, 1.45, -26));
+    ferris(stage, v(wheelX(h, 12, -26, 4.6), 1.45, -26));
   }
   stage.transport((g, r) => {
     if (r.kind === "crane" || r.kind === "magnet") crane(stage, r, g);

@@ -314,14 +314,14 @@ export default function Match({ players, mode, paused, demo, onRestart, onMenu }
         >
           {t("trainingLastOrders.nextPlayer")}
         </button>
-        {!isTV && (<button
+        <button
           type="button"
           className="lo-correct"
           disabled={!game.previous}
           onClick={() => setOverlay("correct")}
         >
           {t("trainingLastOrders.correctDart")}
-        </button>)}
+        </button>
       </footer>
 
       {overlay === "options" && (
@@ -348,7 +348,7 @@ export default function Match({ players, mode, paused, demo, onRestart, onMenu }
         <Panel title={t("trainingLastOrders.correctDart")} onClose={close}>
           <p>{t("trainingLastOrders.undoHint")}</p>
           {!botLevel && game.darts.length > 0 && (
-            <DartSlots game={game} onSelect={selectDart} />
+            <DartSlots game={game} onSelect={selectDart} correctionsOnly={isTV} />
           )}
           {game.previousTurn && (
             <>

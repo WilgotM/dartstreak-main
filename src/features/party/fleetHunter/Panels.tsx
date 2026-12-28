@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Undo2 } from "lucide-react";
@@ -30,7 +31,11 @@ export function Lobby({ onClose, ...roster }: LobbyProps) {
 export function Rules({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation();
   return (
-    <Panel className="fh-rules" title={t("trainingLastOrders.rules.title")} onClose={onClose}>
+    <Panel
+      className="fh-rules"
+      title={t("trainingLastOrders.rules.title")}
+      onClose={onClose}
+    >
       {["hunt", "turn", "win", "manual", "correction"].map((rule) => (
         <section key={rule}>
           <h3>{t(`trainingFleetHunter.rules.${rule}.title`)}</h3>
@@ -109,7 +114,11 @@ export function Editor({ game, missing, selected, onClose, onEntry, onUndo }: Ed
           <div className="fh-edit-help">
             <p>
               {t(
-                missing ? "trainingLastOrders.unreadHint" : "trainingFleetHunter.correctHint",
+                isTV
+                  ? "trainingMiniGolf.remotePoint"
+                  : missing
+                    ? "trainingLastOrders.unreadHint"
+                    : "trainingFleetHunter.correctHint",
               )}
             </p>
             {original?.approximate && <p>{t("trainingFleetHunter.estimate")}</p>}

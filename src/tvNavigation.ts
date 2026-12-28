@@ -79,6 +79,16 @@ export function gameNeighbor(index: number, key: string, count: number) {
 }
 
 export function startTVNavigation() {
+  let idleTimer: number;
+  function wake() {
+    document.documentElement.classList.remove("tv-idle");
+    window.clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(() => document.documentElement.classList.add("tv-idle"), 10000);
+  }
+  document.addEventListener("keydown", wake, true);
+  document.addEventListener("pointerdown", wake, true);
+  document.addEventListener("focusin", wake);
+  wake();
   let lastGame = "";
   let pathname = "";
   let frame = 0;

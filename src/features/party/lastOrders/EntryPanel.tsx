@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import DartPad from "@/components/training/DartPad";
@@ -58,7 +59,7 @@ export default function EntryPanel({
         game={game}
         onSelect={onSelect}
         selected={index}
-        correctionsOnly={previousTurn}
+        correctionsOnly={isTV || previousTurn}
       />
       <p className="lo-pad-event" role="status">
         {event ? (

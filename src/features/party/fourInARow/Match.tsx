@@ -50,7 +50,7 @@ export default function Match({
   const edit = (index: number, previous = false) => setOverlay({ index, previous });
   const entry = typeof overlay === "object" ? overlay : null;
   const visit = entry?.previous ? prior : game;
-  const canEdit = !isTV && !missing && ((!bot && !!darts.length) || !!prior?.darts.length);
+  const canEdit = !missing && ((!bot && !!darts.length) || !!prior?.darts.length);
   const showBoard = match.configured && !demo;
   const exit = () => (result ? onMenu() : setOverlay("menu"));
   useTVBack(() => exit());
@@ -100,7 +100,7 @@ export default function Match({
               <Slots
                 game={game}
                 add={!isTV && (manual || (!!problem && !waiting && !done))}
-                onSelect={isTV || bot || missing ? undefined : (index) => edit(index)}
+                onSelect={bot || missing ? undefined : (index) => edit(index)}
               />
             )}
           </div>

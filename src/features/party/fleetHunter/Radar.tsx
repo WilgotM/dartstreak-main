@@ -1,3 +1,5 @@
+import { useTVAim } from "../useTVAim";
+import { isTV } from "@/tv";
 import {
   memo,
   useId,
@@ -10,7 +12,16 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { DARTBOARD_NUMBERS } from "@/lib/trainingDartbot";
-import { afloat, degrees, origin, polar, radius, shot, type Dart, type Point } from "./fleet";
+import {
+  afloat,
+  degrees,
+  origin,
+  polar,
+  radius,
+  shot,
+  type Dart,
+  type Point,
+} from "./fleet";
 import { solo, type Battle, type Strike } from "./game";
 import { Contact, Hull, Sweep } from "./Ships";
 
@@ -22,7 +33,13 @@ const sectors = DARTBOARD_NUMBERS.map((number, i) => ({
 const Grid = memo(function Grid() {
   return (
     <>
-      <circle r={radius} fill="#02111e" fillOpacity=".87" stroke="#299cd0" strokeWidth=".94" />
+      <circle
+        r={radius}
+        fill="#02111e"
+        fillOpacity=".87"
+        stroke="#299cd0"
+        strokeWidth=".94"
+      />
       <g fill="none" stroke="#21618a" strokeWidth=".58">
         {sectors.map(({ angle }) => (
           <path key={angle} d="M0 -15.9V-170" transform={`rotate(${angle - 9})`} />
@@ -90,7 +107,8 @@ function Impact({ strike }: { strike: Strike }) {
         {Array.from({ length: sunk ? 33 : strike.ship ? 17 : 11 }, (_, i) => {
           const v = polar(
             i * 2.4,
-            (sunk ? 44 : strike.ship ? 32 : 17) * (0.32 + 0.68 * Math.abs(Math.sin(i * 9.1))),
+            (sunk ? 44 : strike.ship ? 32 : 17) *
+              (0.32 + 0.68 * Math.abs(Math.sin(i * 9.1))),
           );
           return (
             <rect
@@ -168,6 +186,7 @@ export function Radar({
 }) {
   const { t } = useTranslation();
   const clip = useId();
+  const remote = useTVAim();
   const button = useRef<HTMLButtonElement>(null);
   const [aim, setAim] = useState<Point>(initial ?? origin);
   const [aiming, setAiming] = useState(!!initial);
@@ -190,7 +209,9 @@ export function Radar({
   }
   function key(e: KeyboardEvent<HTMLButtonElement>) {
     if (locked) return;
-    const step = e.shiftKey ? 14 : 3;
+    const factor = remote.adjust(e);
+    if (!factor) return;
+    const step = isTV ? factor * 0.5 : e.shiftKey ? 14 : 3;
     const p = { ...aim };
     switch (e.key) {
       case "ArrowUp":
@@ -210,7 +231,10 @@ export function Radar({
         p.y = 0;
         break;
       case "Escape":
-        if (captured.current !== null && e.currentTarget.hasPointerCapture(captured.current))
+        if (
+          captured.current !== null &&
+          e.currentTarget.hasPointerCapture(captured.current)
+        )
           e.currentTarget.releasePointerCapture(captured.current);
         captured.current = null;
         setAiming(false);
@@ -269,7 +293,11 @@ export function Radar({
             />
             <g transform={`translate(${aim.x} ${aim.y})`}>
               <circle r="7" stroke="currentColor" fill="#d5ef5327" strokeWidth=".84" />
-              <path stroke="currentColor" d="M0-11v8M0 3v8M-11 0h8M3 0h8" strokeWidth="1.2" />
+              <path
+                stroke="currentColor"
+                d="M0-11v8M0 3v8M-11 0h8M3 0h8"
+                strokeWidth="1.2"
+              />
               <g
                 transform={`translate(${Math.max(-124, Math.min(124, aim.x)) - aim.x} ${aim.y < -100 ? 21 : -21})`}
               >
@@ -300,6 +328,7 @@ export function Radar({
       {available && (
         <button
           ref={button}
+          data-adjusting={remote.armed}
           className="fh-trigger"
           type="button"
           aria-disabled={locked}
@@ -307,7 +336,10 @@ export function Radar({
           aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown ArrowUp Enter Space"
           onKeyDown={key}
           onFocus={(e) => setAiming(!!initial || e.currentTarget.matches(":focus-visible"))}
-          onBlur={() => setAiming(false)}
+          onBlur={() => {
+            remote.reset();
+            setAiming(false);
+          }}
           onPointerDown={(e) => {
             if (locked || !e.isPrimary || e.button !== 0) return;
             captured.current = e.pointerId;

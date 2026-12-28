@@ -618,3 +618,25 @@ html.tv .mg3-menu {
   object-position: 66% center;
   pointer-events: none;
 }
+.mg3-labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.mg3-labels span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: translateX(-150%);
+  border: 2px solid;
+  border-radius: 16px;
+  padding: 2px 9px;
+  background: #092039e8;
+  color: white;
+  font: 700 16px/19px "League Spartan", sans-serif;
+  max-width: 124px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}

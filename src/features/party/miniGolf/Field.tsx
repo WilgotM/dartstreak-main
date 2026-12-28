@@ -15,7 +15,13 @@ import { defaultAim } from "./aim";
 import type { Stroke } from "./physics";
 import type { Play } from "./session";
 
-const Ground = memo(function Ground({ course, quality }: { course: Course; quality: number }) {
+const Ground = memo(function Ground({
+  course,
+  quality,
+}: {
+  course: Course;
+  quality: number;
+}) {
   const ref = useRef<HTMLCanvasElement>(null);
   const b = terrainBounds(course);
   const left = Math.floor(b.left) - 32,
@@ -50,7 +56,26 @@ const Ground = memo(function Ground({ course, quality }: { course: Course; quali
   );
 });
 
+function BallName({ name, scale }: { name: string; scale: number }) {
+  return (
+    <text
+      y={-15 - 5 / scale}
+      textAnchor="middle"
+      fill="white"
+      stroke="#092039"
+      strokeWidth={4 / scale}
+      strokeLinejoin="round"
+      paintOrder="stroke"
+      fontSize={16 / scale}
+      fontWeight={750}
+    >
+      {name.length > 14 ? name.slice(0, 13) + "…" : name}
+    </text>
+  );
+}
+
 function Ball({
+  name,
   pos,
   colour,
   play,
@@ -62,6 +87,7 @@ function Ball({
   play: Play | null;
   speed: number;
   scale: number;
+  name: string;
 }) {
   const ball = useRef<SVGGElement>(null);
   const shadow = useRef<SVGEllipseElement>(null);
@@ -134,6 +160,7 @@ function Ball({
       />
       <ellipse ref={shadow} rx={11} ry={5.5} fill="#0716426b" />
       <g ref={ball}>
+        <BallName name={name} scale={Math.max(scale, 0.58)} />
         <circle r="10.9" fill="#15243c" stroke="white" strokeWidth="1.8" />
         <circle r="10" fill="url(#mg-ball)" />
         <g ref={spin}>
@@ -178,7 +205,8 @@ function Sparks({ play, speed, colour }: { play: Play; speed: number; colour: st
           <g key={k} transform={`translate(${event.x} ${event.y})`}>
             {Array.from({ length: n }, (_, i) => {
               const angle = i * 2.4;
-              const length = (win ? 125 : 36) * (0.52 + 0.48 * Math.abs(Math.sin(i * 12.7)));
+              const length =
+                (win ? 125 : 36) * (0.52 + 0.48 * Math.abs(Math.sin(i * 12.7)));
               const vars = {
                 "--dx": Math.cos(angle) * length + "px",
                 "--dy": (Math.sin(angle) - 0.55) * length + "px",
@@ -238,6 +266,8 @@ function ManualAim({
 }
 
 export interface FieldProps {
+  name: string;
+  others: { id: string; name: string; color: string; pos: Point }[];
   infoRef: RefObject<HTMLElement>;
   course: Course;
   pos: Point;
@@ -249,6 +279,8 @@ export interface FieldProps {
   onStroke?: (shot: Stroke) => void;
 }
 export default function Field({
+  name,
+  others,
   infoRef,
   course,
   pos,
@@ -333,14 +365,39 @@ export default function Field({
             </div>
           ))}
         <svg aria-hidden="true" className="mg-layer">
+          {others.map(({ id, pos: other, color, name }, index) => {
+            const row = [pos, ...others.slice(0, index).map((p) => p.pos)].filter(
+              (p) =>
+                Math.abs(p.x - other.x) * view.scale < 120 &&
+                Math.abs(p.y - other.y) * view.scale < 24,
+            ).length;
+            return (
+              <g key={id} transform={`translate(${other.x} ${other.y - 3})`}>
+                <circle r={10} fill={color} stroke="white" strokeWidth={2} />
+                <g transform={`translate(0 ${(-row * 21) / view.scale})`}>
+                  <BallName name={name} scale={view.scale} />
+                </g>
+              </g>
+            );
+          })}
           {(!sunk || play) && (
-            <Ball pos={pos} play={play} speed={speed} colour={colour} scale={view.scale} />
+            <Ball
+              name={name}
+              pos={pos}
+              play={play}
+              speed={speed}
+              colour={colour}
+              scale={view.scale}
+            />
           )}
           {play && play.stroke.power > 0 && speed < 10 && !area.stacked && (
             <g
               transform={`translate(${play.flight.frames[0].x} ${play.flight.frames[0].y}) rotate(${(play.stroke.angle * 180) / Math.PI})`}
             >
-              <g className="mg-strike" transform={`scale(${view.wheel / view.scale / 100})`}>
+              <g
+                className="mg-strike"
+                transform={`scale(${view.wheel / view.scale / 100})`}
+              >
                 <circle r="100" fill="none" stroke="#ffffff70" strokeWidth="1" />
                 <path d="M0 0 98.77-15.64A100 100 0 0 1 98.77 15.64Z" fill="#fff5a2a3" />
                 <circle

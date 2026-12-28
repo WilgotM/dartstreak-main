@@ -72,6 +72,8 @@ function FlatField({ match }: { match: GolfSession<Course> }) {
         infoRef={infoRef}
         course={course}
         pos={golfer.pos}
+        name={golfer.name}
+        others={game.players.filter(p => p !== golfer && !p.sunk && p.scores[game.hole] > 0)}
         colour={golfer.color}
         play={play}
         speed={speed}

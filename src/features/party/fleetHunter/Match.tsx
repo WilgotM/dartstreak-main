@@ -158,7 +158,7 @@ export default function Match({
               </button>
             </>
           )}
-          {!isTV && (<button
+          <button
             type="button"
             className="fh-correct"
             title={t("trainingLastOrders.correctDart")}
@@ -168,7 +168,7 @@ export default function Match({
           >
             <Pencil aria-hidden size={18} />
             <span>{t("trainingLastOrders.correctDart")}</span>
-          </button>)}
+          </button>
         </div>
       </footer>
       {dialog === "settings" && (

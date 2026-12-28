@@ -24,6 +24,10 @@ export default function SkyField({
   const [aim, setAim] = useState<Stroke | null>(null);
   const [overview, setOverview] = useState(false);
   const start = play?.flight.frames[0] ?? player.pos;
+  const labels = useRef<HTMLDivElement>(null);
+  const others = game.players.filter(
+    (p) => p !== player && !p.sunk && p.scores[game.hole] > 0,
+  );
   const target = defaultAim(hole, start);
   const guide = !transition && !player.botLevelId && showGuide;
   const shot = aim ?? target;
@@ -62,13 +66,8 @@ export default function SkyField({
       colour: player.color,
       sunk: player.sunk,
       aim: guide ? shot : null,
-      others: game.players.filter(
-        (p) =>
-          p !== player &&
-          !p.sunk &&
-          p.scores[game.hole] > 0 &&
-          p.pos.distanceTo(start) > 0.32,
-      ),
+      labels: labels.current,
+      others,
     };
     return () => {
       scene.current = null;
@@ -85,6 +84,13 @@ export default function SkyField({
   return (
     <>
       <div className="mg3-frame" ref={frame} aria-hidden />
+      <div className="mg3-labels" aria-hidden ref={labels}>
+        {[player, ...others].map((p) => (
+          <span key={p.id} style={{ borderColor: p.color }}>
+            {p.name}
+          </span>
+        ))}
+      </div>
       <aside className="mg-hole mg3-hole">
         <span>
           <Flag aria-hidden size={15} fill="currentColor" />

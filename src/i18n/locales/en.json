@@ -1557,6 +1557,8 @@
     "adventure": "World Tour"
   },
   "trainingMiniGolf": {
+    "remoteAim": "OK to aim. ← → rotate, ↑ outward, ↓ inward. Hold to move faster. OK saves. Back stops aiming.",
+    "remotePoint": "OK to aim. Move with arrows. OK saves. Back stops aiming.",
     "title": "Mini Golf",
     "summary": "Explore four worlds with a pinball finale every five holes.",
     "world": {

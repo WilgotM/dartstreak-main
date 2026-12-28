@@ -153,7 +153,7 @@ export default function Match({
           onMenu={onMenu}
           onCard={showCard}
           onReplay={canReplay ? match.replay : undefined}
-          onEdit={!isTV && canEdit ? () => setDialog("edit") : undefined}
+          onEdit={canEdit ? () => setDialog("edit") : undefined}
         />
       ) : (
         <>
@@ -280,9 +280,9 @@ export default function Match({
                 {t("trainingMiniGolf.miss")}
               </button>
             )}
-            {!isTV && (<button type="button" disabled={!canEdit} onClick={() => setDialog("edit")}>
+            <button type="button" disabled={!canEdit} onClick={() => setDialog("edit")}>
               {t("trainingLastOrders.correctDart")}
-            </button>)}
+            </button>
           </footer>
         </>
       )}

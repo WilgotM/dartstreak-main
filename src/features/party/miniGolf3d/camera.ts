@@ -11,6 +11,7 @@ export interface RoundView {
   transition: "intro" | "handoff" | null;
   arrive: () => void;
   frame?: HTMLElement;
+  labels?: HTMLElement;
   hole: SkyHole;
   pos: Vector3;
   colour: string;

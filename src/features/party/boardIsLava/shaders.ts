@@ -11,7 +11,7 @@ export const groundVertex = /* glsl */ `
 export const groundFragment = /* glsl */ `
   uniform sampler2D crater;
   uniform sampler2D noiseMap;
-  uniform float seconds;
+  uniform highp float seconds;
   uniform vec4 impact;
   varying vec2 world;
 
@@ -26,7 +26,7 @@ export const groundFragment = /* glsl */ `
     vec2 p = world;
     float r = length(p);
     vec2 uv = p/6.4 + .5;
-    float t = seconds;
+    highp float t = seconds;
     float pulse = field(.28*p + t*vec2(.045,-.066));
     vec2 shimmer = (pulse-.5)*vec2(.002,-.0012)*(1.-smoothstep(1.4,2.,r));
     vec4 rim = texture2D(crater, uv+shimmer);

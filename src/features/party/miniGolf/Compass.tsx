@@ -1,3 +1,5 @@
+import { useTVAim } from "../useTVAim";
+import { isTV } from "@/tv";
 import {
   useLayoutEffect,
   useRef,
@@ -44,6 +46,7 @@ export function Compass({
   const { t } = useTranslation();
   const [pointer, setPointer] = useState(false);
   const held = useRef<number | null>(null);
+  const remote = useTVAim();
   const button = useRef<HTMLButtonElement>(null);
   const [keyboard, setKeyboard] = useState(false);
   const active = !!onStroke;
@@ -71,7 +74,10 @@ export function Compass({
   }
   function key(event: KeyboardEvent<HTMLButtonElement>) {
     if (!active) return;
-    const step = event.shiftKey ? 18 : 2;
+    const factor = remote.adjust(event);
+    if (!factor) return;
+    const step = isTV ? factor * 0.25 : event.shiftKey ? 18 : 2;
+    const radial = isTV ? factor / 340 : event.shiftKey ? 0.1 : 0.02;
     let angle = aim.angle,
       r = aim.power;
     switch (event.key) {
@@ -91,10 +97,10 @@ export function Compass({
         angle -= (step * Math.PI) / 180;
         break;
       case "ArrowUp":
-        r += event.shiftKey ? 0.1 : 0.02;
+        r += radial;
         break;
       case "ArrowDown":
-        r -= event.shiftKey ? 0.1 : 0.02;
+        r -= radial;
         break;
       case "Home":
         r = 0.02;
@@ -184,6 +190,7 @@ export function Compass({
           type="button"
           className="mg-shoot"
           ref={button}
+          data-adjusting={remote.armed}
           aria-label={aimLabel ?? t("trainingMiniGolf.aim", { hit: aim.label, power })}
           aria-keyshortcuts="ArrowLeft ArrowRight ArrowDown ArrowUp Enter Space"
           onPointerDown={(e) => {
@@ -221,6 +228,7 @@ export function Compass({
           onKeyDown={key}
           onFocus={(e) => setKeyboard(e.currentTarget.matches(":focus-visible"))}
           onBlur={() => {
+            remote.reset();
             setKeyboard(false);
             if (!pointer) onAim(null);
           }}
@@ -231,7 +239,8 @@ export function Compass({
       )}
       {highlighted && (
         <span className="mg-readout" aria-hidden>
-          {aim.label} · {power}%
+          {aim.label} ·{" "}
+          {isTV && active ? (aim.power * 170).toFixed(1) + " mm" : power + "%"}
         </span>
       )}
     </div>
@@ -240,7 +249,15 @@ export function Compass({
 
 // Use the same contacts as a real throw. Show the first bank, then leave
 // the rest of the line to the player, especially on the pinball tables.
-export function AimLine({ pos, shot, course }: { pos: Point; shot: Stroke; course: Course }) {
+export function AimLine({
+  pos,
+  shot,
+  course,
+}: {
+  pos: Point;
+  shot: Stroke;
+  course: Course;
+}) {
   const { frames, impacts } = simulate(course, pos, shot);
   const contacts = impacts.filter((e) => e.kind !== "skip" && e.kind !== "cup");
   const bank = contacts[0];

@@ -1557,6 +1557,8 @@
     "adventure": "Världsturnén"
   },
   "trainingMiniGolf": {
+    "remoteAim": "OK för att sikta. ← → vrid, ↑ utåt, ↓ inåt. Håll in för snabbare steg. OK sparar. Bakåt avslutar siktet.",
+    "remotePoint": "OK för att sikta. Flytta med pilarna. OK sparar. Bakåt avslutar siktet.",
     "title": "Mini Golf",
     "summary": "Utforska fyra världar med en flipperfinal var femte hål.",
     "world": {
