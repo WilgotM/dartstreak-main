@@ -1304,6 +1304,11 @@
     "noPeriodScores": "Inga resultat under den här perioden."
   },
   "scoring": {
+    "addManual": "Lägg till manuellt",
+    "simulator": "Simulerad tavla",
+    "scan": "Skanna QR-koden eller öppna adressen på samma wifi. Stäng den här rutan för att spela.",
+    "stopSimulator": "Avsluta simulering",
+    "networkError": "Kontrollera TV:ns nätverk och försök igen.",
     "name": "Autodarts",
     "title": "Automatisk poängräkning",
     "manual": "Manuell inmatning",

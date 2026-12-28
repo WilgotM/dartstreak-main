@@ -1304,6 +1304,11 @@
     "noPeriodScores": "No scores in this period."
   },
   "scoring": {
+    "addManual": "Add manually",
+    "simulator": "Simulated board",
+    "scan": "Scan the QR code or open the address on the same Wi-Fi. Close this dialog to play.",
+    "stopSimulator": "Stop simulation",
+    "networkError": "Check the TV network and try again.",
     "name": "Autodarts",
     "title": "Automatic scoring",
     "manual": "Manual scoring",

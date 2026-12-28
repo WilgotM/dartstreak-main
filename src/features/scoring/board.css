@@ -112,3 +112,12 @@ dialog.board-dialog {
   margin: 0;
   min-height: 46px;
 }
+html.tv .practice-pair {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+  margin: 10px 0;
+}
+html.tv .practice-pair svg { flex: none; border-radius: 12px; }
+html.tv .practice-pair p { margin: 12px 0; color: var(--muted-ink); }
+html.tv .practice-pair strong { color: var(--mint); font-size: 24px; }

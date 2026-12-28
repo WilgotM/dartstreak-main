@@ -346,3 +346,18 @@ describe("local board events", () => {
     },
   );
 });
+
+it("scores practice snapshots once and starts a new visit after takeout", async () => {
+  const { boardReader } = await import("./autodarts");
+  const events: BoardEvent[] = [];
+  const read = boardReader(event => events.push(event), false, false);
+  const dart = { number: 20, multiplier: 3, coordsX: 0, coordsY: 103 / 170 };
+  const hit = { event: "throwDetected", throws: [dart] };
+  read({ throws: [] }, true);
+  read(hit);
+  read(hit);
+  read({ event: "takeoutFinished", throws: [] });
+  read(hit);
+  expect(events.map(event => event.type).filter(type => type !== "status")).toEqual(["dart", "clear", "dart"]);
+  expect(events[1]).toMatchObject({ dart: { label: "T20", score: 60, point: { distance: expect.closeTo(103) } } });
+});

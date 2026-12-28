@@ -1,3 +1,4 @@
+import { QRCodeSVG } from "qrcode.react";
 import { isTV } from "@/tv";
 import { useLayoutEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -5,6 +6,7 @@ import { ChevronRight, X } from "lucide-react";
 import {
   boardAvailable,
   selectBoard,
+  startPractice,
   useBoardState,
   validAddress,
 } from "./useBoard";
@@ -17,15 +19,21 @@ export function BoardControls({
   guest?: boolean;
   onClose?: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
-  const { host, mode, status, darts } = useBoardState();
+  const { host, mode, status, darts, practice, practiceError } = useBoardState();
   const [address, setAddress] = useState(host);
   const [open, setOpen] = useState(!!onClose);
   useLayoutEffect(() => {
     if (open) dialog.current?.showModal();
   }, [open]);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const previous = useRef(practice);
+  useLayoutEffect(() => {
+    if (open && previous.current !== practice) toggle.current?.focus();
+    previous.current = practice;
+  }, [practice, open]);
   if (!boardAvailable) return null;
   const manual = mode === "manual";
   const message = {
@@ -53,7 +61,7 @@ export function BoardControls({
           className="board-value"
           data-connected={!manual && status === "ready"}
         >
-          {manual ? t("scoring.off") : message}
+          {practice ? t("scoring.simulator") : manual ? t("scoring.off") : message}
           <ChevronRight aria-hidden size={18} />
         </span>
       </button>}
@@ -84,6 +92,16 @@ export function BoardControls({
                 <strong>{darts.map((d) => d.label).join("  ") || "–"}</strong>
               )}
             </div>
+            {practice ? (
+              <div className="practice-pair">
+                <QRCodeSVG value={practice} size={236} marginSize={4} />
+                <div>
+                  <h3>{t("scoring.simulator")}</h3>
+                  <p>{t("scoring.scan")}</p>
+                  <strong>{practice}</strong>
+                </div>
+              </div>
+            ) : (
             <form
               onSubmit={(event) => {
                 event.preventDefault();
@@ -119,6 +137,19 @@ export function BoardControls({
                 {manual ? t("scoring.connect") : t("scoring.reconnect")}
               </button>
             </form>
+            )}
+            {practiceError && <p role="alert">{t("scoring.networkError")}</p>}
+            {isTV && window.PracticeBoard && (
+              <button
+                type="button"
+                ref={toggle}
+                className="ghost-pill"
+                disabled={practice === ""}
+                onClick={() => practice ? selectBoard("board") : startPractice(i18n.language)}
+              >
+                {practice ? t("scoring.stopSimulator") : t("scoring.addManual")}
+              </button>
+            )}
             {!isTV && !manual && (
               <button
                 type="button"

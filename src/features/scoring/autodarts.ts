@@ -91,7 +91,7 @@ function stateFrame(message: unknown) {
   }
 }
 
-function boardReader(
+export function boardReader(
   update: (event: BoardEvent) => void,
   reconnect: boolean,
   occupied: boolean,

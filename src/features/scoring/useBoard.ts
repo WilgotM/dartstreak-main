@@ -2,7 +2,7 @@ import { isTV } from "@/tv";
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { local } from "@/lib/preferences";
-import { connectBoard, type BoardDart, type BoardEvent } from "./autodarts";
+import { boardReader, connectBoard, type BoardDart, type BoardEvent } from "./autodarts";
 
 export type { BoardDart };
 const developmentBoard = import.meta.env.DEV && import.meta.env.MODE !== "test";
@@ -11,7 +11,17 @@ export const boardAvailable =
 
 type Mode = "manual" | "board";
 type Status = Extract<BoardEvent, { type: "status" }>["status"];
+declare global {
+  interface Window {
+    PracticeBoard?: {
+      postMessage: (command: string) => void;
+      onmessage: ((message: MessageEvent<string>) => void) | null;
+    };
+  }
+}
 interface Snapshot {
+  practice?: string;
+  practiceError?: boolean;
   manual: boolean;
   mode: Mode;
   host: string;
@@ -79,6 +89,31 @@ function receive(event: BoardEvent) {
   });
 }
 
+export function startPractice(language: string) {
+  const bridge = window.PracticeBoard;
+  if (!isTV || !bridge) return;
+  stop?.();
+  const read = boardReader(receive, false, false);
+  stop = () => {
+    bridge.onmessage = null;
+    bridge.postMessage("stop");
+  };
+  publish({ practice: "", practiceError: false, darts: [], unread: false, status: "connecting" });
+  bridge.onmessage = ({ data }) => {
+    const frame = JSON.parse(data);
+    if (frame.error) {
+      selectBoard("board");
+      publish({ practiceError: true });
+    } else if (frame.url) {
+      publish({ practice: frame.url });
+      read({ throws: [] }, true);
+    } else {
+      read(frame);
+    }
+  };
+  bridge.postMessage(language.startsWith("sv") ? "sv" : "en");
+}
+
 function start() {
   if (state.mode !== "board" || stop || !listeners.size) return;
   publish({ status: "connecting" });
@@ -95,7 +130,7 @@ function subscribe(listener: () => void) {
       if (!listeners.size && stop) {
         stop();
         stop = undefined;
-        publish({ status: "offline", darts: [], unread: false });
+        publish({ practice: undefined, status: "offline", darts: [], unread: false });
       }
     });
   };
@@ -109,6 +144,8 @@ export function selectBoard(mode: Mode, host = state.host) {
   if (!isTV) local.set(activeKey, mode === "board" ? "true" : null);
   publish({
     mode,
+    practice: undefined,
+    practiceError: false,
     manual: false,
     host,
     darts: [],
