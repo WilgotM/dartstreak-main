@@ -1,3 +1,4 @@
+import { MatchMenu } from "./MatchMenu";
 import { useTVBack } from "./useTVBack";
 import { isTV } from "@/tv";
 import {
@@ -84,17 +85,10 @@ export default function PartyPage({
 
   const setup = stage === "setup";
   const [leaving, setLeaving] = useState(false);
-  useTVBack(setup ? null : () => {
-    if (stage === "bull") onBack();
-    else setLeaving(true);
-  });
+  const [help, setHelp] = useState(false);
+  useTVBack(stage === "bull" ? onBack : null);
   const grid = game === "trainingTicTacToe";
-  const backLabel =
-    stage === "bull"
-      ? t("common.cancel")
-      : grid
-        ? t("trainingTicTacToe.actions.changeTeams")
-        : t("trainingRedZone.actions.changePlayers");
+  const backLabel = t("common.cancel");
   const helpLabel = t(game + ".rules.title");
   const fullscreenLabel = fullscreen
     ? t("trainingTicTacToe.actions.exitFullscreen")
@@ -109,96 +103,125 @@ export default function PartyPage({
         ref={screen}
         tabIndex={-1}
       >
-        <header className="party-toolbar">
-          {setup ? (
-            <Link to="/training" className="party-tool party-back">
-              <ChevronLeft aria-hidden />
-              {t("common.back")}
-            </Link>
-          ) : (
-            <>
-              <button
-                type="button"
-                className="party-tool party-back"
-                onClick={isTV && stage === "match" ? () => setLeaving(true) : onBack}
-                aria-label={backLabel}
-                title={backLabel}
-              >
-                <ChevronLeft aria-hidden />
-                <span>{backLabel}</span>
-              </button>
-              <h1>{t(game + ".title")}</h1>
-            </>
-          )}
-          <div className="party-tools">
-            {actions?.map(({ label, icon: Icon, onClick }) => (
-              <button
-                key={label}
-                type="button"
-                className="party-tool"
-                onClick={onClick}
-                aria-label={label}
-                title={label}
-              >
-                <Icon aria-hidden />
-                <span>{label}</span>
-              </button>
-            ))}
-            <Dialog>
-              <DialogTrigger
-                className="party-tool"
-                aria-label={helpLabel}
-                title={helpLabel}
-              >
-                <CircleHelp aria-hidden />
-                <span>{helpLabel}</span>
-              </DialogTrigger>
-              <DialogContent className="party-rules">
-                <DialogTitle>
-                  {grid
-                    ? t("trainingTicTacToe.help.title")
-                    : t("trainingRedZone.rules.title")}
-                </DialogTitle>
-                <DialogDescription>
-                  {grid ? t("party.gridSummary") : t("party.zoneSummary")}
-                </DialogDescription>
-                {rules}
-              </DialogContent>
-            </Dialog>
-            {!isTV && document.fullscreenEnabled && (
-              <button
-                type="button"
-                className="circle-button"
-                onClick={toggleFullscreen}
-                aria-label={fullscreenLabel}
-                title={fullscreenLabel}
-              >
-                {fullscreen ? (
-                  <Minimize size={18} aria-hidden />
+        <Dialog open={help} onOpenChange={setHelp}>
+          <header className="party-toolbar">
+            {stage === "match" ? (
+              <>
+                <MatchMenu
+                  onExit={() => setLeaving(true)}
+                  disabled={help || leaving}
+                >
+                  {actions?.map(({ label, onClick }) => (
+                    <button type="button" key={label} onClick={onClick}>
+                      {label}
+                    </button>
+                  ))}
+                  <button type="button" onClick={() => setHelp(true)}>
+                    {helpLabel}
+                  </button>
+                  {!isTV && document.fullscreenEnabled && (
+                    <button type="button" onClick={toggleFullscreen}>
+                      {fullscreenLabel}
+                    </button>
+                  )}
+                </MatchMenu>
+                <h1>{t(game + ".title")}</h1>
+              </>
+            ) : (
+              <>
+                {setup ? (
+                  <Link to="/training" className="party-tool party-back">
+                    <ChevronLeft aria-hidden />
+                    {t("common.back")}
+                  </Link>
                 ) : (
-                  <Maximize size={18} aria-hidden />
+                  <>
+                    <button
+                      type="button"
+                      className="party-tool party-back"
+                      onClick={onBack}
+                      aria-label={backLabel}
+                      title={backLabel}
+                    >
+                      <ChevronLeft aria-hidden />
+                      <span>{backLabel}</span>
+                    </button>
+                    <h1>{t(game + ".title")}</h1>
+                  </>
                 )}
-              </button>
+                <div className="party-tools">
+                  {actions?.map(({ label, icon: Icon, onClick }) => (
+                    <button
+                      key={label}
+                      type="button"
+                      className="party-tool"
+                      onClick={onClick}
+                      aria-label={label}
+                      title={label}
+                    >
+                      <Icon aria-hidden />
+                      <span>{label}</span>
+                    </button>
+                  ))}
+                  <DialogTrigger
+                    className="party-tool"
+                    aria-label={helpLabel}
+                    title={helpLabel}
+                  >
+                    <CircleHelp aria-hidden />
+                    <span>{helpLabel}</span>
+                  </DialogTrigger>
+                  {!isTV && document.fullscreenEnabled && (
+                    <button
+                      type="button"
+                      className="circle-button"
+                      onClick={toggleFullscreen}
+                      aria-label={fullscreenLabel}
+                      title={fullscreenLabel}
+                    >
+                      {fullscreen ? (
+                        <Minimize size={18} aria-hidden />
+                      ) : (
+                        <Maximize size={18} aria-hidden />
+                      )}
+                    </button>
+                  )}
+                </div>
+              </>
             )}
-          </div>
-        </header>
+          </header>
+          <DialogContent className="party-rules">
+            <DialogTitle>
+              {grid
+                ? t("trainingTicTacToe.help.title")
+                : t("trainingRedZone.rules.title")}
+            </DialogTitle>
+            <DialogDescription>
+              {grid ? t("party.gridSummary") : t("party.zoneSummary")}
+            </DialogDescription>
+            {rules}
+          </DialogContent>
+        </Dialog>
         {stage !== "setup" && <BoardFallback />}
         {fullscreenError && (
           <p className="party-error" role="alert">
             {t("dartControls.fullscreenUnavailable")}
           </p>
         )}
-        {isTV && leaving && (
+        {leaving && (
           <Dialog open onOpenChange={setLeaving}>
             <DialogContent className="party-rules" aria-describedby={undefined}>
               <DialogTitle>{t("trainingLastOrders.confirmMenu")}</DialogTitle>
               <button className="pill" onClick={() => setLeaving(false)}>
                 {t("common.cancel")}
               </button>
-              <button className="ghost-pill" onClick={() => {
-                setLeaving(false);
-                onBack();
-              }}>
+              <button
+                className="ghost-pill"
+                onClick={() => {
+                  setLeaving(false);
+                  onBack();
+                }}
+              >
                 {t("trainingLastOrders.endGame")}
               </button>
             </DialogContent>

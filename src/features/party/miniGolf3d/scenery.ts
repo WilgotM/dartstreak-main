@@ -1,3 +1,5 @@
+import { isTV } from "@/tv";
+import { shadeBackdrop } from "./sky";
 import {
   BackSide,
   BufferAttribute,
@@ -40,7 +42,7 @@ export function atmosphere(scene: Scene, h: SkyHole) {
     pirate: ["#147ce0", "#4bdafa", "#fff1c7", "#0eafbf"],
     sky: ["", "", "", ""],
   }[h.world].map((c) => new Color(c));
-  const dome = new SphereGeometry(150, 48, 64),
+  const dome = new SphereGeometry(150, isTV ? 24 : 48, isTV ? 32 : 64),
     points = dome.getAttribute("position"),
     colors = [];
   for (let i = 0; i < points.count; i++) {
@@ -55,12 +57,12 @@ export function atmosphere(scene: Scene, h: SkyHole) {
     colors.push(c.r, c.g, c.b);
   }
   dome.setAttribute("color", new BufferAttribute(new Float32Array(colors), 3));
-  scene.add(
-    new Mesh(
-      dome,
-      new MeshBasicMaterial({ side: BackSide, vertexColors: true, fog: false }),
-    ),
+  const background = new Mesh(
+    dome,
+    new MeshBasicMaterial({ side: BackSide, vertexColors: true, fog: false }),
   );
+  shadeBackdrop(background, 10);
+  scene.add(background);
   scene.fog = new Fog(h.world === "neon" ? 0x47206f : horizon, 30, 88);
 }
 
@@ -84,7 +86,7 @@ function cake(b: Batch, p: Vector3, r: number, seed: number) {
   for (let i = 0; i < 21; i++) {
     const a = (i * tau) / 21;
     b.add(
-      "orb",
+      isTV ? "petal" : "orb",
       milk,
       p.clone().add(v(Math.sin(a) * r, -r * 0.085, Math.cos(a) * r)),
       v(0.17, 0.14 + 0.081 * Math.sin(i * 4), 0.17).multiplyScalar(r),
@@ -101,7 +103,7 @@ function lolly(b: Batch, p: Vector3, size: number, seed: number, angle: number) 
     const a = j * 0.318,
       r = size * (0.018 + j * 0.017);
     b.add(
-      "orb",
+      isTV ? "petal" : "orb",
       milk,
       top.clone().add(v(Math.cos(a) * r, Math.sin(a) * r, 0.19 * size).applyQuaternion(q)),
       v(0.126, 0.126, 0.126).multiplyScalar(size),

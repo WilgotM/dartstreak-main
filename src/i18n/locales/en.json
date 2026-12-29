@@ -1250,7 +1250,11 @@
     "lifeLost": "Lost a life",
     "draw": "Draw",
     "roundWinner": "{{player}} wins the round!",
-    "guideHint": "Tap a number for checkout routes. Tap a highlighted square to claim it."
+    "guideHint": "Tap a number for checkout routes. Tap a highlighted square to claim it.",
+    "matchMenu": "Game menu",
+    "resume": "Resume",
+    "remoteBack": "Back",
+    "escape": "Esc"
   },
   "daily": {
     "autodarts": "Autodarts is ready. Play without a camera.",

@@ -21,7 +21,7 @@ export function Panel(props: PanelProps) {
     <PartyPanel
       {...props}
       prefix="lava"
-      fallbackFocus=".lava-again, .lava-play, .lava-match[data-automatic='false'][data-complete='false'] .lava-target, .lava-match .lava-tools button:last-child"
+      fallbackFocus=".lava-again, .lava-play, .lava-match[data-automatic='false'][data-complete='false'] .lava-target, .lava-match[data-automatic=true] .match-menu-trigger:enabled"
     />
   );
 }

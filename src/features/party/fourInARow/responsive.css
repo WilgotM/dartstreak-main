@@ -276,3 +276,8 @@
   .four-center:has(.four-slots) .four-title {display:block; font-size: min(12vw,6.2dvh);}
   .four-center:has(.four-slots) .four-slots {margin-top: 11px;}
 }
+
+@media (max-width: 760px) {
+  .four-left .match-menu-trigger kbd { display:none; }
+  .four-left button.match-menu-trigger { padding-inline:8px; font-size:14px; white-space:normal; }
+}

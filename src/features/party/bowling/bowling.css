@@ -95,7 +95,7 @@
 .bowl-match {
   display: grid;
   height: 100dvh;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
   position: relative;
   overflow: clip;
 }
@@ -114,7 +114,7 @@
   left: var(--side);
   display: flex;
   flex-direction: column;
-  max-height: calc(100% - var(--cap) - 12px);
+  max-height: calc(100% - var(--cap) - 74px - env(safe-area-inset-bottom));
   gap: 8px;
 }
 .bowl-players > img {
@@ -328,6 +328,10 @@
   filter: drop-shadow(0 0.056em #073047) drop-shadow(0 0.06em 0.034em #001d3166);
   animation: bowl-pop 0.24s var(--ease);
 }
+html.tv .bowl-feedback strong {
+  filter: none;
+  text-shadow: 0 0.056em #073047, 0 0.116em 0.034em #001d3166;
+}
 .bowl-feedback[data-big="true"] strong {
   color: #ffdc43;
   rotate: -5deg;
@@ -357,28 +361,18 @@
   font-size: 17px;
   color: #e3eff7;
 }
-.bowl-controls,
-.bowl-options,
 .bowl-tools,
 .bowl-links {
   display: flex;
   align-items: center;
   gap: 9px;
 }
-.bowl-controls {
-  padding: 10px var(--side) max(10px, env(safe-area-inset-bottom));
-  background: #0e3048;
-  min-height: 64px;
-  box-shadow: 0 -1px #ffffff52;
-  position: relative;
+.bowl-match > .match-menu-trigger {
+  position: absolute;
+  z-index: 6;
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
 }
-.bowl-options {
-  flex: 1;
-}
-.bowl-options .bowl-tools {
-  margin-right: auto;
-}
-.bowl-controls button,
 .bowl-settings-panel button:not(.mg-icon),
 .bowl-links button,
 .bowl-tools button {
@@ -396,35 +390,23 @@
   font-size: clamp(15px, 1.15vw, 19px);
   font-weight: 650;
 }
-.bowl-controls .mg-icon,
 .bowl-tools button {
   padding: 0;
 }
-.bowl-controls .bowl-settings {
-  display: none;
-}
-.bowl-controls [aria-pressed="true"],
 .bowl-tools [aria-pressed="true"],
 .bowl-connect[data-live="true"] {
   background: #1b745c;
 }
-.bowl-controls button:disabled {
-  opacity: 0.47;
-  cursor: default;
-}
 .bowl-settings-panel .bowl-tools {
   justify-content: center;
 }
-.bowl-controls svg,
 .bowl-links svg {
   margin-top: -0.14em;
 }
-.bowl-controls .mg-icon svg,
 .bowl-tools .mg-icon svg {
   margin: 0;
 }
 @media (hover: hover) {
-  .bowl-controls button:enabled:hover,
   .bowl-settings-panel button:hover,
   .bowl-links button:hover,
   .bowl-player:hover {
@@ -565,32 +547,7 @@
 .bowl-results .ghost-pill {
   background: #234e69;
 }
-@media (max-width: 970px), (max-aspect-ratio: 23/20) {
-  .bowl-options {
-    display: none;
-  }
-  .bowl-controls .bowl-settings {
-    display: inline-flex;
-  }
-  .bowl-controls {
-    justify-content: center;
-    gap: 6px;
-    padding: 8px max(10px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom));
-  }
-  .bowl-controls button:not(.mg-icon) {
-    padding-inline: 0.5em;
-    flex: 1;
-    max-width: 158px;
-  }
-}
 @media (max-width: 630px) {
-  .bowl-replay span {
-    display: none;
-  }
-  .bowl-controls .bowl-replay:not(.mg-icon) {
-    max-width: 44px;
-    min-width: 44px;
-  }
   .bowl-card {
     padding: 16px 12px;
   }
@@ -843,10 +800,6 @@
     min-height: 44px;
     gap: 1px;
     padding: 6px 10px;
-  }
-  .bowl-controls {
-    min-height: 50px;
-    padding-block: 4px max(4px, env(safe-area-inset-bottom));
   }
   .bowl-feedback {
     max-width: 46%;

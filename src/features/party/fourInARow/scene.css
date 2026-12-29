@@ -199,7 +199,7 @@
 .four-rules li::marker { color: var(--yellow); font-weight: 700; }
 .four-rules h3 { margin: 20px 0 6px; font-weight: 650; }
 .four-rules p + p { margin-top: 8px; }
-.four-options > button:not(.four-icon), .four-undo {
+.four-undo {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -208,8 +208,6 @@
   border-top: 1px solid var(--hairline);
   font-weight: 550;
 }
-.four-options > button span { margin-left: auto; color: var(--muted-ink); }
-.four-options [aria-pressed="true"] span { color: var(--mint); }
 .four-pad { padding: clamp(16px,3.3dvh,28px); }
 .four-pad-info { --player:var(--seat); text-align: center; overflow-wrap: anywhere; }
 .four-pad-info p { font-weight: 550; color: var(--muted-ink); }
@@ -244,6 +242,6 @@
 .four-undo { justify-content:center; border:0; color:var(--muted-ink); margin-top:8px; min-height:44px; }
 @media (hover:hover) {
   .four-icon:enabled:hover, .four-back:hover { background:#e9f3ff18; color:white; }
-  .four-trial:hover, .four-options > button:hover, .four-undo:hover { color:var(--mint); }
+  .four-trial:hover, .four-undo:hover { color:var(--mint); }
   .four-panel .dart-pad button:hover, .four-launch .ghost-pill:hover { border-color: var(--mint); }
 }

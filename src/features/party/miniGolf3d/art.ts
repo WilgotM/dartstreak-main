@@ -1,4 +1,5 @@
 import { isTV } from "@/tv";
+import { MeshGouraudMaterial } from "three/addons/materials/MeshGouraudMaterial.js";
 import {
   BoxGeometry,
   BufferAttribute,
@@ -6,6 +7,7 @@ import {
   CanvasTexture,
   Color,
   CylinderGeometry,
+  ConeGeometry,
   DoubleSide,
   Group,
   IcosahedronGeometry,
@@ -76,13 +78,15 @@ export class GolfTextures {
 const shapes = {
   box: () => new BoxGeometry(),
   rock: () => new IcosahedronGeometry(1, 0),
-  bush: () => new IcosahedronGeometry(1, 1),
+  bush: () => new IcosahedronGeometry(1, isTV ? 0 : 1),
   orb: () => new SphereGeometry(1, isTV ? 7 : 14, isTV ? 5 : 10),
   cylinder: () => new CylinderGeometry(1, 1, 1, isTV ? 10 : 16),
   taper: () => new CylinderGeometry(0.73, 1, 1, isTV ? 8 : 12),
   cone: () => new CylinderGeometry(0.035, 1, 1, isTV ? 8 : 12),
+  distantPine: () => new ConeGeometry(1, 1, 6),
   pine: () => new CylinderGeometry(0.08, 1, 1, isTV ? 7 : 9),
-  petal: () => new SphereGeometry(1, 7, 4),
+  // Small foliage and snow dominate the vertex count on the island and winter lanes.
+  petal: () => isTV ? new SphereGeometry(1, 4, 3) : new SphereGeometry(1, 7, 4),
 };
 type Shape = keyof typeof shapes;
 type Instance = { matrix: Matrix4; color: Color };
@@ -110,15 +114,28 @@ export class Batch {
   }
   build(shadow = true) {
     const group = new Group();
-    const material = new MeshLambertMaterial();
+    // Evaluate the same scene lights per vertex on TV. Most instances are
+    // small, solid-colour props, with no normal maps or specular highlights.
+    const material = isTV
+      ? new MeshGouraudMaterial({ fog: true })
+      : new MeshLambertMaterial();
     for (const [shape, parts] of this.parts) {
       // Three stores small instance batches in a uniform block. WebGL 2
       // guarantees only 16 KiB, i.e. 256 mat4 transforms, on some GPUs.
       const limit = isTV ? 2048 : 256;
       const geometry = shapes[shape]();
+      // A room floor can be wider than the whole fog range. Interpolating
+      // fog from its corners would wash out the ground under the camera.
+      let paint = material;
+      if (
+        material instanceof MeshGouraudMaterial &&
+        parts.some(({ matrix }) => matrix.getMaxScaleOnAxis() > 30)
+      ) {
+        paint = new MeshGouraudMaterial({ fog: true, defines: { LARGE_SCENERY: 1 } });
+      }
       for (let first = 0; first < parts.length; first += limit) {
         const count = Math.min(limit, parts.length - first);
-        const mesh = new InstancedMesh(geometry, material, count);
+        const mesh = new InstancedMesh(geometry, paint, count);
         for (let i = 0; i < count; i++) {
           const { matrix, color } = parts[first + i];
           mesh.setMatrixAt(i, matrix);

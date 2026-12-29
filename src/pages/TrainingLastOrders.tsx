@@ -1,3 +1,4 @@
+import { MatchTools } from "@/features/party/MatchMenu";
 import { isTV } from "@/tv";
 import PracticeButton from "@/features/party/PracticeButton";
 import { useEffect, useRef, useState } from "react";
@@ -235,8 +236,8 @@ export default function TrainingLastOrders() {
             <ChevronLeft aria-hidden />
           </Link>
         )}
-        <nav className="lo-tools" aria-label={t("trainingLastOrders.gameTools")}>
-          {!match && setup.configured && <PracticeButton prefix="lo" onStart={() => start(true)} />}
+        {!match && <nav className="lo-tools" aria-label={t("trainingLastOrders.gameTools")}>
+          {setup.configured && <PracticeButton prefix="lo" onStart={() => start(true)} />}
           <button
             type="button"
             className="lo-icon"
@@ -260,11 +261,19 @@ export default function TrainingLastOrders() {
               {fullscreen ? <Minimize aria-hidden /> : <Maximize aria-hidden />}
             </button>
           )}
-        </nav>
+        </nav>}
 
         {match ? (
           <Match
             key={match}
+            tools={
+              <MatchTools
+                help={t("trainingLastOrders.rules.title")}
+                onHelp={() => setRules(true)}
+                fullscreen={fullscreen}
+                onFullscreen={toggleScreen}
+              />
+            }
             players={setup.players.map((p, i) => ({ ...p, color: seatColors[i] }))}
             mode={mode}
             paused={rules}

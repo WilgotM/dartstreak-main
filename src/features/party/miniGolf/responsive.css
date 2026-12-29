@@ -1,48 +1,11 @@
-@media (min-width: 1800px) {
-  .mg-controls button svg {
-    width: 1.04em;
-    height: 1.04em;
-  }
-  .mg-controls .mg-icon svg {
-    width: 1.28em;
-    height: 1.28em;
-  }
-}
 @media (max-width: 1280px) {
   .mg-match {
     --edge: max(env(safe-area-inset-left), 16px, 3vw);
   }
-  .mg-controls button {
-    padding-inline: 0.8em;
-  }
 }
 @media (max-width: 1130px) {
-  .mg-controls button {
-    padding-inline: 0.65em;
-  }
   .mg-options [aria-pressed] svg {
     display: none;
-  }
-}
-@media (max-width: 1020px) {
-  .mg-controls .mg-options {
-    display: none;
-  }
-  .mg-controls .mg-settings {
-    display: flex;
-  }
-  .mg-bar {
-    justify-content: flex-end;
-    gap: 10px;
-  }
-  .mg-controls .mg-settings {
-    margin-right: auto;
-  }
-  .mg-controls button:not(.mg-icon) {
-    padding-inline: 1.3em;
-  }
-  .mg-match[data-complete="true"] .mg-correct {
-    margin-left: 0;
   }
 }
 @media (max-height: 675px) {
@@ -61,9 +24,6 @@
   }
   .mg-scores strong {
     font-size: 16px;
-  }
-  .mg-bar {
-    min-height: 54px;
   }
 }
 @media (max-height: 575px) {
@@ -249,14 +209,16 @@
     font-size: 18px;
   }
   .mg-manual-hint {
-    bottom: 11px;
+    left: auto;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    transform: none;
+    max-width: calc(100% - 150px);
+    white-space: normal;
     font-size: 14px;
   }
   .mg-match {
     --edge: max(12px, env(safe-area-inset-left));
-  }
-  .mg-controls {
-    padding-right: max(12px, env(safe-area-inset-right));
   }
   .mg-match[data-night="true"] .mg-play {
     background-size: cover;
@@ -385,24 +347,10 @@
     font-size: 15px;
     white-space: normal;
   }
-  .mg-bar {
-    gap: 6px;
-    min-height: 60px;
-  }
-  .mg-controls button:not(.mg-icon) {
-    padding-inline: 0.55em;
-    flex: 1;
-  }
-  .mg-controls button {
-    font-size: 15px;
-  }
 }
 @media (max-width: 379px) {
   .mg-choices {
     padding-inline: 10px;
-  }
-  .mg-controls .mg-card-link {
-    display: none;
   }
   .mg-scores li {
     flex-basis: 146px;
@@ -449,9 +397,6 @@
   .mg-turn-call[data-table="true"] {
     top: calc(var(--top) + 108px);
   }
-  .mg-bar {
-    min-height: 51px;
-  }
 }
 @media (aspect-ratio > 23/20) and (max-height: 530px) {
   .mg-menu {
@@ -477,7 +422,7 @@
     left: var(--edge);
     top: 9px;
     width: 152px;
-    height: calc(100% - 18px);
+    height: calc(100% - 83px - env(safe-area-inset-bottom));
   }
   .mg-scores > img {
     display: none;
@@ -505,9 +450,6 @@
   }
   .mg-manual-hint {
     display: none;
-  }
-  .mg-bar {
-    min-height: 51px;
   }
   .mg-notice {
     width: 56%;

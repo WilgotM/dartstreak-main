@@ -14,6 +14,7 @@ import {
   Vector3,
   Vector4,
   WebGLRenderer,
+  WebGLRenderTarget,
 } from "three";
 import { DARTBOARD_NUMBERS } from "@/lib/trainingDartbot";
 import type { Hit } from "./game";
@@ -93,7 +94,24 @@ export function mountScene(
       side: DoubleSide,
     }),
   );
-  // Let opaque stone cover the expensive lava shader before it runs.
+  // The slow convection field has much less fine detail than the stone,
+  // darts and debris. Cache only that layer, in its original display space.
+  const lava = isTV ? new WebGLRenderTarget(1, 1, { depthBuffer: false }) : null;
+  const background = new Scene();
+  const surface = lava && new Mesh(
+    new PlaneGeometry(2, 2),
+    new ShaderMaterial({
+      uniforms: { field: { value: lava.texture } },
+      vertexShader: `varying vec2 coord;
+        void main() { coord = uv; gl_Position = vec4(position.xy, 1., 1.); }`,
+      fragmentShader: `uniform sampler2D field; varying vec2 coord;
+        void main() { gl_FragColor = texture2D(field, coord); }`,
+      depthWrite: false,
+    }),
+  );
+  let nextLava = 0;
+  if (lava) background.add(floor);
+  // Fill the depth buffer with opaque stone before sampling the background.
   if (isTV) board.renderOrder = -1;
   const embers = makeEmbers();
   const shards = makeShards();
@@ -103,7 +121,7 @@ export function mountScene(
   bounce.position.set(1, -2, 0.2);
   scene.add(
     board,
-    floor,
+    surface ?? floor,
     embers,
     shards.mesh,
     key,
@@ -132,6 +150,8 @@ export function mountScene(
       renderer.setScissorTest(false);
       shards.mesh.count = 0;
     }
+    // Calibrate during the opening view, before the first dart arrives.
+    if (pacing) activeUntil = now() + 1.8;
     resize();
   }
 
@@ -162,6 +182,10 @@ export function mountScene(
       Math.round(rect.height * scale),
       false,
     );
+    if (lava) {
+      lava.setSize(Math.ceil(canvas.width / 2), Math.ceil(canvas.height / 2));
+      nextLava = 0;
+    }
     embers.material.uniforms.pixelSize.value = Math.max(0.54, (radius * scale) / 280);
     requestDraw();
   }
@@ -281,6 +305,14 @@ export function mountScene(
         );
       }
     });
+    if (lava && (timestamp >= nextLava || reduced || paused || (impact.w && impact.z < 0.68))) {
+      renderer.setRenderTarget(lava);
+      renderer.render(background, camera);
+      renderer.setRenderTarget(null);
+      // The splash follows the dart at full cadence. Otherwise reuse the
+      // previous texture for one refresh during active play.
+      nextLava = timestamp + 30;
+    }
     renderer.render(scene, camera);
     if (!ready) {
       ready = true;
@@ -327,6 +359,9 @@ export function mountScene(
       mesh.geometry.dispose();
       mesh.material.dispose();
     }
+    surface?.geometry.dispose();
+    surface?.material.dispose();
+    lava?.dispose();
     shards.mesh.dispose();
     uniforms.crater.value.dispose();
     uniforms.noiseMap.value.dispose();

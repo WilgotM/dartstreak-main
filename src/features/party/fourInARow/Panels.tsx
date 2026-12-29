@@ -10,7 +10,7 @@ export function Panel(props: PanelProps) {
     <PartyPanel
       {...props}
       prefix="four"
-      fallbackFocus=".four-rematch, .four-demo, .four-enter, .four-column:enabled, .four-settings"
+      fallbackFocus=".four-rematch, .four-demo, .four-enter, .four-column:enabled, .four-match:not(:has(.four-demo, .four-enter, .four-column:enabled)) .match-menu-trigger:enabled"
     />
   );
 }

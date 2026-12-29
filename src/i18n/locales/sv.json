@@ -1250,7 +1250,11 @@
     "lifeLost": "Förlorade ett liv",
     "draw": "Oavgjort",
     "roundWinner": "{{player}} vinner omgången!",
-    "guideHint": "Tryck på ett tal för att se utgångar. Tryck på en markerad ruta för att ta den."
+    "guideHint": "Tryck på ett tal för att se utgångar. Tryck på en markerad ruta för att ta den.",
+    "matchMenu": "Spelmeny",
+    "resume": "Fortsätt",
+    "remoteBack": "Bakåt",
+    "escape": "Esc"
   },
   "daily": {
     "autodarts": "Autodarts är redo. Du spelar utan kamera.",

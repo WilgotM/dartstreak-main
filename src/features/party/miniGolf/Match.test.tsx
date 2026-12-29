@@ -127,6 +127,7 @@ describe("Mini Golf course selection", () => {
     click("Done");
     click("Start round");
     click("Tee off");
+    click("Game menu");
     click("Scorecard");
     expect(
       Array.from(document.querySelectorAll("th[title]"), (el) => el.getAttribute("title")),
@@ -157,6 +158,7 @@ describe("Mini Golf course selection", () => {
     click("Done");
     click("Start round");
     click("Tee off");
+    click("Game menu");
     click("Scorecard");
     const names = Array.from(document.querySelectorAll("th[title]"), (el) =>
       el.getAttribute("title"),
@@ -199,7 +201,9 @@ describe("Mini Golf on a physical board", () => {
     expect(screen.getByText("Hole in one!")).toBeTruthy();
     tick();
     expect(screen.getByText("Take out your darts")).toBeTruthy();
+    click("Game menu");
     expect(button("Next").disabled).toBe(true);
+    click("Resume");
     frame([ace, soft, soft], "throwDetected", "takeout");
     expect(current()).toContain("Player 1");
     frame([ace, soft, soft], "takeoutStarted", "takeoutInProgress");
@@ -249,6 +253,7 @@ describe("Mini Golf on a physical board", () => {
     tick();
     tick();
     expect(totals()).toEqual([3, 2]);
+    click("Game menu");
     click("Correct dart");
     click(/^Correct dart 1/);
     frame([unread, miss, soft]);
@@ -265,6 +270,7 @@ describe("Mini Golf on a physical board", () => {
     click("Tee off");
     frame([miss]);
     tick();
+    click("Game menu");
     click("Correct dart");
     frame([miss, miss, miss]);
     frame([]);
@@ -294,6 +300,7 @@ describe("Mini Golf on a physical board", () => {
     frame([], "started");
     frame([ace]);
     expect(totals()).toEqual([0]);
+    click("Game menu");
     click("Board control");
     click("Use Autodarts");
     expect(screen.getByText("Take out your darts")).toBeTruthy();
@@ -429,11 +436,13 @@ describe("Mini Golf without hardware", () => {
     fireEvent.keyDown(dial, { key: " " });
     tick();
     expect(totals()).toEqual([1, 0]);
+    click("Game menu");
     click("Next");
     fireEvent.click(
       within(screen.getByRole("dialog")).getByRole("button", { name: "Next" }),
     );
     expect(current()).toContain("Player 2");
+    click("Game menu");
     click("Correct dart");
     expect(screen.getByText("Previous turn · Player 1")).toBeTruthy();
     click("Undo");
@@ -447,12 +456,14 @@ describe("Mini Golf without hardware", () => {
     frame([]);
     expect(totals()).toEqual([0, 0]);
     for (let i = 0; i < 3; i++) {
+      click("Game menu");
       click("Miss");
       tick();
     }
     tick();
     expect(current()).toContain("Player 2");
-    click("Main menu");
+    click("Game menu");
+    click("Leave game");
     click("Leave game");
     click("Start round");
     expect(screen.queryByRole("dialog")).toBeNull();

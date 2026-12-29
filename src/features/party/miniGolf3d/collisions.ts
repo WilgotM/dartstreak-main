@@ -3,6 +3,8 @@ import { at, radius, railHeight, type Section, type SkyHole } from "./courses";
 
 interface Face {
   triangle: Triangle;
+  lo: Vector3;
+  hi: Vector3;
   section: Section;
   wall: boolean;
 }
@@ -16,7 +18,6 @@ const cache = new WeakMap<SkyHole, Map<number, Face[]>>();
 function buildIndex(hole: SkyHole) {
   const index = new Map<number, Face[]>();
   function triangle(a: Vector3, b: Vector3, c: Vector3, section: Section, wall: boolean) {
-    const face = { triangle: new Triangle(a, b, c), section, wall };
     const lo = a
       .clone()
       .min(b)
@@ -27,6 +28,7 @@ function buildIndex(hole: SkyHole) {
       .max(b)
       .max(c)
       .addScalar(radius + 0.001);
+    const face = { triangle: new Triangle(a, b, c), section, wall, lo, hi };
     for (let x = cell(lo.x); x <= cell(hi.x); x++)
       for (let y = cell(lo.y); y <= cell(hi.y); y++)
         for (let z = cell(lo.z); z <= cell(hi.z); z++) {
@@ -124,6 +126,14 @@ export function contacts(hole: SkyHole) {
       if (!faces) return;
       // Resolve one contact per surface, including at a shared triangle edge.
       for (const face of faces) {
+        // Each grid cell overlaps many short track sections. The exact
+        // radius-expanded bounds already exist from indexing the triangle.
+        const { lo, hi } = face;
+        if (
+          p.z < lo.z || p.z > hi.z ||
+          p.x < lo.x || p.x > hi.x ||
+          p.y < lo.y || p.y > hi.y
+        ) continue;
         face.triangle.closestPointToPoint(p, closest);
         const d2 = p.distanceToSquared(closest);
         const contact = face.wall ? wall : ground;

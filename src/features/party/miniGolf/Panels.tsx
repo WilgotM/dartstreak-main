@@ -21,7 +21,7 @@ export function Panel(props: PanelProps) {
     <PartyPanel
       {...props}
       prefix="mg"
-      fallbackFocus=".mg-result-actions button, .mg-go, .mg-play .mg-shoot, .mg-controls button:enabled"
+      fallbackFocus=".mg-result-actions button, .mg-go, .mg-play .mg-shoot, .mg-match .match-menu-trigger:enabled"
     />
   );
 }

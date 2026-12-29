@@ -201,10 +201,6 @@
 .mg-match[data-world="desert"] .mg-play {
   background: #ffc56f url("/mini-golf/desert-bg.svg") center/100% 100% no-repeat;
 }
-.mg-match[data-world="candy"] .mg-controls,
-.mg-match[data-world="desert"] .mg-controls {
-  background: var(--box);
-}
 .mg-card th[data-world="candy"] {
   color: #ffb5d8;
 }

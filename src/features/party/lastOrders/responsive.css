@@ -14,10 +14,7 @@
     font-size: max(.96em, 8.3px);
     right: max(56px, 5.5em);
   }
-  .lo-options {
-    display: none;
-  }
-  .lo-controls {
+  .lo-dock {
     bottom: var(--bar-bottom);
     gap: clamp(5px, 1.2vw, 14px);
     font-size: clamp(14px, 3.9vw, 18px);
@@ -33,10 +30,6 @@
   }
   .lo-controls button::before {
     height: 100%;
-  }
-  .lo-controls .lo-settings {
-    display: flex;
-    padding: 0;
   }
   .lo-score-action {
     font-size: 1em;
@@ -408,5 +401,23 @@
   }
   .lo-offline strong {
     font-size: 17px;
+  }
+}
+
+@media (max-width: 600px) {
+  .lo-dock .match-menu-trigger {
+    flex: 0 0 44px;
+    font-size: 0;
+  }
+  .lo-dock .match-menu-trigger kbd {
+    display: none;
+  }
+  .lo-dock .match-menu-trigger::before {
+    content: "";
+    width: 19px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    box-shadow: 0 -6px currentColor, 0 6px currentColor;
   }
 }

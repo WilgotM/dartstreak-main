@@ -1,9 +1,10 @@
+import { MatchMenu } from "../MatchMenu";
 import { useTVBack } from "../useTVBack";
 import { isTV } from "@/tv";
 import { BoardControls } from "@/features/scoring/BoardControls";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Music2, Pencil, Volume2, VolumeX, Settings2 } from "lucide-react";
+import { Music2, Volume2, VolumeX } from "lucide-react";
 import type { PartyPlayer } from "../usePartyPlayers";
 import { miss, type Options } from "./fleet";
 import { Banner, FleetList, Instruments, Results } from "./Instruments";
@@ -21,7 +22,7 @@ interface MatchProps {
   onRestart: () => void;
   onMenu: () => void;
 }
-type Dialog = "menu" | "reset" | "board" | "settings" | "early" | "edit" | "fill" | null;
+type Dialog = "menu" | "reset" | "board" | "early" | "edit" | "fill" | null;
 
 export default function Match({
   players,
@@ -34,13 +35,15 @@ export default function Match({
 }: MatchProps) {
   const { t } = useTranslation();
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const blocked = paused || dialog !== null;
   const [selected, setSelected] = useState<number>();
   const close = () => setDialog(null);
   const edit = (index?: number) => {
     setSelected(index);
     setDialog("edit");
   };
-  const session = useBattle(players, options, seed, paused || dialog !== null);
+  const session = useBattle(players, options, seed, blocked || menuOpen);
   const { game, won, effect, problem, missing, automatic, bot } = session;
   const finished = !!won && !effect;
   const { music, setMusic, effects, setEffects } = useFleetAudio(
@@ -49,7 +52,12 @@ export default function Match({
     finished,
     session.waiting,
   );
-  useTVBack(() => finished ? onMenu() : setDialog("menu"));
+  useTVBack(finished ? onMenu : null);
+  const correction = (
+    <button type="button" disabled={!session.canCorrect} onClick={() => edit()}>
+      {t("trainingLastOrders.correctDart")}
+    </button>
+  );
   const settings = (
     <>
       <button type="button" aria-pressed={music} onClick={() => setMusic(!music)}>
@@ -65,22 +73,16 @@ export default function Match({
       {session.configured && (
         <button
           type="button"
+          className="fh-board"
           data-connected={automatic && !problem}
           onClick={() => setDialog("board")}
         >
           {t("trainingLastOrders.board")}
         </button>
       )}
-      {!finished && (
-        <>
-          <button type="button" onClick={() => setDialog("menu")}>
-            {t("trainingLastOrders.menu")}
-          </button>
-          <button type="button" className="fh-reset" onClick={() => setDialog("reset")}>
-            {t("trainingLastOrders.reset")}
-          </button>
-        </>
-      )}
+      <button type="button" onClick={() => setDialog("reset")}>
+        {t("trainingLastOrders.reset")}
+      </button>
     </>
   );
   return (
@@ -126,56 +128,29 @@ export default function Match({
         <Instruments session={session} onEdit={edit} />
       </div>
       {finished && <Results game={game} won={won} onRestart={onRestart} onMenu={onMenu} />}
-      <footer className="fh-controls" aria-label={t("trainingLastOrders.controls")}>
-        <button
-          type="button"
-          className="fh-icon fh-settings"
-          aria-label={t("trainingLastOrders.controls")}
-          onClick={() => setDialog("settings")}
-        >
-          <Settings2 aria-hidden />
-        </button>
-        <div className="fh-options">{settings}</div>
-        {tools}
-        <div className="fh-actions">
-          {!finished && (
-            <>
-              {!automatic && (
-                <button
-                  type="button"
-                  disabled={!session.manual}
-                  onClick={() => session.throwDart(miss)}
-                >
-                  {t("trainingMiniGolf.miss")}
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={!session.canPass}
-                onClick={() => setDialog("early")}
-              >
-                {t("trainingLastOrders.nextPlayer")}
-              </button>
-            </>
-          )}
-          <button
-            type="button"
-            className="fh-correct"
-            title={t("trainingLastOrders.correctDart")}
-            aria-label={t("trainingLastOrders.correctDart")}
-            disabled={!session.canCorrect}
-            onClick={() => edit()}
+      <div className="fh-dock">
+        {finished ? null : (
+          <MatchMenu
+            onExit={() => setDialog("menu")}
+            disabled={blocked}
+            onOpenChange={setMenuOpen}
           >
-            <Pencil aria-hidden size={18} />
-            <span>{t("trainingLastOrders.correctDart")}</span>
-          </button>
+            <button type="button" disabled={!session.canPass} onClick={() => setDialog("early")}>
+              {t("trainingLastOrders.nextPlayer")}
+            </button>
+            {correction}
+            {tools}
+            {settings}
+          </MatchMenu>
+        )}
+        <div className="fh-controls" role="group" aria-label={t("trainingLastOrders.controls")}>
+          {finished ? correction : !automatic && (
+            <button type="button" disabled={!session.manual} onClick={() => session.throwDart(miss)}>
+              {t("trainingMiniGolf.miss")}
+            </button>
+          )}
         </div>
-      </footer>
-      {dialog === "settings" && (
-        <Panel title={t("trainingLastOrders.controls")} onClose={close}>
-          <div className="fh-options">{settings}</div>
-        </Panel>
-      )}
+      </div>
       {dialog === "board" && isTV && <BoardControls onClose={close} />}
       {dialog === "board" && !isTV && (
         <Panel title={t("trainingLastOrders.board")} onClose={close}>

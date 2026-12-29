@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useReducer, useState } from "react";
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { setManualOverride, useBoard, useBoardState } from "@/features/scoring/useBoard";
 import useMatchScreen from "../useMatchScreen";
-import { courseOf, playerOf, strokeLimit, visitOver, type Game, type Hole } from "./game";
-import { session, needsEntry, reduceSession } from "./session";
+import { courseOf, playerOf, strokeLimit, visitOver, type Game, type Hole, type Solver } from "./game";
+import { session, needsEntry, reduceSession, strokeFor } from "./session";
 import type { Stroke } from "./physics";
 
 function useReducedMotion() {
@@ -20,6 +20,7 @@ export default function useGolfSession<H extends Hole>(
   start: () => Game<H>,
   paused: boolean,
   cameraMoves = false,
+  menuOpen = false,
 ) {
   const [state, dispatch] = useReducer(reduceSession<H>, null, () => session(start()));
   const { game, pending, play } = state;
@@ -62,7 +63,7 @@ export default function useGolfSession<H extends Hole>(
     const timer = window.setTimeout(() => setArrived(world), 1900);
     return () => window.clearTimeout(timer);
   }, [world, arrived, travelling, cameraMoves, reduced, arrive]);
-  const locked = paused || travelling;
+  const locked = paused || travelling || menuOpen;
   useMatchScreen(!game.complete);
 
   const board = useBoardState();
@@ -88,9 +89,36 @@ export default function useGolfSession<H extends Hole>(
     else if (!automatic || bot || game.complete) setOccupied(true);
   }, [automatic, bot, physical, game.complete]);
 
+  const solver = useRef<Solver<H> | null>(null);
   useEffect(() => {
-    if (!play && !locked && queued && !missing) dispatch({ type: "process" });
-  }, [locked, missing, play, queued, pending]);
+    const current = game.engine.createSolver?.();
+    solver.current = current;
+    return () => {
+      current?.dispose();
+      solver.current = null;
+    };
+  }, [game.engine]);
+
+  const course = courseOf(game);
+  useEffect(() => {
+    solver.current?.warm(course);
+  }, [course, game.engine]);
+
+  // Appending a dart or takeout must not cancel the throw already in flight.
+  // For synchronous inputs also advance past consecutive identical markers.
+  const input = pending[0];
+  const synchronous = done || typeof input === "string" || !game.engine.createSolver;
+  const queue = synchronous ? pending : null;
+  useEffect(() => {
+    if (play || locked || !input || missing) return;
+    if (queue || !solver.current || typeof input === "string") {
+      dispatch({ type: "process" });
+      return;
+    }
+    return solver.current.solve(courseOf(game), golfer.pos, strokeFor(game, input), (flight) => {
+      dispatch({ type: "process", prepared: { game, input, flight } });
+    });
+  }, [locked, missing, play, input, queue, game, golfer.pos]);
 
   // Playback completes even if a dialog is opened halfway through. The
   // queue stays frozen until it closes. New inputs never reset this timer.
@@ -141,7 +169,7 @@ export default function useGolfSession<H extends Hole>(
     status !== "takeout"
       ? status
       : null;
-  const idle = !locked && !bot && !game.complete && !play && !queued;
+  const idle = !paused && !travelling && !bot && !game.complete && !play && !queued;
   const canAdvance = idle && !!game.darts.length && (!automatic || (!physical && !waiting));
   const hit = (input: Stroke) => dispatch({ type: "receive", input });
   const manual = idle && !automatic && !done;

@@ -1,8 +1,8 @@
+import { MatchMenu } from "../MatchMenu";
 import { useTVBack } from "../useTVBack";
 import { isTV } from "@/tv";
 import { BoardControls } from "@/features/scoring/BoardControls";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Settings2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import EntryPanel from "./EntryPanel";
 import { DARTBOT_THROW_INTERVAL_MS, DARTBOT_TURN_PAUSE_MS } from "@/lib/dartbotTiming";
@@ -34,6 +34,7 @@ interface MatchProps {
   mode: BarMode;
   paused: boolean;
   demo: boolean;
+  tools: React.ReactNode;
   onRestart: () => void;
   onMenu: () => void;
 }
@@ -44,7 +45,6 @@ type Overlay =
   | "menu"
   | "reset"
   | "early"
-  | "options"
   | { index: number; previous?: boolean }
   | null;
 
@@ -55,10 +55,12 @@ function manualHit(dart: PadDart) {
   return { ...dart, segment, isDouble };
 }
 
-export default function Match({ players, mode, paused, demo, onRestart, onMenu }: MatchProps) {
+export default function Match({ players, mode, paused, demo, tools, onRestart, onMenu }: MatchProps) {
   const { t } = useTranslation();
   const [game, setGame] = useState(() => startLastOrders(players, mode));
   const [overlay, setOverlay] = useState<Overlay>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const blocked = paused || overlay !== null;
   const [reveal, setReveal] = useState<LastOrdersGame | null>(
     game.event?.name === "kegExplosion" ? game : null,
   );
@@ -67,7 +69,7 @@ export default function Match({ players, mode, paused, demo, onRestart, onMenu }
   const botLevel = player.botLevelId;
   const won = !!winner(game);
   const done = turnComplete(game);
-  const locked = paused || overlay !== null;
+  const locked = blocked || menuOpen;
   const entry = typeof overlay === "object" ? overlay : null;
   useMatchScreen(!won);
   const form = useRef(1);
@@ -170,7 +172,12 @@ export default function Match({ players, mode, paused, demo, onRestart, onMenu }
   const onSelect = isTV || botLevel || board.blocked ? undefined : selectDart;
   const selectPrevious = (index: number) => setOverlay({ index, previous: true });
   const announcement = won ? game : reveal;
-  useTVBack(() => won ? onMenu() : setOverlay("menu"));
+  useTVBack(won ? onMenu : null);
+  const correction = (
+    <button type="button" className="lo-correct" disabled={!game.previous} onClick={() => setOverlay("correct")}>
+      {t("trainingLastOrders.correctDart")}
+    </button>
+  );
   const options = (
     <>
       <button type="button" aria-pressed={music} onClick={() => setMusic(!music)}>
@@ -191,10 +198,7 @@ export default function Match({ players, mode, paused, demo, onRestart, onMenu }
           {t("trainingLastOrders.board")}
         </button>
       )}
-      <button type="button" onClick={() => (won ? onMenu() : setOverlay("menu"))}>
-        {t("trainingLastOrders.menu")}
-      </button>
-      <button type="button" className="lo-reset" onClick={() => setOverlay("reset")}>
+      <button type="button" onClick={() => setOverlay("reset")}>
         {t("trainingLastOrders.reset")}
       </button>
     </>
@@ -242,97 +246,90 @@ export default function Match({ players, mode, paused, demo, onRestart, onMenu }
         <ResultBanner key={announcement.seed} game={announcement} onRestart={onRestart} />
       )}
 
-      <footer className="lo-controls" aria-label={t("trainingLastOrders.controls")}>
-        <button
-          type="button"
-          className="lo-settings"
-          aria-label={t("trainingLastOrders.controls")}
-          onClick={() => setOverlay("options")}
-        >
-          <Settings2 aria-hidden />
-        </button>
-        <div className="lo-options">{options}</div>
-        <div className="lo-score-action">
-          {demo && !won && (
-            <button
-              type="button"
-              className="lo-log lo-demo"
-              aria-disabled={!!botLevel || done}
-              autoFocus
-              onClick={() => {
-                if (locked || botLevel || done) return;
-                const dart = simulateDartbotThrow(
-                  getDartbotLevel(15),
-                  chooseLastOrdersAim(game),
-                );
-                commit(throwDart(game, dart));
-              }}
-            >
-              {botLevel ? (
-                t("trainingDartbot.throwing")
-              ) : done ? (
-                t("trainingLastOrders.demoClear")
-              ) : (
-                <>
-                  {t("trainingLastOrders.demoThrow")}{" "}
-                  <kbd>{t("trainingLastOrders.space")}</kbd>
-                </>
-              )}
-            </button>
-          )}
-          {!demo && !automatic && !won && !botLevel && !done && (
-            <button
-              type="button"
-              className="lo-log"
-              onClick={() => selectDart(game.darts.length)}
-            >
-              {t("trainingLastOrders.manual")}
-            </button>
-          )}
-          {botLevel && !won && !demo && (
-            <span role="status">{t("trainingDartbot.throwing")}</span>
-          )}
-          {automatic && !botLevel && !won && !problem && (
-            <span className="lo-live" role="status">
-              <b>{t("scoring.name")}</b>
-              <span>
-                {waiting || done
-                  ? player.name
-                  : t("trainingLastOrders.active", {
-                      player: player.name,
-                      index: game.darts.length + 1,
-                    })}
+      <div className="lo-dock">
+        {won ? (
+          <button type="button" className="lo-action" onClick={onMenu}>
+            {t("trainingLastOrders.menu")}
+          </button>
+        ) : (
+          <MatchMenu
+            onExit={() => setOverlay("menu")}
+            disabled={blocked}
+            onOpenChange={setMenuOpen}
+          >
+            {!(done && canAdvance) && (
+              <button type="button" disabled={!canAdvance} onClick={() => setOverlay("early")}>
+                {t("trainingLastOrders.nextPlayer")}
+              </button>
+            )}
+            {correction}
+            {tools}
+            {options}
+          </MatchMenu>
+        )}
+        <div className="lo-controls" role="group" aria-label={t("trainingLastOrders.controls")}>
+          <div className="lo-score-action">
+            {demo && !won && (
+              <button
+                type="button"
+                className="lo-log lo-demo"
+                aria-disabled={!!botLevel || done}
+                autoFocus
+                onClick={() => {
+                  if (locked || botLevel || done) return;
+                  const dart = simulateDartbotThrow(
+                    getDartbotLevel(15),
+                    chooseLastOrdersAim(game),
+                  );
+                  commit(throwDart(game, dart));
+                }}
+              >
+                {botLevel ? (
+                  t("trainingDartbot.throwing")
+                ) : done ? (
+                  t("trainingLastOrders.demoClear")
+                ) : (
+                  <>
+                    {t("trainingLastOrders.demoThrow")}{" "}
+                    <kbd>{t("trainingLastOrders.space")}</kbd>
+                  </>
+                )}
+              </button>
+            )}
+            {!demo && !automatic && !won && !botLevel && !done && (
+              <button
+                type="button"
+                className="lo-log"
+                onClick={() => selectDart(game.darts.length)}
+              >
+                {t("trainingLastOrders.manual")}
+              </button>
+            )}
+            {botLevel && !won && !demo && (
+              <span role="status">{t("trainingDartbot.throwing")}</span>
+            )}
+            {automatic && !botLevel && !won && !problem && (
+              <span className="lo-live" role="status">
+                <b>{t("scoring.name")}</b>
+                <span>
+                  {waiting || done
+                    ? player.name
+                    : t("trainingLastOrders.active", {
+                        player: player.name,
+                        index: game.darts.length + 1,
+                      })}
+                </span>
               </span>
-            </span>
+            )}
+          </div>
+          {done && canAdvance && (
+            <button type="button" data-next="true" onClick={advance}>
+              {t("trainingLastOrders.nextPlayer")}
+            </button>
           )}
+          {won && correction}
         </div>
-        <button
-          type="button"
-          data-next={canAdvance && done}
-          disabled={!canAdvance}
-          onClick={() => (done ? advance() : setOverlay("early"))}
-        >
-          {t("trainingLastOrders.nextPlayer")}
-        </button>
-        <button
-          type="button"
-          className="lo-correct"
-          disabled={!game.previous}
-          onClick={() => setOverlay("correct")}
-        >
-          {t("trainingLastOrders.correctDart")}
-        </button>
-      </footer>
-
-      {overlay === "options" && (
-        <Panel
-          title={t("trainingLastOrders.controls")}
-          onClose={close}
-          className="lo-settings-panel"
-        >
-          {options}
-        </Panel>
-      )}
+      </div>
       {entry && (
         <EntryPanel
           game={entry.previous ? game.previousTurn : game}

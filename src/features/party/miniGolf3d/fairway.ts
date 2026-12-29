@@ -1,3 +1,5 @@
+import { MeshGouraudMaterial } from "three/addons/materials/MeshGouraudMaterial.js";
+import { isTV } from "@/tv";
 import {
   CircleGeometry,
   DoubleSide,
@@ -194,7 +196,9 @@ function surface(textures: GolfTextures, hole: SkyHole, group: Group, detail: Ba
     // Only the putting bowl needs dense transverse samples. The rest of
     // the plank is planar across its width. Duplicate the join once to
     // keep the two indexed ribbons independent and their UVs continuous.
-    const sparse = ["pirate", "jurassic", "toybox", "carnival"].includes(hole.world);
+    const sparse =
+      isTV ||
+      ["pirate", "jurassic", "toybox", "carnival"].includes(hole.world);
     const transition =
       sparse && strip === hole.strips.at(-1)
         ? sections.findIndex((s) => s.s >= hole.route.at(-1).s - 6)
@@ -260,12 +264,23 @@ function surface(textures: GolfTextures, hole: SkyHole, group: Group, detail: Ba
     }
   }
 
-  const material = (map: ReturnType<GolfTextures["paint"]>) =>
-    new MeshLambertMaterial({
-      map,
-      side: DoubleSide,
-      vertexColors: true,
-    });
+  const material = (map: ReturnType<GolfTextures["paint"]>) => {
+    const settings = { map, side: DoubleSide, vertexColors: true, fog: true } as const;
+    if (!isTV) return new MeshLambertMaterial(settings);
+    const mat = new MeshGouraudMaterial(settings);
+    mat.onBeforeCompile = (shader) => {
+      // Approximate the sRGB curve on the textured grass and rails. Keep
+      // the shadow sample and the separate opacity used by the flyover.
+      shader.fragmentShader = shader.fragmentShader.replace(
+        "#include <colorspace_fragment>",
+        /* glsl */ `
+          vec3 linearRGB = clamp(gl_FragColor.rgb, 0., 1.);
+          gl_FragColor.rgb = max(1.23 * sqrt(linearRGB) - 0.19 * linearRGB - 0.04, 0.);
+        `,
+      );
+    };
+    return mat;
+  };
   group.add(
     turf.mesh(
       material(grassTexture(textures, hole.name === "turbo" ? "turbo" : hole.world)),

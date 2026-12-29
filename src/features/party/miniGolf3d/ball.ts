@@ -19,7 +19,7 @@ import { clamp } from "../miniGolf/courses";
 import { closestSection, radius, up, type SkyHole } from "./courses";
 import { type GolfTextures, randomSource, tau, v } from "./art";
 import type { RoundView, View } from "./camera";
-import { simulate } from "./physics";
+import { guideFlight } from "./flightSolver";
 
 function dimples(textures: GolfTextures) {
   return textures.paint("dimples", 512, (ctx) => {
@@ -68,7 +68,7 @@ function guide(group: Group, hole: SkyHole) {
       return;
     previous = aim;
     origin = pos;
-    const { frames, impacts, lost, sunk } = simulate(hole, pos, aim);
+    const { frames, impacts, lost, sunk } = guideFlight(hole, pos, aim);
     // Show the runout on the green, including rebounds past the cup.
     const putting = hole.route.at(-1).s - closestSection(hole, pos).s < 10;
     const until = putting

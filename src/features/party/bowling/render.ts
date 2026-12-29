@@ -17,6 +17,7 @@ import {
   type Material,
 } from "three/webgpu";
 import { v } from "../miniGolf3d/art";
+import { shadeBackdrop } from "../miniGolf3d/sky";
 import { createAction } from "./action";
 import { alley } from "./alley";
 import { cameraRig } from "./camera";
@@ -60,6 +61,20 @@ function world(venue: Venue, compact: boolean, maple: Texture, resin: Texture) {
   );
   const drift = surrounds(scene, venue);
   const guards = alley(lane, venue, maple);
+  if (isTV) {
+    // Reuse golf's opaque vertex-colour pass for the surrounding scenery.
+    // Keep the lacquer, reflections and moving pins on their own materials.
+    scene.traverse((item) => {
+      if (
+        item instanceof InstancedMesh &&
+        item.instanceColor &&
+        "isMeshGouraudMaterial" in item.material
+      ) {
+        shadeBackdrop(item, item.renderOrder);
+      }
+    });
+    lane.renderOrder = -1;
+  }
   const act = createAction(lane, resin);
   return {
     venue,
@@ -192,7 +207,8 @@ export function mountBowling(
     const changed = dirty || view !== seen;
     const elapsed = now - last;
     if (!changed && reduced) return;
-    if (pacing && view.mode === "play" && view.play &&
+    if (pacing && world3d?.venue !== view.venue) pacing.beginShot(true);
+    else if (pacing && view.mode === "play" && view.play &&
         (seen?.mode !== "play" || view.play !== seen.play)) pacing.beginShot();
     if (
       pacing ? !pacing.due(now, view.mode === "menu", changed) : !changed && !rolling && elapsed < 31
@@ -218,7 +234,9 @@ export function mountBowling(
       world3d.update(view, w, h, clock, dt, now, reduced);
       world3d.shadow.needsUpdate = !!(changed || rolling);
       renderer.render(world3d.scene, world3d.camera);
-      if (pacing) dirty = pacing.adapt(view.mode === "menu");
+      // Let the full lane calibrate before the first roll, but only use
+      // frames with a moving ball as evidence for increasing resolution.
+      if (pacing) dirty = pacing.adapt(view.mode === "menu", rolling);
       else if (rolling && !reduced && !changed && elapsed < 180) {
         slow = Math.max(0, slow + (elapsed > 31 ? 1 : -1));
         if (slow >= 20 && scale > 0.72) {

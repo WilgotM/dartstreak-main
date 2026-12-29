@@ -32,7 +32,18 @@ export type Hole = Pick<Course, "name" | "path" | "cup"> & {
   table?: Course["table"] | "kraken" | "extinction" | "arcade" | "circus";
 };
 export type Lie<H extends Hole> = H["path"][number];
+export interface Solver<H extends Hole> {
+  warm(hole: H): void;
+  solve(
+    hole: H,
+    start: Lie<H>,
+    stroke: Stroke,
+    complete: (flight?: Flight<Lie<H>>) => void,
+  ): (() => void) | void;
+  dispose(): void;
+}
 interface GolfEngine<H extends Hole> {
+  createSolver?: () => Solver<H> | null;
   simulate(hole: H, position: Lie<H>, shot: Stroke, record?: boolean): Flight<Lie<H>>;
   bearing(hole: H, position: Lie<H>): number;
   defaultAim(hole: H, position: Lie<H>): Stroke;

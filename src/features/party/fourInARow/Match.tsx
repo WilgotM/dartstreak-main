@@ -1,9 +1,10 @@
+import { MatchMenu } from "../MatchMenu";
 import { useTVBack } from "../useTVBack";
 import { isTV } from "@/tv";
 import { BoardControls } from "@/features/scoring/BoardControls";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ChevronLeft, PencilLine, RefreshCw, Settings2, Undo2 } from "lucide-react";
+import { ChevronLeft, PencilLine, RefreshCw, Undo2 } from "lucide-react";
 import type { PartyPlayer } from "../usePartyPlayers";
 import { Title } from "./Artwork";
 import Board from "./Board";
@@ -22,7 +23,7 @@ interface MatchProps {
   onMenu: () => void;
 }
 
-type Overlay = "board" | "options" | "reset" | "menu" | { index: number; previous: boolean } | null;
+type Overlay = "board" | "reset" | "menu" | { index: number; previous: boolean } | null;
 
 export default function Match({
   players,
@@ -36,7 +37,9 @@ export default function Match({
   const { t } = useTranslation();
   const [overlay, setOverlay] = useState<Overlay>(null);
   const close = () => setOverlay(null);
-  const locked = paused || overlay !== null;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const blocked = paused || overlay !== null;
+  const locked = blocked || menuOpen;
   const match = useGame(players, starter, demo, locked);
   const { game, bot, done, automatic, waiting, missing, problem, manual, prior } = match;
   const { effects, setEffects, music, setMusic } = useGameAudio(game);
@@ -53,7 +56,7 @@ export default function Match({
   const canEdit = !missing && ((!bot && !!darts.length) || !!prior?.darts.length);
   const showBoard = match.configured && !demo;
   const exit = () => (result ? onMenu() : setOverlay("menu"));
-  useTVBack(() => exit());
+  useTVBack(result ? onMenu : null);
   const demoReady = !bot && !done && !result;
   const mark = manual ? match.mark : demo && demoReady ? match.tryDart : undefined;
   const stateLabel = winner
@@ -110,24 +113,40 @@ export default function Match({
 
       <footer className="four-controls" aria-label={t("trainingLastOrders.controls")}>
         <div className="four-left">
-          <button
-            type="button"
-            className="four-icon"
-            aria-label={t("trainingLastOrders.menu")}
-            title={t("trainingLastOrders.menu")}
-            onClick={exit}
-          >
-            <ChevronLeft aria-hidden />
-          </button>
-          <button
-            type="button"
-            className="four-icon four-settings"
-            aria-label={t("trainingLastOrders.controls")}
-            title={t("trainingLastOrders.controls")}
-            onClick={() => setOverlay("options")}
-          >
-            <Settings2 aria-hidden />
-          </button>
+          {result ? (
+            <button
+              type="button"
+              className="four-icon"
+              aria-label={t("trainingLastOrders.menu")}
+              title={t("trainingLastOrders.menu")}
+              onClick={exit}
+            >
+              <ChevronLeft aria-hidden />
+            </button>
+          ) : (
+            <MatchMenu onExit={exit} disabled={blocked} onOpenChange={setMenuOpen}>
+              <button type="button" aria-pressed={effects} onClick={() => setEffects(!effects)}>
+                <span>{t("trainingLastOrders.effects")} · {t(effects ? "trainingLastOrders.on" : "trainingLastOrders.off")}</span>
+              </button>
+              <button type="button" aria-pressed={music} onClick={() => setMusic(!music)}>
+                <span>{t("trainingLastOrders.music")} · {t(music ? "trainingLastOrders.on" : "trainingLastOrders.off")}</span>
+              </button>
+              {showBoard && (
+                <button type="button" onClick={() => setOverlay("board")}>
+                  <span>{t("trainingLastOrders.board")} · {automatic ? t("scoring.name") : t("scoring.manual")}</span>
+                </button>
+              )}
+              {canEdit && (
+                <button type="button" onClick={() => edit((prior ?? game).darts.length - 1, !!prior)}>
+                  {t("trainingLastOrders.correctDart")}
+                </button>
+              )}
+              {tools}
+              <button type="button" onClick={() => setOverlay("reset")}>
+                {t("trainingLastOrders.reset")}
+              </button>
+            </MatchMenu>
+          )}
         </div>
         <div className="four-action">
           {result ? (
@@ -261,7 +280,6 @@ export default function Match({
           >
             <Undo2 aria-hidden />
           </button>
-          {tools}
         </div>
       </footer>
       <div role="status" className="sr-only">
@@ -276,35 +294,6 @@ export default function Match({
           t("trainingLastOrders.ready", { player: names[current] })}
       </div>
 
-      {overlay === "options" && (
-        <Panel title={t("trainingLastOrders.controls")} onClose={close} className="four-options">
-          <button type="button" aria-pressed={effects} onClick={() => setEffects(!effects)}>
-            {t("trainingLastOrders.effects")}
-            <span>{t(effects ? "trainingLastOrders.on" : "trainingLastOrders.off")}</span>
-          </button>
-          <button type="button" aria-pressed={music} onClick={() => setMusic(!music)}>
-            {t("trainingLastOrders.music")}
-            <span>{t(music ? "trainingLastOrders.on" : "trainingLastOrders.off")}</span>
-          </button>
-          {showBoard && (
-            <button type="button" onClick={() => setOverlay("board")}>
-              {t("trainingLastOrders.board")}
-              <span>{automatic ? t("scoring.name") : t("scoring.manual")}</span>
-            </button>
-          )}
-          {canEdit && (
-            <button type="button" onClick={() => edit((prior ?? game).darts.length - 1, !!prior)}>
-              {t("trainingLastOrders.correctDart")}
-            </button>
-          )}
-          <button type="button" onClick={() => setOverlay("reset")}>
-            {t("trainingLastOrders.reset")}
-          </button>
-          <button type="button" onClick={exit}>
-            {t("trainingLastOrders.menu")}
-          </button>
-        </Panel>
-      )}
       {overlay === "board" && isTV && <BoardControls onClose={close} />}
       {overlay === "board" && !isTV && (
         <Panel title={t("trainingLastOrders.board")} onClose={close}>

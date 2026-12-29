@@ -30,10 +30,6 @@
   width: max(21px, calc(23 * var(--hud)));
   height: auto;
 }
-.lava-match .lava-tools .lava-icon:last-child svg {
-  width: max(26px, calc(29 * var(--hud)));
-  stroke-width: 2.5;
-}
 .lava-turn {
   top: var(--lava-top);
   left: var(--lava-left);
@@ -371,6 +367,12 @@
   letter-spacing: -0.018em;
   filter: drop-shadow(0 0.066em 0.045em #2a0a0aab);
 }
+/* Filtering the full-screen reward layer costs a second 1080p pass.
+   Keep the existing stroke and text shadows on the score itself. */
+html.tv .lava-feedback,
+html.tv .lava-loss {
+  filter: none;
+}
 .lava-feedback[data-long="true"],
 .lava-loss[data-long="true"] {
   --duration: 1.18s;
@@ -625,4 +627,13 @@
   .lava-break i {
     animation: none;
   }
+}
+
+.lava-dart-row {
+  display: flex;
+  align-items: center;
+  gap: max(6px, calc(9 * var(--hud)));
+}
+.lava-dart-row .lava-slots {
+  flex: 1;
 }

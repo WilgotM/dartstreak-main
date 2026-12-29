@@ -1,3 +1,5 @@
+import { isTV } from "@/tv";
+import { flightSolver } from "./flightSolver";
 import type { Vector3 } from "three/webgpu";
 import { createRound } from "../miniGolf/game";
 import { scatterStroke } from "../miniGolf/aim";
@@ -43,6 +45,7 @@ export function chooseAim(hole: SkyHole, p: Vector3) {
 export function startSkyGolf(players: PartyPlayer[], courses: SkyHole[] = skyIslands) {
   return createRound(players, courses, {
     simulate,
+    createSolver: isTV ? flightSolver : undefined,
     defaultAim,
     speed: 1.36,
     bearing: (hole, p) => defaultAim(hole, p).angle,

@@ -78,6 +78,21 @@ afterEach(() => {
   vi.useRealTimers();
 });
 describe("Bowling controls", () => {
+  it("closes the camera before opening the menu and holds board input until resume", () => {
+    selectBoard("board");
+    render(<TestGame />);
+    send([], "started");
+    fireEvent.keyDown(window, { key: "c" });
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.keyDown(window, { key: "Escape" });
+    send([measured]);
+    tick();
+    expect(score()).toEqual([0]);
+    fireEvent.click(button("Resume"));
+    tick();
+    expect(score()).toEqual([10]);
+  });
   it("uses the same T20 for both players and replays without another score", () => {
     selectBoard("board");
     render(<TestGame two />);
@@ -90,6 +105,7 @@ describe("Bowling controls", () => {
     expect(current()).toContain("Rae");
     send([]);
     expect(current()).toContain("Val");
+    fireEvent.click(button("Game menu"));
     fireEvent.click(button("Replay"));
     tick(8000);
     expect(score()).toEqual([10, 0]);
@@ -131,6 +147,7 @@ describe("Bowling controls", () => {
     tick();
     tick(320);
     expect(current()).toContain("Val");
+    fireEvent.click(button("Game menu"));
     fireEvent.click(button(i18n.t("trainingLastOrders.correctDart")));
     fireEvent.click(button("Undo last dart"));
     expect(current()).toContain("Rae");

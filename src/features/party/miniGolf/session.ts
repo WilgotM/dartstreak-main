@@ -27,7 +27,10 @@ export function session<H extends Hole>(game: Game<H>): Session<H> {
 
 export type Action<H extends Hole = Course> =
   | { type: "receive"; input: Input }
-  | { type: "process" }
+  | {
+      type: "process";
+      prepared?: { game: Game<H>; input: Input; flight?: Flight<Lie<H>> };
+    }
   | { type: "settle"; play: Play<Lie<H>> }
   | { type: "fill"; stroke: Stroke }
   | { type: "edit"; index: number; stroke: Stroke }
@@ -35,6 +38,12 @@ export type Action<H extends Hole = Course> =
 
 export function needsEntry<H extends Hole>({ play, pending, game }: Session<H>) {
   return !play && !visitOver(game) && pending[0] === "unread";
+}
+
+export function strokeFor<H extends Hole>(game: Game<H>, input: Stroke | BoardDart) {
+  return "score" in input
+    ? boardStroke(input, game.engine.bearing(courseOf(game), playerOf(game).pos))
+    : input;
 }
 
 // Separate the physical event stream from animation time. A player can throw
@@ -50,6 +59,8 @@ export function reduceSession<H extends Hole>(
       if (game.complete) return state;
       return { ...state, pending: [...pending, action.input] };
     case "process": {
+      const { prepared } = action;
+      if (prepared && (game !== prepared.game || pending[0] !== prepared.input)) return state;
       if (play || !pending.length || needsEntry(state)) return state;
       if (game.complete) return session(game);
       const [input, ...rest] = pending;
@@ -59,11 +70,9 @@ export function reduceSession<H extends Hole>(
         return { ...state, game: next, pending: playerOf(next).botLevelId ? [] : rest };
       }
       if (visitOver(game) || input === "unread") return { ...state, pending: rest };
-      const course = courseOf(game),
-        start = playerOf(game).pos;
-      const stroke =
-        "score" in input ? boardStroke(input, game.engine.bearing(course, start)) : input;
-      const flight = game.engine.simulate(course, start, stroke);
+      const stroke = strokeFor(game, input);
+      const flight = prepared?.flight ??
+        game.engine.simulate(courseOf(game), playerOf(game).pos, stroke);
       return {
         game: playStroke(game, stroke, flight),
         play: { stroke, flight },

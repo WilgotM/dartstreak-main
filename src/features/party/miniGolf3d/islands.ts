@@ -2,7 +2,7 @@ import { Group, Quaternion, type Vector3 } from "three/webgpu";
 import { at, type SkyHole } from "./courses";
 import { Batch, randomSource, Ribbon, tau, v } from "./art";
 
-export function pine(b: Batch, p: Vector3, size: number, cool = false) {
+export function pine(b: Batch, p: Vector3, size: number, cool = false, distant = false) {
   b.add(
     "taper",
     "#87523b",
@@ -15,6 +15,12 @@ export function pine(b: Batch, p: Vector3, size: number, cool = false) {
   for (let i = 0; i < 3; i++) {
     const r = 0.31 - 0.05 * i;
     const c = p.clone().add(v(0, size * (0.445 + 0.2 * i)));
+    if (distant) {
+      // A closed cone retains the three tiers and underside at a fraction
+      // of the vertices of two stacked tapered cylinders.
+      b.add("distantPine", greens[i], c, v(r, 0.53, r).multiplyScalar(size));
+      continue;
+    }
     b.add("pine", greens[i], c, v(r, 0.493, r).multiplyScalar(size));
     b.add(
       "taper",

@@ -41,7 +41,10 @@ export default function SkyField({
   useLayoutEffect(() => {
     if ((!guide && !transition) || play) return;
     function switchCamera(event: KeyboardEvent) {
-      if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;
+      if (document.querySelector("dialog[open], [role=dialog]")) return;
+      if (event.key === "Escape" && (overview || transition)) event.preventDefault();
+      if (event.repeat) return;
       if (transition && (event.key.toLowerCase() === "c" || event.key === "Escape")) {
         arrive();
         return;
@@ -51,7 +54,7 @@ export default function SkyField({
     }
     window.addEventListener("keydown", switchCamera);
     return () => window.removeEventListener("keydown", switchCamera);
-  }, [guide, play, transition, arrive]);
+  }, [guide, play, transition, arrive, overview]);
   // Feed the animation loop without putting per-frame camera updates in React.
   useLayoutEffect(() => {
     scene.current = {

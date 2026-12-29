@@ -62,8 +62,9 @@ export function tenpin() {
     [0, pinHeight],
   ];
   const geometry = new LatheGeometry(
-    shape.map(([r, y]) => new Vector2(r, y - centre)),
-    isTV ? 20 : 36,
+    // Keep the base, waist and crown, skipping intermediate samples on smooth arcs.
+    (isTV ? shape.filter((_, i) => i % 2 === 0 || i === 1 || i === 3) : shape).map(([r, y]) => new Vector2(r, y - centre)),
+    isTV ? 16 : 36,
   );
   const pos = geometry.getAttribute("position");
   const uv = geometry.getAttribute("uv");

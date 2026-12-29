@@ -1,3 +1,4 @@
+import { MatchMenu } from "../MatchMenu";
 import { useTVBack } from "../useTVBack";
 import { isTV } from "@/tv";
 import { BoardControls } from "@/features/scoring/BoardControls";
@@ -10,7 +11,7 @@ import {
   type RefObject,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { ListOrdered, LocateFixed, Map, RotateCcw, Settings2 } from "lucide-react";
+import { LocateFixed, Map } from "lucide-react";
 import type { PartyPlayer } from "../usePartyPlayers";
 import { frameOf, laneOf, playerOf, rackOf, visitOver } from "./game";
 import { miss, powerAt, type Lane, type Shot } from "./lane";
@@ -45,6 +46,7 @@ export default function Match({
   onMenu,
 }: Props) {
   const { t } = useTranslation();
+  const [menuOpen, setMenuOpen] = useState(false);
   const [dialog, setDialog] = useState<Dialog>(null);
   const close = () => setDialog(null);
   const showCard = () => setDialog("card");
@@ -52,7 +54,7 @@ export default function Match({
   const [overhead, setOverhead] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
   const started = useRef(0);
-  const match = useBowling(players, lanes, paused || !!dialog);
+  const match = useBowling(players, lanes, paused || !!dialog, menuOpen);
   const {
     game,
     play,
@@ -105,7 +107,7 @@ export default function Match({
     };
   });
   useEffect(() => {
-    if (!preview || paused || dialog) return;
+    if (!preview || paused || dialog || menuOpen) return;
     const change = (e: KeyboardEvent) => {
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key.toLowerCase() === "c") setOverhead((old) => !old);
@@ -113,36 +115,8 @@ export default function Match({
     };
     window.addEventListener("keydown", change);
     return () => window.removeEventListener("keydown", change);
-  }, [preview, dialog, paused]);
-  useTVBack(() => overhead ? setOverhead(false) : finished ? onMenu() : setDialog("menu"));
-  const settings = (
-    <>
-      <div
-        className="bowl-tools"
-        onClick={() => {
-          if (dialog === "settings") close();
-        }}
-      >
-        {tools}
-      </div>
-      {match.configured && (
-        <button
-          type="button"
-          className="bowl-connect"
-          data-live={automatic && !problem}
-          onClick={() => setDialog("board")}
-        >
-          {t("scoring.name")}
-        </button>
-      )}
-      <button type="button" onClick={() => setDialog("menu")}>
-        {t("trainingLastOrders.menu")}
-      </button>
-      <button type="button" onClick={() => setDialog("reset")}>
-        {t("trainingLastOrders.reset")}
-      </button>
-    </>
-  );
+  }, [preview, dialog, paused, menuOpen]);
+  useTVBack(finished ? onMenu : overhead ? () => setOverhead(false) : null);
 
   return (
     <div className="bowl-match">
@@ -237,35 +211,16 @@ export default function Match({
               </div>
             ) : null}
           </div>
-          <footer className="bowl-controls" aria-label={t("trainingLastOrders.controls")}>
-            <button
-              className="mg-icon bowl-settings"
-              type="button"
-              aria-label={t("trainingLastOrders.controls")}
-              onClick={() => setDialog("settings")}
-            >
-              <Settings2 aria-hidden />
+          <MatchMenu
+            onExit={() => setDialog("menu")}
+            disabled={paused || !!dialog || overhead}
+            onOpenChange={setMenuOpen}
+          >
+            <button type="button" onClick={showCard}>
+              {t("trainingBowling.scorecard")}
             </button>
-            <div className="bowl-options">{settings}</div>
-            <button
-              className="mg-icon"
-              type="button"
-              aria-label={t("trainingBowling.scorecard")}
-              title={t("trainingBowling.scorecard")}
-              onClick={showCard}
-            >
-              <ListOrdered aria-hidden />
-            </button>
-            <button
-              type="button"
-              className="bowl-replay"
-              disabled={!canReplay}
-              onClick={match.replay}
-              aria-label={t("trainingBowling.replay")}
-              title={t("trainingBowling.replay")}
-            >
-              <RotateCcw aria-hidden size={18} />
-              <span>{t("trainingBowling.replay")}</span>
+            <button type="button" disabled={!canReplay} onClick={match.replay}>
+              {t("trainingBowling.replay")}
             </button>
             {match.canAdvance ? (
               <button type="button" onClick={match.advance}>
@@ -283,7 +238,23 @@ export default function Match({
             <button type="button" disabled={!canEdit} onClick={() => setDialog("edit")}>
               {t("trainingLastOrders.correctDart")}
             </button>
-          </footer>
+            {match.configured && (
+              <button
+                type="button"
+                className="bowl-connect"
+                data-live={automatic && !problem}
+                onClick={() => setDialog("board")}
+              >
+                {t("scoring.name")}
+              </button>
+            )}
+            <button type="button" onClick={() => setDialog("settings")}>
+              {t("trainingLastOrders.controls")}
+            </button>
+            <button type="button" onClick={() => setDialog("reset")}>
+              {t("trainingLastOrders.reset")}
+            </button>
+          </MatchMenu>
         </>
       )}
       {dialog === "card" && <Card game={shown} onClose={close} />}
@@ -293,7 +264,7 @@ export default function Match({
           title={t("trainingLastOrders.controls")}
           onClose={close}
         >
-          {settings}
+          <div className="bowl-tools" onClick={close}>{tools}</div>
         </Panel>
       )}
       {dialog === "board" && isTV && <BoardControls onClose={close} />}

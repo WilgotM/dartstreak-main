@@ -14,7 +14,7 @@
   overflow: clip;
 }
 .fh-play,
-.fh-controls {
+.fh-dock {
   width: min(100%, max(79vw, calc(1290 * var(--hud))));
   justify-self: center;
   min-width: 0;
@@ -380,19 +380,20 @@
 }
 
 .fh-controls,
-.fh-options,
-.fh-actions,
+.fh-dock,
 .fh-again {
   display: flex;
   align-items: center;
   gap: calc(10 * var(--hud));
 }
-.fh-controls {
+.fh-dock {
   padding-inline: 6px;
+}
+.fh-controls {
+  margin-left: auto;
   --button-height: max(44px, calc(46 * var(--hud)));
 }
 .fh-controls button,
-.fh-panel .fh-options button,
 .fh-again button {
   font-family: var(--fleet-font);
   background: #082437f5;
@@ -410,52 +411,16 @@
   letter-spacing: -0.014em;
   padding: 0.16em calc(19 * var(--hud, 1px)) 0;
 }
-.fh-controls .fh-icon {
-  padding: 0;
-  width: var(--button-height);
-  height: var(--button-height);
-}
-.fh-controls .fh-settings {
-  display: none;
-}
-.fh-options button svg {
-  margin-bottom: 0.19em;
-}
-.fh-controls button[aria-pressed="true"],
-.fh-panel .fh-options button[aria-pressed="true"] {
-  border-color: #c1effd;
-  background: #195771;
-}
-.fh-options button[data-connected="true"]::before {
+button.fh-board[data-connected="true"]::before {
   content: "";
   width: 0.44em;
   height: 0.44em;
-  background: var(--scan);
+  background: #66eccf;
   border-radius: 50%;
-  margin-bottom: 0.11em;
-}
-.fh-actions {
-  margin-left: auto;
-}
-.fh-actions button {
-  min-width: calc(89 * var(--hud));
-}
-.fh-actions .fh-correct {
-  min-width: calc(166 * var(--hud));
-}
-.fh-correct svg {
-  display: none;
-}
-.fh-panel .fh-options {
-  display: grid;
-  gap: 10px;
-}
-.fh-panel .fh-options button {
-  font-size: 18px;
+  margin-right: .4em;
 }
 @media (hover: hover) {
   .fh-controls button:enabled:hover,
-  .fh-panel .fh-options button:enabled:hover,
   .fh-again button:hover {
     background: #236481;
     border-color: #b1f1ff;

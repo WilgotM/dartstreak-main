@@ -118,6 +118,7 @@ describe("Tic Tac Toe bot turns", () => {
     const shownDarts = JSON.parse(screen.getByTestId("dartbot-scene").getAttribute("data-darts"));
     expect(shownDarts).toEqual(vi.mocked(simulateDartbotThrow).mock.results.map((result) => result.value));
     expect(screen.getByText("Last Dartbot turn.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
     fireEvent.click(screen.getByRole("button", { name: "New board" }));
     expect(screen.getByTestId("dartbot-scene").getAttribute("data-darts")).toBe("[]");
   });
@@ -127,7 +128,9 @@ describe("Tic Tac Toe bot turns", () => {
     await startTicTacToe();
     for (let index = 0; index < 3; index += 1) fireEvent.click(screen.getByRole("button", { name: "MISS" }));
     await tick();
-    fireEvent.click(screen.getByRole("button", { name: "Change teams" }));
+    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Leave game" }));
+    fireEvent.click(screen.getByRole("button", { name: "Leave game" }));
     const count = vi.mocked(simulateDartbotThrow).mock.calls.length;
     await tick(6000);
     expect(vi.mocked(simulateDartbotThrow)).toHaveBeenCalledTimes(count);
@@ -234,13 +237,16 @@ describe("Red Zone bot turns", () => {
     expect(screen.getAllByText("Round 2").length).toBeGreaterThan(0);
     expect(JSON.parse(screen.getByTestId("dartbot-scene").getAttribute("data-danger"))).toEqual(expect.arrayContaining([20, 5, 1]));
     expect(JSON.parse(screen.getByTestId("dartbot-scene").getAttribute("data-darts"))).toHaveLength(3);
+    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
     fireEvent.click(screen.getByRole("button", { name: "New game" }));
     expect(screen.getByTestId("dartbot-scene").getAttribute("data-darts")).toBe("[]");
     expect(screen.getAllByText("Round 1").length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole("button", { name: "Safe Hit" }));
     await tick(2200);
     expect(vi.mocked(simulateDartbotThrow)).toHaveBeenCalledTimes(4);
-    fireEvent.click(screen.getByRole("button", { name: "Change players" }));
+    fireEvent.click(screen.getByRole("button", { name: "Game menu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Leave game" }));
+    fireEvent.click(screen.getByRole("button", { name: "Leave game" }));
     await tick(6000);
     expect(vi.mocked(simulateDartbotThrow)).toHaveBeenCalledTimes(4);
     fireEvent.click(screen.getByRole("radio", { name: "Local players" }));

@@ -640,3 +640,17 @@ html.tv .mg3-menu {
   text-overflow: ellipsis;
   overflow: hidden;
 }
+
+/* Keep the small moving tags and fixed scoreboard in their own layers
+   instead of repainting a transparent full-screen HUD with each shot. */
+html.tv .mg3-labels span,
+html.tv .mg3 .mg-scores,
+html.tv .mg3 .mg3-wheel,
+html.tv .mg3 .mg3-hole {
+  will-change: transform;
+}
+
+html.tv .mg3 .mg-scores {
+  height: fit-content;
+  max-height: calc(100% - var(--cap) - 74px - env(safe-area-inset-bottom));
+}

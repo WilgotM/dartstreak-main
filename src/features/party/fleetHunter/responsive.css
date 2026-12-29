@@ -53,24 +53,14 @@
     padding-inline: calc(12 * var(--hud));
   }
   .fh-controls,
-  .fh-actions,
-  .fh-options {
+  .fh-dock {
     gap: 7px;
-  }
-  .fh-match .fh-actions button {
-    min-width: 0;
   }
   .fh-right .fh-box {
     padding-inline: 9px;
   }
 }
 @media (max-width: 1090px) {
-  .fh-controls .fh-options {
-    display: none;
-  }
-  .fh-controls .fh-settings {
-    display: inline-flex;
-  }
   .fh-match {
     --pad: 10px;
   }
@@ -521,15 +511,15 @@
   .fh-notice strong {
     font-size: 18px;
   }
-  .fh-controls {
+  .fh-dock {
     padding: 0 4px;
     gap: 5px;
     width: min(100%, 760px);
   }
-  .fh-actions {
+  .fh-controls {
     gap: 5px;
   }
-  .fh-controls button:not(.fh-icon) {
+  .fh-controls button {
     min-width: 44px;
     padding-inline: 10px;
     font-size: 16px;
@@ -572,21 +562,12 @@
     padding-inline: 7px;
     gap: 6px;
   }
-  .fh-controls .fh-icon {
-    width: 44px;
-  }
-  .fh-controls .fh-icon svg {
-    width: 20px;
-  }
-  .fh-controls button:not(.fh-icon) {
+  .fh-controls button {
     padding-inline: 7px;
   }
 }
 @media (max-width: 379px) {
-  .fh-controls .fh-fullscreen {
-    display: none;
-  }
-  .fh-controls button:not(.fh-icon) {
+  .fh-controls button {
     padding-inline: 5px;
     font-size: 15px;
   }
@@ -604,14 +585,6 @@
   }
   .fh-again button {
     font-size: 16px;
-  }
-}
-@media (max-width: 320px) {
-  .fh-controls .fh-correct svg {
-    display: block;
-  }
-  .fh-controls .fh-correct span {
-    display: none;
   }
 }
 @media (max-aspect-ratio: 6/5) and (max-height: 640px),
@@ -670,5 +643,23 @@
   .fh-panel * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .fh-dock .match-menu-trigger {
+    flex: 0 0 44px;
+    font-size: 0;
+  }
+  .fh-dock .match-menu-trigger kbd {
+    display: none;
+  }
+  .fh-dock .match-menu-trigger::before {
+    content: "";
+    width: 19px;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    box-shadow: 0 -6px currentColor, 0 6px currentColor;
   }
 }

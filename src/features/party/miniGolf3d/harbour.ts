@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import { monster } from "./piracy";
 import {
   BufferGeometry,
@@ -83,6 +84,7 @@ function lagoon(scene: Scene, textures: GolfTextures, y: number) {
   const ocean = new Mesh(new PlaneGeometry(240, 240), new MeshBasicMaterial({ map }));
   ocean.rotation.x = -Math.PI / 2;
   ocean.position.y = y;
+  if (isTV) ocean.renderOrder = 8;
   scene.add(ocean);
   return (t: number) => {
     map.offset.set(t * 0.023, t * 0.014);

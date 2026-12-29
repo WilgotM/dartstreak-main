@@ -169,19 +169,25 @@ describe("Last Orders at the bar", () => {
     frame([]);
     expect(glass(1, 0)).toBeTruthy();
     const practice = button(/^Throw test dart/);
+    click("Game menu");
     const sound = button(/^Effects/);
-    sound.focus();
+    const pressed = sound.getAttribute("aria-pressed");
     fireEvent.click(sound, { detail: 1 });
-    expect(document.activeElement).toBe(practice);
-    sound.focus();
-    fireEvent.click(sound, { detail: 0 });
-    expect(document.activeElement).toBe(sound);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    click("Game menu");
+    expect(button(/^Effects/).getAttribute("aria-pressed")).not.toBe(pressed);
+    click(/^Effects/);
     for (let i = 0; i < 3; i++) fireEvent.click(practice);
     expect(button("Removing darts…")).toBe(practice);
     expect(practice.getAttribute("aria-disabled")).toBe("true");
     frame([bull]);
     frame([]);
     expect(current()).toContain("Player 1");
+    click("Game menu");
+    tick(5000);
+    click("Resume");
+    expect(current()).toContain("Player 1");
+    click("Game menu");
     click("How to play");
     tick(5000);
     click("Close");
@@ -190,7 +196,8 @@ describe("Last Orders at the bar", () => {
     expect(current()).toContain("Player 2");
     expect(button(/^Throw test dart/)).toBe(practice);
     expect(localStorage.getItem("dartstreak.board.enabled")).toBe("true");
-    click("Main menu");
+    click("Game menu");
+    click("Leave game");
     click("Leave game");
     click("Open the bar");
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -214,7 +221,8 @@ describe("Last Orders at the bar", () => {
         document.dispatchEvent(new Event("visibilitychange"));
       });
       expect(request).toHaveBeenCalledTimes(2);
-      click("Main menu");
+      click("Game menu");
+      click("Leave game");
       click("Leave game");
       expect(second.release).toHaveBeenCalledOnce();
     } finally {
@@ -267,10 +275,12 @@ describe("Last Orders at the bar", () => {
     expect(glass(1, 25)).toBeTruthy();
     click("Next");
     expect(current()).toContain("Player 2");
+    click("Game menu");
     click("Correct dart");
     click("Undo");
     expect(current()).toContain("Player 1");
     expect(glass(1, 45)).toBeTruthy();
+    click("Game menu");
     click("Next");
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Next" }));
     expect(current()).toContain("Player 2");
@@ -282,6 +292,7 @@ describe("Last Orders at the bar", () => {
     frame([triple, triple, triple]);
     frame([]);
     expect(glass(1, 0, 1)).toBeTruthy();
+    click("Game menu");
     click("Correct dart");
     expect(screen.getByText("Previous turn · Player 1")).toBeTruthy();
     click(/^Correct dart 2/);
@@ -293,6 +304,7 @@ describe("Last Orders at the bar", () => {
     frame([bull]);
     expect(glass(1, 110)).toBeTruthy();
     expect(glass(2, 70)).toBeTruthy();
+    click("Game menu");
     click("Correct dart");
     expect(screen.queryByText("Previous turn · Player 1")).toBeNull();
   });
@@ -305,7 +317,9 @@ describe("Last Orders at the bar", () => {
     expect(glass(1, 60)).toBeTruthy();
     frame([]);
     expect(current()).toContain("Player 1");
+    click("Game menu");
     expect(button("Next").disabled).toBe(true);
+    click("Resume");
     expect(screen.getByText("Check dart 2")).toBeTruthy();
     click("Add missing dart");
     click("10");
@@ -381,7 +395,9 @@ describe("Last Orders at the bar", () => {
     click("20");
     expect(glass(1, 180, 1)).toBeTruthy();
     expect(glass(2, 40)).toBeTruthy();
+    click("Game menu");
     expect(button("Next").disabled).toBe(true);
+    click("Resume");
     tick(2200);
     expect(screen.getByText("Remove the darts to continue")).toBeTruthy();
     frame([]);
@@ -409,7 +425,9 @@ describe("Last Orders at the bar", () => {
     frame([triple, triple, double]);
     frame([triple, triple, double]);
     expect(glass(1, 160)).toBeTruthy();
+    click("Game menu");
     expect(button("Next").disabled).toBe(true);
+    click("Resume");
     frame([], "takeoutStarted", "Takeout in progress");
     expect(current()).toContain("Player 1");
     frame([]);
@@ -477,7 +495,9 @@ describe("Last Orders at the bar", () => {
     click("20");
     click("Play again");
     expect(glass(1, 0)).toBeTruthy();
+    click("Game menu");
     expect(button("Correct dart").disabled).toBe(true);
+    click("Resume");
   });
 
   it("allows manual scoring after a disconnect without forgetting the board", () => {
@@ -491,6 +511,7 @@ describe("Last Orders at the bar", () => {
     click("Miss");
     expect(glass(1, 40)).toBeTruthy();
     expect(localStorage.getItem("dartstreak.board.enabled")).toBe("true");
+    click("Game menu");
     click("Board control");
     click("Use Autodarts");
     tick(1000);
@@ -507,6 +528,7 @@ describe("Last Orders at the bar", () => {
     frame([miss]);
     frame([]);
     expect(current()).toContain("Dartbot");
+    click("Game menu");
     click("How to play");
     tick(10000);
     click("Close");

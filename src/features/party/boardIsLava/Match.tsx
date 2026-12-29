@@ -1,19 +1,10 @@
+import { MatchMenu } from "../MatchMenu";
 import { useTVBack } from "../useTVBack";
 import { isTV } from "@/tv";
 import { BoardControls } from "@/features/scoring/BoardControls";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import {
-  ArrowRight,
-  AudioLines,
-  ChevronRight,
-  Crosshair,
-  Menu,
-  RefreshCw,
-  Users,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { ChevronRight, RefreshCw } from "lucide-react";
 import { local } from "@/lib/preferences";
 import type { PartyPlayer } from "../usePartyPlayers";
 import { currentPlayer, standings, target, visitOver, type Game, type Level } from "./game";
@@ -35,7 +26,7 @@ interface MatchProps {
   onMenu: () => void;
 }
 
-type Overlay = Entry | "controls" | "board" | "leave" | "restart" | "early" | "ranks" | null;
+type Overlay = Entry | "board" | "leave" | "restart" | "early" | "ranks" | null;
 
 function Results({
   game,
@@ -116,17 +107,14 @@ export default function Match({
   const [overlay, setOverlay] = useState<Overlay>(null);
   const [selected, setSelected] = useState<number>();
   const close = () => setOverlay(null);
-  const locked = paused || overlay !== null;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const blocked = paused || overlay !== null;
+  const locked = blocked || menuOpen;
   const match = useLavaMatch(players, level, order, locked);
   const { game, feedback, manual, missing, problem, waiting, automatic } = match;
   const player = currentPlayer(game);
   const done = visitOver(game);
   const [trial, setTrial] = useState(practice);
-  const toolsButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (automatic && document.activeElement === document.body)
-      toolsButton.current?.focus({ preventScroll: true });
-  }, [automatic]);
   useMatchSounds(audio, game, feedback, locked);
 
   const highScoreKey = "lava.best." + level;
@@ -146,10 +134,8 @@ export default function Match({
     setOverlay("edit");
   };
   const enter = () => setOverlay("enter");
-  const controls = t("trainingLastOrders.controls");
   const ranks = t("trainingBoardIsLava.standings");
-  useTVBack(() => game.complete ? onMenu() : setOverlay("leave"));
-  const showMenu = () => setOverlay("controls");
+  useTVBack(game.complete ? onMenu : null);
   const next = () => {
     if (done) match.advance();
     else setOverlay("early");
@@ -176,28 +162,49 @@ export default function Match({
       ) : (
         <>
           <Turn game={game} automatic={automatic} practice={trial} waiting={waiting} />
-          <nav className="lava-tools" aria-label={t("trainingLastOrders.gameTools")}>
-            {tools}
-            <button
-              type="button"
-              ref={toolsButton}
-              className="lava-icon"
-              onClick={showMenu}
-              aria-label={controls}
-              title={controls}
-            >
-              <Menu aria-hidden />
-            </button>
-          </nav>
           <Scores game={game} onShow={() => setOverlay("ranks")} />
           <footer className="lava-dock" aria-label={t("trainingBoardIsLava.darts")}>
-            <Slots
-              game={game}
-              manual={manual}
-              canEdit={match.canEdit}
-              enter={enter}
-              edit={edit}
-            />
+            <div className="lava-dart-row">
+              <MatchMenu
+                onExit={() => setOverlay("leave")}
+                disabled={blocked}
+                onOpenChange={setMenuOpen}
+              >
+                <button
+                  type="button"
+                  aria-pressed={audio.effects}
+                  onClick={() => audio.setEffects(!audio.effects)}
+                >
+                  <span>{t("trainingLastOrders.effects")} · {t(audio.effects ? "trainingLastOrders.on" : "trainingLastOrders.off")}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={audio.ambience}
+                  onClick={() => audio.setAmbience(!audio.ambience)}
+                >
+                  <span>{t("trainingBoardIsLava.ambience")} · {t(audio.ambience ? "trainingLastOrders.on" : "trainingLastOrders.off")}</span>
+                </button>
+                <button type="button" onClick={() => setOverlay("ranks")}>
+                  {ranks}
+                </button>
+                {match.configured && (
+                  <button type="button" onClick={() => setOverlay("board")}>
+                    {t("trainingLastOrders.board")}
+                  </button>
+                )}
+                {tools}
+                <button type="button" onClick={() => setOverlay("restart")}>
+                  {t("trainingLastOrders.reset")}
+                </button>
+              </MatchMenu>
+              <Slots
+                game={game}
+                manual={manual}
+                canEdit={match.canEdit}
+                enter={enter}
+                edit={edit}
+              />
+            </div>
             {!player.botLevelId && (!automatic || match.canAdvance) && (
               <div className="lava-commands">
                 {!automatic && (
@@ -259,53 +266,6 @@ export default function Match({
         </>
       )}
 
-      {overlay === "controls" && (
-        <Panel title={controls} onClose={close} className="lava-controls">
-          <div className="lava-quick">{tools}</div>
-          <button
-            type="button"
-            aria-pressed={audio.effects}
-            onClick={() => audio.setEffects(!audio.effects)}
-          >
-            {audio.effects ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
-            {t("trainingLastOrders.effects")}
-            <span>{t(audio.effects ? "trainingLastOrders.on" : "trainingLastOrders.off")}</span>
-          </button>
-          <button
-            type="button"
-            aria-pressed={audio.ambience}
-            onClick={() => audio.setAmbience(!audio.ambience)}
-          >
-            <AudioLines aria-hidden />
-            {t("trainingBoardIsLava.ambience")}
-            <span>
-              {t(audio.ambience ? "trainingLastOrders.on" : "trainingLastOrders.off")}
-            </span>
-          </button>
-          <button type="button" onClick={() => setOverlay("ranks")}>
-            <Users aria-hidden />
-            {ranks}
-            <ChevronRight aria-hidden />
-          </button>
-          {match.configured && (
-            <button type="button" onClick={() => setOverlay("board")}>
-              <Crosshair aria-hidden />
-              {t("trainingLastOrders.board")}
-              <ChevronRight aria-hidden />
-            </button>
-          )}
-          <button type="button" onClick={() => setOverlay("restart")}>
-            <RefreshCw aria-hidden />
-            {t("trainingLastOrders.reset")}
-            <ChevronRight aria-hidden />
-          </button>
-          <button type="button" onClick={() => setOverlay("leave")}>
-            <ArrowRight aria-hidden />
-            {t("trainingLastOrders.menu")}
-            <ChevronRight aria-hidden />
-          </button>
-        </Panel>
-      )}
       {overlay === "board" && isTV && <BoardControls onClose={close} />}
       {overlay === "board" && !isTV && (
         <Panel title={t("trainingLastOrders.board")} onClose={close}>

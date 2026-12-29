@@ -20,7 +20,13 @@ function useReducedMotion() {
   return reduced;
 }
 
-export default function useBowling(players: PartyPlayer[], lanes: Lane[], paused: boolean) {
+export default function useBowling(
+  players: PartyPlayer[],
+  lanes: Lane[],
+  paused: boolean,
+  menuOpen = false,
+) {
+  const locked = paused || menuOpen;
   const [state, dispatch] = useReducer(reduceSession, null, () =>
     session(startGame(players, lanes)),
   );
@@ -78,7 +84,7 @@ export default function useBowling(players: PartyPlayer[], lanes: Lane[], paused
   // or takeout received while calculating must not restart the first shot.
   const input = pending[0];
   useEffect(() => {
-    if (paused || play || !input || missing) return;
+    if (locked || play || !input || missing) return;
     const current = worker.current;
     if (!current || typeof input === "string" || done) {
       dispatch({ type: "process" });
@@ -111,7 +117,7 @@ export default function useBowling(players: PartyPlayer[], lanes: Lane[], paused
       fallback();
     }
     return () => { finish(); };
-  }, [paused, play, input, missing, done, game, lane, mask]);
+  }, [locked, play, input, missing, done, game, lane, mask]);
 
   // A throw already rolling finishes behind a dialog. Later inputs wait for
   // its dismissal. This keeps the audio, camera and the real board in sync.
@@ -127,7 +133,7 @@ export default function useBowling(players: PartyPlayer[], lanes: Lane[], paused
   }, [play, reduced]);
 
   useEffect(() => {
-    if (paused || game.complete || queued || play || (!bot && (automatic || !done))) return;
+    if (locked || game.complete || queued || play || (!bot && (automatic || !done))) return;
     const id = window.setTimeout(
       () => {
         dispatch({ type: "receive", input: done ? "clear" : botShot(guide, bot) });
@@ -135,7 +141,7 @@ export default function useBowling(players: PartyPlayer[], lanes: Lane[], paused
       done ? 310 : 1250,
     );
     return () => clearTimeout(id);
-  }, [paused, game, queued, play, automatic, done, bot, guide]);
+  }, [locked, game, queued, play, automatic, done, bot, guide]);
 
   const live = automatic && !bot && !game.complete && !missing;
   const waiting = live && (occupied || board.status === "takeout" || (done && physical));

@@ -1,10 +1,22 @@
-.lo-controls {
+.lo-dock {
+  display: flex;
+  align-items: center;
   position: absolute;
   z-index: 4;
   inset: auto max(1.25em, env(safe-area-inset-right)) max(.5em, env(safe-area-inset-bottom)) max(1.25em, env(safe-area-inset-left));
   gap: .625em;
 }
-.lo-controls button, .lo-settings-panel > button:not(.lo-icon), .lo-action {
+.lo-controls {
+  flex: 1;
+  min-width: 0;
+  gap: inherit;
+}
+.lo-dock > .lo-action {
+  margin: 0;
+  width: auto;
+  padding-inline: .75em;
+}
+.lo-controls button, .lo-action {
   min-height: 44px;
   min-width: 44px;
   font-weight: 670;
@@ -39,45 +51,27 @@
   background: #231107f5;
   border: max(2px, .1em) solid var(--brass);
 }
-.lo-controls [aria-pressed="true"]::before, .lo-settings-panel > button[aria-pressed="true"] {
-  background: #6a350e;
-  border-color: var(--light-gold);
-}
 .lo-controls button:disabled {
   opacity: .43;
 }
-.lo-options {
-  display: contents;
-}
-.lo-controls [aria-pressed]:first-child {
-  width: 7.42em;
-}
-.lo-controls .lo-board-btn {
-  width: 9em;
-}
-.lo-board-btn[data-connection]::after {
+.lo-board-btn[data-connection]::before {
   content: "";
   width: .52em;
   height: .52em;
   border-radius: 50%;
+  margin-right: .4em;
   background: #ffba48;
   order: -1;
 }
-.lo-board-btn[data-connection="live"]::after {
+.lo-board-btn[data-connection="live"]::before {
   background: #93ef79;
 }
-.lo-controls .lo-reset, .lo-controls [data-next] {
+.lo-controls [data-next] {
   width: 5.3em;
-}
-.lo-controls .lo-reset {
-  order: 1;
 }
 .lo-controls .lo-correct {
   order: 2;
   width: 12.7em;
-}
-.lo-controls .lo-settings {
-  display: none;
 }
 .lo-score-action {
   flex: 1;
@@ -133,7 +127,7 @@
   border-color: #ffe9b0;
   box-shadow: 0 0 .65em #ffb33399;
 }
-.lo-action, .lo-settings-panel > button:not(.lo-icon) {
+.lo-action {
   font-size: 18px;
   margin-top: 12px;
   width: 100%;
@@ -243,7 +237,7 @@
 }
 @media (hover: hover) {
   .lo-controls button:enabled:hover::before, .lo-action:enabled:hover,
-  .lo-settings-panel button:not(.lo-icon):hover, .lo-pad .dart-pad button:hover, .lo-slots button:enabled:hover {
+  .lo-pad .dart-pad button:hover, .lo-slots button:enabled:hover {
     filter: brightness(1.22);
     box-shadow: inset 0 0 0 2px #fff2c6;
   }

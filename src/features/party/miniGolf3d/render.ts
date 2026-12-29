@@ -13,6 +13,7 @@ import {
   BasicShadowMap,
   type Material,
 } from "three/webgpu";
+import { contacts } from "./collisions";
 import { createCamera, type View } from "./camera";
 import { type SkyHole } from "./courses";
 import { GolfTextures, v } from "./art";
@@ -27,7 +28,7 @@ import { carnivalPark } from "./carnival";
 import { toyroom } from "./toyroom";
 import { harbour } from "./harbour";
 import { piracy } from "./piracy";
-import { sky } from "./sky";
+import { shadeBackdrop, sky } from "./sky";
 
 function world(hole: SkyHole, compact: boolean, textures: GolfTextures) {
   const scene = new Scene();
@@ -87,20 +88,43 @@ function world(hole: SkyHole, compact: boolean, textures: GolfTextures) {
   const wave = fairway(hole, group, bridge, textures);
   if (islands) foundations(hole, group, bridge);
   // Fade the upper deck out when the ball descends below the flyover.
+  const deckMaterials = new Set<Material>();
   bridge.traverse((item) => {
     if (item instanceof Mesh) {
-      item.material.transparent = true;
-      item.material.depthWrite = false;
+      deckMaterials.add(item.material);
+      item.material.transparent = !isTV;
+      item.material.depthWrite = true;
       item.castShadow = false;
     }
   });
   const spin = islands ? landmarks(hole, group) : null;
   const ball = golfBall(hole, group, textures);
+  if (isTV) {
+    // Opaque foreground first, including nested groups. Transparent props
+    // retain their normal ordering in the renderer's separate blend pass.
+    group.traverse((item) => {
+      if (item instanceof Group) item.renderOrder = -1;
+    });
+    scene.traverse((item) => {
+      if (
+        item instanceof InstancedMesh &&
+        item.instanceColor &&
+        "isMeshGouraudMaterial" in item.material &&
+        !item.material.transparent &&
+        !deckMaterials.has(item.material)
+      ) {
+        item.receiveShadow = false;
+        shadeBackdrop(item, item.renderOrder);
+      }
+    });
+  }
   const rig = createCamera();
   const projected = v();
+  const tagsAt = new WeakMap<HTMLElement, number>();
   const xs = new Float32Array(8),
     ys = new Float32Array(8);
   let elapsed = 0;
+  let deckOpacity = 1;
   return {
     hole,
     scene,
@@ -117,13 +141,22 @@ function world(hole: SkyHole, compact: boolean, textures: GolfTextures) {
           view.mode === "play" && view.transition === "intro" ? rig.focus.y : ball.pos.y;
         const opacity =
           view.mode !== "play" ? 1 : Math.max(0, Math.min(1, (height + 7.7) / 1.8));
-        bridge.visible = opacity > 0;
-        bridge.traverse((item) => {
-          if (item instanceof Mesh) {
-            item.material.opacity = opacity;
-            item.material.depthWrite = opacity === 1;
+        if (deckOpacity !== opacity) {
+          bridge.visible = opacity > 0;
+          deckOpacity = opacity;
+          // Only blend the upper deck while it actually fades. Otherwise
+          // it can reject obscured fragments just like the rest of the track.
+          for (const material of deckMaterials) {
+            material.opacity = opacity;
+            material.depthWrite = opacity === 1;
+            const transparent = !isTV || opacity < 1;
+            if (material.transparent !== transparent) {
+              material.transparent = transparent;
+              // Three compiles opaque shaders with alpha fixed at one.
+              material.needsUpdate = true;
+            }
           }
-        });
+        }
       }
       const phase = view.mode === "menu" ? elapsed : ball.phase;
       move(phase, elapsed, view, ball.pos);
@@ -159,7 +192,12 @@ function world(hole: SkyHole, compact: boolean, textures: GolfTextures) {
           }
         }
         ys[i] = y;
-        tag.style.transform = `translate3d(${Math.round(x)}px,${Math.round(y)}px,0) translate(-50%,-100%)`;
+        const left = Math.round(x);
+        const top = Math.round(y);
+        const position = top * 65536 + left;
+        if (tagsAt.get(tag) === position) continue;
+        tagsAt.set(tag, position);
+        tag.style.transform = `translate3d(${left}px,${top}px,0) translate(-50%,-100%)`;
       }
     },
     dispose() {
@@ -178,7 +216,7 @@ function world(hole: SkyHole, compact: boolean, textures: GolfTextures) {
   };
 }
 
-// A single WebGPU device and canvas serve the menu, all five holes and
+// A single renderer and canvas serve the menu, all eight tours and
 // replays. Three's renderer also provides the WebGL 2 compatibility backend.
 export function mountSky(
   host: HTMLElement,
@@ -264,10 +302,16 @@ export function mountSky(
         // have acquired them on their first draw.
         outgoing = active;
         active = next;
+        if (pacing && "compile" in renderer) {
+          // Prepare the collision grid and hidden trail/impact materials
+          // while loading, before the first physical throw.
+          contacts(view.hole);
+          renderer.compile(active.scene, active.camera);
+        }
       }
       // Extend the frustum behind the HUD rather than covering the ball
       // with the dartboard on a phone.
-      if (lens) {
+      if (lens && (newHole || changed || !pacing)) {
         active.camera.setViewOffset(
           width,
           Math.max(lens.clientHeight, 1),
@@ -276,7 +320,7 @@ export function mountSky(
           width,
           height,
         );
-      } else {
+      } else if (!lens) {
         active.camera.clearViewOffset();
         active.camera.aspect = width / height;
       }
@@ -287,8 +331,10 @@ export function mountSky(
       outgoing?.dispose();
       outgoing = undefined;
       // Scene creation and the first shadow pass aren't camera travel time.
-      if (newHole) pacing?.beginShot();
-      if (pacing) dirty = pacing.adapt(idle);
+      if (newHole) pacing?.beginShot(true);
+      // The flyover and SVG aim guide have different costs from ball
+      // tracking. Only actual strokes can lower the next stroke's resolution.
+      if (pacing) dirty = pacing.adapt(view.mode !== "play" || !view.play);
       last = newHole ? 0 : now;
       previous = view;
       if (!ready) {

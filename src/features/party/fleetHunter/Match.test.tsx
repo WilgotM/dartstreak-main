@@ -120,7 +120,9 @@ describe("Fleet Hunter with Autodarts", () => {
     frame([hit(1), off, off], "throwDetected", "takeout");
     tick();
     tick();
+    click("Game menu");
     expect(button("Next").disabled).toBe(true);
+    click("Resume");
     expect(screen.getByText("Remove all darts")).toBeTruthy();
     frame([hit(1), off, off], "takeoutStarted", "takeoutInProgress");
     expect(current()).toBe("Player 1");
@@ -191,6 +193,7 @@ describe("Fleet Hunter with Autodarts", () => {
     tick();
     expect(scores()).toEqual(["2 ships · 2 pts", "2 ships · 1 pt"]);
     expect(current()).toBe("Player 2");
+    click("Game menu");
     click("Correct dart");
     frame([hit(1, 0), off]);
     frame([]);
@@ -265,6 +268,7 @@ describe("Fleet Hunter with Autodarts", () => {
     frame([], "started");
     frame([hit(1, 0, 1)]);
     expect(scores()).toEqual(["3 ships · 0 pts"]);
+    click("Game menu");
     click("Board control");
     click("Use Autodarts");
     expect(manual()).toBeNull();
@@ -324,17 +328,21 @@ describe("Fleet Hunter without hardware", () => {
     click("Start battle");
     click("Miss");
     tick();
+    click("Game menu");
     click("Next");
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Next" }));
     tick();
     tick();
     expect(current()).toBe("Dartbot");
+    click("Game menu");
     click("Correct dart");
     expect(screen.getByText(/also removes the darts Dartbot threw/)).toBeTruthy();
     click("Undo");
     expect(current()).toBe("Player 1");
     expect(scores()).toEqual(["3 ships · 0 pts", "3 ships · 0 pts"]);
+    click("Game menu");
     expect(button("Correct dart").disabled).toBe(true);
+    click("Resume");
   });
   it("plays with keys, preserves the radar’s focus and undoes across a manual handoff", () => {
     lobby(true, false);
@@ -352,14 +360,18 @@ describe("Fleet Hunter without hardware", () => {
     fireEvent.keyDown(radar, { key: "Home" });
     fireEvent.keyDown(radar, { key: " " });
     tick();
+    click("Game menu");
     click("Next");
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Next" }));
     expect(current()).toBe("Player 2");
+    click("Game menu");
     click("Correct dart");
     expect(screen.getByText("Previous turn · Player 1")).toBeTruthy();
     click("Undo");
     expect(current()).toBe("Player 1");
+    click("Game menu");
     expect(button("Correct dart").disabled).toBe(true);
+    click("Resume");
   });
   it("ignores the connected board during practice and restores it from the main menu", () => {
     lobby();
@@ -373,7 +385,11 @@ describe("Fleet Hunter without hardware", () => {
     }
     tick();
     expect(current()).toBe("Player 2");
-    click("Main menu");
+    fireEvent.keyDown(window, { key: "Escape" });
+    click("Resume");
+    expect(current()).toBe("Player 2");
+    click("Game menu");
+    click("Leave game");
     click("Leave game");
     click("Deploy fleet");
     expect(screen.queryByRole("dialog")).toBeNull();

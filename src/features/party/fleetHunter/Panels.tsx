@@ -14,7 +14,7 @@ export function Panel(props: PanelProps) {
     <PartyPanel
       {...props}
       prefix="fh"
-      fallbackFocus=".fh-restart, .fh-deploy, .fh-trigger, .fh-controls button:enabled"
+      fallbackFocus=".fh-restart, .fh-deploy, .fh-trigger, .fh-controls button:enabled, .match-menu-trigger:enabled"
     />
   );
 }

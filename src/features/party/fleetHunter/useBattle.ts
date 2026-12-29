@@ -80,8 +80,8 @@ export default function useBattle(
     live && !queued && (occupied || board.status === "takeout" || (done && physical));
   const status = board.status === "unknown" && board.unread ? "ready" : board.status;
   const problem = live && status !== "ready" && status !== "takeout" ? status : null;
-  const idle = !won && !bot && !queued && !effect && !paused;
-  const manual = idle && !automatic && !done;
+  const idle = !won && !bot && !queued && !effect;
+  const manual = idle && !paused && !automatic && !done;
   const canPass =
     idle && !!game.darts.length && (!automatic || (!physical && !waiting && !problem));
   const canCorrect = !!game.previous && !effect && !queued;

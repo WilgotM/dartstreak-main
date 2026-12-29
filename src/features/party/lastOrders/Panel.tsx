@@ -7,7 +7,7 @@ export function Panel(props: PanelProps) {
     <PartyPanel
       {...props}
       prefix="lo"
-      fallbackFocus=".lo-result .lo-primary, .lo-log, .lo-controls [data-next=true], .lo-menu .lo-primary, .lo-turn button:enabled"
+      fallbackFocus=".lo-result .lo-primary, .lo-log, .lo-controls [data-next=true], .lo-menu .lo-primary, .lo-turn button:enabled, .match-menu-trigger:enabled"
     />
   );
 }

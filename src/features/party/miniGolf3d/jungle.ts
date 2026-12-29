@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import {
   Mesh,
   MeshBasicMaterial,
@@ -23,6 +24,7 @@ function canopy(stage: Stage, h: SkyHole) {
   );
   water.rotation.x = -pi / 2;
   water.position.y = floor;
+  if (isTV) water.renderOrder = 8;
   scene.add(water);
   function fern(p: Vector3, r: number) {
     for (let j = 0; j < 8; j++) {

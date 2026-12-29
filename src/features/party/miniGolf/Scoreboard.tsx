@@ -347,12 +347,14 @@ export function Results({
   variant,
   game,
   onRestart,
+  onEdit,
   onMenu,
   onCard,
 }: {
   game: Game<Hole>;
   variant: GolfVariant;
   onRestart: () => void;
+  onEdit?: () => void;
   onMenu: () => void;
   onCard: () => void;
 }) {
@@ -413,6 +415,11 @@ export function Results({
         <button type="button" onClick={onCard}>
           {t("trainingMiniGolf.scorecard")}
         </button>
+        {onEdit && (
+          <button type="button" onClick={onEdit}>
+            {t("trainingLastOrders.correctDart")}
+          </button>
+        )}
         <button type="button" onClick={onMenu}>
           {t("trainingLastOrders.menu")}
         </button>

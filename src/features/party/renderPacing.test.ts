@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createTVPacing } from "./renderPacing";
 
 describe("TV renderer pacing", () => {
@@ -24,6 +24,21 @@ describe("TV renderer pacing", () => {
     }
   });
 
+  it("keeps early 50 Hz callbacks and skips alternate slots only under sustained overload", () => {
+    const pacing = createTVPacing();
+    for (let i = 0; i < 80; i++) {
+      expect(pacing.due(i * 20 + (i % 2 ? 1.2 : 0), false, false)).toBe(true);
+      expect(pacing.adapt(false)).toBe(false);
+    }
+    for (let i = 0; i < 60; i++) {
+      if (pacing.due(1600 + i * 40, false, false)) pacing.adapt(false);
+    }
+    expect(pacing.due(3980, false, false)).toBe(false);
+    pacing.beginShot();
+    expect(pacing.due(3980, false, true)).toBe(true);
+    expect(pacing.ratio(1920, 1080)).toBeCloseTo(2 / 3);
+  });
+
   it("uses even preview intervals at 50 Hz, then starts the shot immediately", () => {
     const pacing = createTVPacing();
     const rendered: number[] = [];
@@ -35,21 +50,46 @@ describe("TV renderer pacing", () => {
     expect(pacing.due(1590, false, true)).toBe(true);
   });
 
-  it("holds 720p at 30 fps, then scales only on further sustained misses", () => {
+  it("targets native pixels and caps a 4K surface at 1080p", () => {
     const pacing = createTVPacing();
-    let now = 0;
+    expect(pacing.ratio(3840, 2160)).toBeCloseTo(0.5);
+    expect(pacing.ratio(1920, 1080)).toBe(1);
+  });
+
+  it("maps WebView density and page scale to the actual display", () => {
+    vi.stubGlobal("devicePixelRatio", 2);
+    vi.stubGlobal("visualViewport", { scale: 0.75 });
+    try {
+      expect(createTVPacing().ratio(1280, 720)).toBe(1.5);
+      expect(createTVPacing().ratio(640, 360)).toBe(1.5);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("reduces resolution before cadence and retries native size on a new course", () => {
+    const pacing = createTVPacing();
+    const ratios = [];
+    for (let i = 0; i < 80; i++) {
+      if (pacing.due(i * 40, false, false) && pacing.adapt(false))
+        ratios.push(pacing.ratio(1920, 1080));
+    }
+    expect(ratios).toEqual([5 / 6, 2 / 3]);
+    pacing.beginShot(true);
+    expect(pacing.adapt(false)).toBe(true);
+    expect(pacing.ratio(1920, 1080)).toBe(1);
+  });
+
+  it("ignores an isolated stall and never penalizes play for a slow preview", () => {
+    const pacing = createTVPacing();
     for (let i = 0; i < 100; i++) {
-      now += 1000 / 30;
-      expect(pacing.due(now, false, false)).toBe(true);
+      if (pacing.due(i * 80, true, false)) expect(pacing.adapt(true)).toBe(false);
+    }
+    pacing.beginShot();
+    for (let i = 0; i < 100; i++) {
+      pacing.due(8000 + i * 20 + (i >= 20 ? 140 : 0), false, false);
       expect(pacing.adapt(false)).toBe(false);
     }
-    expect(pacing.due(now + 17, false, false)).toBe(false);
-    expect(pacing.ratio(3840, 2160)).toBeCloseTo(1 / 3);
-    for (let i = 0; i < 100; i++) {
-      now += 50;
-      if (pacing.due(now, false, false)) pacing.adapt(false);
-    }
-    expect(pacing.ratio(1280, 720)).toBeCloseTo(2 / 3);
   });
 
   it("recovers full cadence on a new shot after a slow flyover", () => {
@@ -69,5 +109,37 @@ describe("TV renderer pacing", () => {
     expect(pacing.due(10000, true, false)).toBe(true);
     expect(pacing.adapt(true)).toBe(false);
     expect(pacing.due(10005, false, false)).toBe(true);
+  });
+});
+
+describe("TV resolution recovery", () => {
+  it("only retries 1080p between shots after sustained full-rate play", () => {
+    const pacing = createTVPacing();
+    let now = 0;
+    function run(count: number, ms: number, preview = false) {
+      for (let i = 0; i < count; i++) {
+        now += ms;
+        if (pacing.due(now, preview, false)) pacing.adapt(preview);
+      }
+    }
+    run(20, 20); // Establish the 50 Hz display cadence before overload.
+    run(12, 40);
+    expect(pacing.ratio(1920, 1080)).toBeCloseTo(5 / 6);
+    run(240, 20, true);
+    for (let i = 0; i < 150; i++) {
+      now += 20;
+      if (pacing.due(now, false, false)) pacing.adapt(false, false);
+    }
+    pacing.beginShot();
+    expect(pacing.adapt(false)).toBe(false);
+    run(65, 20);
+    pacing.beginShot();
+    expect(pacing.ratio(1920, 1080)).toBeCloseTo(5 / 6);
+    run(65, 20);
+    expect(pacing.ratio(1920, 1080)).toBeCloseTo(5 / 6);
+    pacing.beginShot();
+    expect(pacing.adapt(false)).toBe(true);
+    expect(pacing.ratio(1920, 1080)).toBe(1);
+    expect(pacing.adapt(false)).toBe(false);
   });
 });

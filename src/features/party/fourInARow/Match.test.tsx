@@ -281,6 +281,16 @@ describe("4-In-A-Row at the oche", () => {
     expect(chip(38)).toBe("1");
   });
 
+  it("opens the match menu with Escape and resumes the same game", () => {
+    lobby();
+    click("Start game");
+    const player = current();
+    fireEvent.keyDown(window, { key: "Escape" });
+    click("Resume");
+    expect(current()).toBe(player);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("exposes stopped detection and switches to manual without changing the saved board", () => {
     lobby();
     frame([], "stopped", "stopped");
@@ -296,7 +306,7 @@ describe("4-In-A-Row at the oche", () => {
     expect(current()).toBe("Player 2");
     expect(chip(35)).toBe("0");
     expect(localStorage.getItem("dartstreak.board.enabled")).toBe("true");
-    click("Controls");
+    click("Game menu");
     click(/^Board control/);
     click("Use Autodarts");
     tick(1000);
@@ -315,6 +325,7 @@ describe("4-In-A-Row at the oche", () => {
     expect(count()).toBe(0);
     for (let i = 0; i < 3; i++) fireEvent.click(trial);
     expect(count()).toBe(1);
+    click("Game menu");
     click("How to play");
     tick(5000);
     expect(current()).toBe("Player 1");

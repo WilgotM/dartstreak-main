@@ -1,9 +1,10 @@
+import { MatchMenu } from "../MatchMenu";
 import { useTVBack } from "../useTVBack";
 import { isTV } from "@/tv";
 import { BoardControls } from "@/features/scoring/BoardControls";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { ListOrdered, Music2, Settings2, Volume2, VolumeX } from "lucide-react";
+import { Music2, Volume2, VolumeX } from "lucide-react";
 import { courseOf, playerOf, type Game, type Hole } from "./game";
 import { miss } from "./physics";
 import { Editor, Panel } from "./Panels";
@@ -34,12 +35,14 @@ export default function GolfMatch<H extends Hole>({
   onMenu,
 }: MatchProps<H>) {
   const { t } = useTranslation();
+  const [menuOpen, setMenuOpen] = useState(false);
   const [overlay, setOverlay] = useState<Overlay>(null);
   const close = () => setOverlay(null);
   const match = useGolfSession(
     start,
     paused || overlay !== null,
     variant === "trainingMiniGolf3d",
+    menuOpen,
   );
   const { game, play, speed, waiting, problem, missing, automatic, onStroke, canAdvance } =
     match;
@@ -56,7 +59,7 @@ export default function GolfMatch<H extends Hole>({
     game.hole + "-" + golfer.id,
     variant === "trainingMiniGolf3d",
   );
-  useTVBack(() => game.complete ? onMenu() : setOverlay("menu"));
+  useTVBack(game.complete ? onMenu : null);
   const onCard = () => setOverlay("card");
   const controls = (
     <>
@@ -70,30 +73,6 @@ export default function GolfMatch<H extends Hole>({
         {t("trainingLastOrders.effects")} ·{" "}
         {t(effects ? "trainingLastOrders.on" : "trainingLastOrders.off")}
       </button>
-      {match.configured && (
-        <button
-          type="button"
-          className="mg-connect"
-          data-live={automatic && !problem}
-          onClick={() => setOverlay("board")}
-        >
-          {t("trainingLastOrders.board")}
-        </button>
-      )}
-      {!game.complete && (
-        <>
-          <button
-            type="button"
-            className="mg-menu-control"
-            onClick={() => setOverlay("menu")}
-          >
-            {t("trainingLastOrders.menu")}
-          </button>
-          <button type="button" className="mg-reset" onClick={() => setOverlay("reset")}>
-            {t("trainingLastOrders.reset")}
-          </button>
-        </>
-      )}
       {tools}
     </>
   );
@@ -108,6 +87,7 @@ export default function GolfMatch<H extends Hole>({
         <Results
           variant={variant}
           game={game}
+          onEdit={match.canCorrect ? () => setOverlay("edit") : undefined}
           onCard={onCard}
           onRestart={() => onRestart(true)}
           onMenu={onMenu}
@@ -153,52 +133,44 @@ export default function GolfMatch<H extends Hole>({
           ) : null}
         </div>
       )}
-      <footer className="mg-controls" aria-label={t("trainingLastOrders.controls")}>
-        <div className="mg-bar">
-          <button
-            type="button"
-            className="mg-settings mg-icon"
-            aria-label={t("trainingLastOrders.controls")}
-            onClick={() => setOverlay("settings")}
-          >
-            <Settings2 aria-hidden />
+      {!game.complete && (
+        <MatchMenu
+          onExit={() => setOverlay("menu")}
+          disabled={paused || !!overlay}
+          onOpenChange={setMenuOpen}
+        >
+          <button type="button" onClick={onCard}>
+            {t("trainingMiniGolf.scorecard")}
           </button>
-          <div className="mg-options">{controls}</div>
-          {!game.complete && (
-            <>
-              <button
-                type="button"
-                className="mg-icon mg-card-link"
-                aria-label={t("trainingMiniGolf.scorecard")}
-                title={t("trainingMiniGolf.scorecard")}
-                onClick={onCard}
-              >
-                <ListOrdered aria-hidden size={21} />
-              </button>
-              {!automatic && (
-                <button type="button" disabled={!onStroke} onClick={() => onStroke?.(miss)}>
-                  {t("trainingMiniGolf.miss")}
-                </button>
-              )}
-              <button
-                type="button"
-                disabled={!canAdvance}
-                onClick={() => setOverlay("early")}
-              >
-                {t("trainingLastOrders.nextPlayer")}
-              </button>
-            </>
+          {!automatic && (
+            <button type="button" disabled={!onStroke} onClick={() => onStroke?.(miss)}>
+              {t("trainingMiniGolf.miss")}
+            </button>
           )}
-          <button
-            type="button"
-            className="mg-correct"
-            disabled={!match.canCorrect}
-            onClick={() => setOverlay("edit")}
-          >
+          <button type="button" disabled={!canAdvance} onClick={() => setOverlay("early")}>
+            {t("trainingLastOrders.nextPlayer")}
+          </button>
+          <button type="button" disabled={!match.canCorrect} onClick={() => setOverlay("edit")}>
             {t("trainingLastOrders.correctDart")}
           </button>
-        </div>
-      </footer>
+          {match.configured && (
+            <button
+              type="button"
+              className="mg-connect"
+              data-live={automatic && !problem}
+              onClick={() => setOverlay("board")}
+            >
+              {t("trainingLastOrders.board")}
+            </button>
+          )}
+          <button type="button" onClick={() => setOverlay("settings")}>
+            {t("trainingLastOrders.controls")}
+          </button>
+          <button type="button" onClick={() => setOverlay("reset")}>
+            {t("trainingLastOrders.reset")}
+          </button>
+        </MatchMenu>
+      )}
       {overlay === "card" && <Scorecard variant={variant} game={game} onClose={close} />}
       {overlay === "settings" && (
         <Panel

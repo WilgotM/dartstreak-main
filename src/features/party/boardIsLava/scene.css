@@ -375,36 +375,6 @@
 .lava-editor .dart-pad-specials button:first-child {
   color: #ffaa8b;
 }
-.lava-controls {
-  gap: 0;
-}
-.lava-controls > h2 {
-  margin-bottom: 12px;
-}
-.lava-controls > button:not(.lava-icon) {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 55px;
-  border-top: 1px solid var(--hairline);
-  text-align: left;
-}
-.lava-controls > button svg {
-  width: 20px;
-}
-.lava-controls > button > :last-child:not(:only-child) {
-  margin-left: auto;
-  color: var(--muted-ink);
-}
-.lava-controls > button[aria-pressed="true"] > span:last-child {
-  color: var(--mint);
-}
-.lava-quick {
-  position: absolute;
-  top: 16px;
-  right: 57px;
-  display: flex;
-}
 @media (hover: hover) {
   .lava-levels button:hover {
     border-color: #ffda92;
@@ -413,9 +383,6 @@
   .lava-menu .lava-play:hover {
     background: white;
     transform: translateY(-2px);
-  }
-  .lava-controls > button:hover {
-    color: var(--mint);
   }
   .lava-icon:hover {
     background: #ffffff19;

@@ -221,9 +221,6 @@
   .lava-turn > span {
     margin: 0 0.92em 0.62em;
   }
-  .lava-match .lava-tools .lava-icon:not(:last-child) {
-    display: none;
-  }
   .lava-scores {
     bottom: calc(var(--lava-bottom) + 114px);
   }
@@ -280,10 +277,6 @@
     padding: 22px 18px;
     gap: 13px;
   }
-  .lava-controls {
-    gap: 0;
-  }
-  .lava-quick,
   .lava-panel > .lava-icon {
     top: 13px;
   }
@@ -403,9 +396,6 @@
     font-size: 19px;
   }
   .lava-brand {
-    display: none;
-  }
-  .lava-match .lava-tools .lava-icon:not(:last-child) {
     display: none;
   }
   .lava-turn {
@@ -535,15 +525,18 @@
   .lava-panel > h2 {
     font-size: 22px;
   }
-  .lava-controls .lava-quick {
-    top: 49px;
-    left: 18px;
-    right: auto;
-  }
-  .lava-controls > h2 {
-    margin-bottom: 49px;
-  }
   .lava-commands button {
     font-size: 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  .lava-dart-row .match-menu-trigger kbd {
+    display: none;
+  }
+  .lava-dart-row button.match-menu-trigger {
+    padding-inline: 8px;
+    font-size: 14px;
+    white-space: normal;
   }
 }

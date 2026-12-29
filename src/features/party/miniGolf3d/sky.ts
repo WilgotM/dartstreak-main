@@ -6,16 +6,67 @@ import {
   Color,
   Fog,
   Group,
+  InstancedMesh,
   Mesh,
   MeshBasicMaterial,
   MeshLambertMaterial,
   SphereGeometry,
+  type Material,
+  type Object3D,
   type Scene,
   type Vector3,
 } from "three/webgpu";
 import { type SkyHole } from "./courses";
 import { Batch, randomSource, Ribbon, tau, v } from "./art";
 import { island, pine } from "./islands";
+
+// These distant layers have vertex/instance colours and no textures or
+// shadow maps. Complete lighting, display conversion and haze once per
+// vertex. A sky pixel then costs just an interpolated colour, even at 1080p.
+export function shadeBackdrop(layer: Object3D, order: number) {
+  if (!isTV) return;
+  layer.renderOrder = order;
+  layer.traverse((mesh) => {
+    if (!(mesh instanceof Mesh)) return;
+    const material: Material = mesh.material;
+    if (material.transparent || ("map" in material && material.map)) return;
+    const coloured = mesh instanceof InstancedMesh && mesh.instanceColor;
+    if (!coloured && !(material.vertexColors && mesh.geometry.hasAttribute("color"))) return;
+    material.onBeforeCompile = (shader) => {
+      shader.vertexShader = /* glsl */ `
+        #include <colorspace_pars_fragment>
+        #include <fog_pars_fragment>
+        varying vec3 skyColour;
+      ` + shader.vertexShader
+        .replace("#include <fog_pars_vertex>", "")
+        .replace("#include <fog_vertex>", /* glsl */ `
+          vec3 rgb = vColor;
+          #ifdef GOURAUD
+            rgb *= (vLightFront + vIndirectFront) * RECIPROCAL_PI;
+          #endif
+          skyColour = sRGBTransferOETF(vec4(rgb, 1.)).rgb;
+          #if defined(USE_FOG) && defined(LARGE_SCENERY)
+            vFogDepth = -mvPosition.z;
+          #elif defined(USE_FOG)
+            float haze = smoothstep(fogNear, fogFar, -mvPosition.z);
+            skyColour = mix(skyColour, fogColor, haze);
+          #endif
+        `);
+      shader.fragmentShader = /* glsl */ `
+        varying vec3 skyColour;
+        #ifdef LARGE_SCENERY
+          #include <fog_pars_fragment>
+        #endif
+        void main() {
+          gl_FragColor = vec4(skyColour, 1.);
+          #ifdef LARGE_SCENERY
+            #include <fog_fragment>
+          #endif
+        }
+      `;
+    };
+  });
+}
 
 export function dome(scene: Scene) {
   const geo = new SphereGeometry(154, isTV ? 24 : 48, isTV ? 32 : 64);
@@ -42,7 +93,7 @@ export function dome(scene: Scene) {
     new MeshBasicMaterial({ vertexColors: true, side: BackSide, fog: false }),
   );
   // Let opaque scenery fill depth before shading the full-screen sky.
-  if (isTV) background.renderOrder = 10;
+  shadeBackdrop(background, 10);
   scene.add(background);
   scene.background = horizon;
   scene.fog = new Fog("#beeaff", 27, 86);
@@ -184,7 +235,11 @@ export function skyBackdrop(
     distant = new Batch(),
     rock = new Ribbon();
   const moving: ((time: number) => void)[] = [];
-  scene.add(mountains(origin));
+  // Fill depth with the fairway first. Three sorts Groups before their
+  // children, so set the order on the instanced layers as well as the rock.
+  const ranges = mountains(origin);
+  shadeBackdrop(ranges, 9);
+  scene.add(ranges);
   const cloudCount = isTV ? 32 : 70;
   for (let i = 0; i < cloudCount; i++) {
     const a = (i * tau) / cloudCount;
@@ -204,6 +259,7 @@ export function skyBackdrop(
     }
   }
   const cloudLayer = clouds.build(false);
+  shadeBackdrop(cloudLayer, 8);
   scene.add(cloudLayer);
   moving.push((t) => {
     cloudLayer.position.x = 2.3 * Math.sin(t * 0.056);
@@ -226,6 +282,7 @@ export function skyBackdrop(
         p.clone().add(v(Math.cos(d) * size * 0.5, -0.07, Math.sin(d) * size * 0.5)),
         size * (0.33 + rand() * 0.58),
         j % 2 === 0,
+        isTV,
       );
     }
   }
@@ -249,6 +306,7 @@ export function skyBackdrop(
         p.clone().add(v(Math.cos(a) * 0.62 * r, -0.1, Math.sin(a) * 0.57 * r)),
         1.3 + rand() * 3.2,
         j % 3 === 0,
+        isTV,
       );
     }
     if (i !== 4) {
@@ -271,7 +329,10 @@ export function skyBackdrop(
   }
   const skin = rock.mesh(new MeshLambertMaterial({ side: DoubleSide, vertexColors: true }));
   skin.castShadow = skin.receiveShadow = false;
-  scene.add(distant.build(false), skin);
+  const foliage = distant.build(false);
+  shadeBackdrop(foliage, 5);
+  if (isTV) skin.renderOrder = 5;
+  scene.add(foliage, skin);
 
   for (const [i, [x, y, z, s, c, accent]] of (
     [

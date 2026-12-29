@@ -1,3 +1,4 @@
+import { MatchTools } from "@/features/party/MatchMenu";
 import { isTV } from "@/tv";
 import PracticeButton from "@/features/party/PracticeButton";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -147,7 +148,14 @@ export default function TrainingBoardIsLava() {
             order={match.order}
             practice={match.practice}
             audio={audio}
-            tools={tools}
+            tools={
+              <MatchTools
+                help={help}
+                onHelp={() => setRules(true)}
+                fullscreen={fullscreen}
+                onFullscreen={toggle}
+              />
+            }
             paused={rules}
             onRestart={newMatch}
             onMenu={() => {

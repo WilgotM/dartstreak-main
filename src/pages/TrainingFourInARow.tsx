@@ -1,3 +1,4 @@
+import { MatchTools } from "@/features/party/MatchMenu";
 import { isTV } from "@/tv";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
@@ -152,7 +153,14 @@ export default function TrainingFourInARow() {
             players={setup.players}
             starter={match.starter}
             demo={match.demo}
-            tools={tools}
+            tools={
+              <MatchTools
+                help={t("trainingLastOrders.rules.title")}
+                onHelp={() => setRules(true)}
+                fullscreen={fullscreen}
+                onFullscreen={toggle}
+              />
+            }
             paused={rules}
             onMenu={() => {
               setManualOverride(false);

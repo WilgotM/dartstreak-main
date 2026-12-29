@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import {
   BackSide,
   Fog,
@@ -120,7 +121,7 @@ function northernSky(scene: Scene) {
     }
   });
   const sky = new Mesh(
-    new SphereGeometry(95, 72, 48),
+    new SphereGeometry(95, isTV ? 36 : 72, isTV ? 24 : 48),
     new MeshBasicMaterial({ map: texture, fog: false, side: BackSide }),
   );
   const moon = new Mesh(
@@ -128,6 +129,7 @@ function northernSky(scene: Scene) {
     new MeshBasicMaterial({ color: "#fff8cb", fog: false }),
   );
   moon.position.set(4.41, 2.64, -11);
+  if (isTV) sky.renderOrder = 10;
   scene.add(sky, moon);
   return (time: number) => {
     sky.rotation.y = 0.016 * time;

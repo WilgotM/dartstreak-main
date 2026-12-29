@@ -188,6 +188,16 @@ describe("The Board Is Lava with Autodarts", () => {
     expect(scores()).toEqual([0]);
   });
 
+  it("queues board throws while the match menu is open", () => {
+    setup();
+    click("Start game");
+    click("Game menu");
+    frame([s20]);
+    expect(scores()).toEqual([0]);
+    click("Resume");
+    expect(scores()).toEqual([5]);
+  });
+
   it("allows manual fallback, retains the saved choice and ignores a dirty board on return", async () => {
     setup();
     await act(async () => Socket.active.onopen());
@@ -199,7 +209,7 @@ describe("The Board Is Lava with Autodarts", () => {
     frame([], "started");
     frame([s20]);
     expect(scores()).toEqual([0]);
-    click("Controls");
+    click("Game menu");
     click("Board control");
     click("Use Autodarts");
     expect(handoff()).toBeTruthy();
@@ -224,12 +234,12 @@ describe("The Board Is Lava with Autodarts", () => {
   it("can finish a manually scored visit after switching back to a clean board", () => {
     setup();
     click("Start game");
-    click("Controls");
+    click("Game menu");
     click("Board control");
     click("Use manual scoring for this game");
     for (let i = 0; i < 3; i++) fireEvent.keyDown(manual(), { key: "Enter" });
     expect(scores()).toEqual([20]);
-    click("Controls");
+    click("Game menu");
     click("Board control");
     click("Use Autodarts");
     tick();
@@ -244,13 +254,13 @@ describe("The Board Is Lava with Autodarts", () => {
   it("uses precise manual entry after leaving practice and keeps that game out of records", () => {
     setup({ expert: true });
     click("Try without a board");
-    click("Controls");
+    click("Game menu");
     click("Board control");
     click("Use Autodarts");
     frame([s20]);
     frame([]);
     tick();
-    click("Controls");
+    click("Game menu");
     click("Board control");
     click("Use manual scoring for this game");
     fireEvent.keyDown(manual(), { key: "Home" });
@@ -322,7 +332,7 @@ describe("The Board Is Lava without hardware", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     const reloaded = opening();
     expect(reloaded).not.toEqual(initial);
-    click("Controls");
+    click("Game menu");
     click("Reset");
     inPanel("Reset");
     const reset = opening();
@@ -333,8 +343,8 @@ describe("The Board Is Lava without hardware", () => {
     click("Play again");
     const replay = opening();
     expect(new Set([...initial, ...reloaded, ...reset, ...replay]).size).toBe(12);
-    click("Controls");
-    click("Main menu");
+    click("Game menu");
+    click("Leave game");
     inPanel("Leave game");
     click("Try without a board");
     expect(new Set([...reloaded, ...reset, ...replay, ...opening()]).size).toBe(12);

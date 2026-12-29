@@ -1,3 +1,4 @@
+import { MatchTools } from "@/features/party/MatchMenu";
 import { isTV } from "@/tv";
 import PracticeButton from "@/features/party/PracticeButton";
 import { useEffect, useRef, useState } from "react";
@@ -101,7 +102,14 @@ export default function TrainingFleetHunter() {
             players={setup.players}
             options={options}
             seed={match.seed}
-            tools={tools}
+            tools={
+              <MatchTools
+                help={t("trainingLastOrders.rules.title")}
+                onHelp={() => setRules(true)}
+                fullscreen={fullscreen}
+                onFullscreen={toggle}
+              />
+            }
             paused={rules}
             onRestart={deploy}
             onMenu={() => {

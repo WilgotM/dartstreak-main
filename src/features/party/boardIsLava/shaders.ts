@@ -46,9 +46,12 @@ export const groundFragment = /* glsl */ `
       heat += .14*smoothstep(.58,.71,flecks)*smoothstep(.45,.57,warm);
       heat -= .09*smoothstep(1.15,1.46,r);
       heat += .24*smoothstep(1.42,1.66,r);
-      float wave = distance(p,impact.xy) - impact.z*.54;
+
       float splash = max(0.,1. - impact.z*1.48)*impact.w;
-      heat += splash*(.73*exp(-abs(wave)*35.) + .42*exp(-length(p-impact.xy)*9.));
+      if (splash > .0) {
+        float d = distance(p,impact.xy);
+        heat += splash*(.73*exp(-abs(d-impact.z*.54)*35.) + .42*exp(-d*9.));
+      }
       vec3 lava = molten(heat);
       color = mix(lava, color, rim.a);
     }
@@ -139,10 +142,12 @@ export const stoneFragment = /* glsl */ `
       float shade = 1. - smoothstep(.0,spread,length(offset-shaft*h));
       c *= 1. - shade*mix(.57,.13,h);
     }
-    float d = distance(p,impact.xy);
-    float flash = (1. - smoothstep(.0,.39,impact.z))*exp(-d*11.);
-    c += vec3(1.,.63,.24)*flash;
-    c += vec3(.89,.41,.13)*exp(-abs(d-impact.z*.76)*107.)*max(0.,1.-impact.z*2.7);
+    if (impact.z < .39) {
+      float d = distance(p,impact.xy);
+      float flash = (1. - smoothstep(.0,.39,impact.z))*exp(-d*11.);
+      c += vec3(1.,.63,.24)*flash;
+      c += vec3(.89,.41,.13)*exp(-abs(d-impact.z*.76)*107.)*max(0.,1.-impact.z*2.7);
+    }
     gl_FragColor = vec4(mix(c,vec3(1.,.84,.36),split),1.);
   }
 `;

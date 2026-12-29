@@ -1,3 +1,4 @@
+import { isTV } from "@/tv";
 import {
   CanvasTexture,
   DoubleSide,
@@ -192,7 +193,11 @@ export function alley(parent: Group, venue: Venue, maple: Texture) {
   );
   wood.position.z = 3.5;
   wood.receiveShadow = true;
-  const undercoat = new Mesh(floor, new MeshLambertMaterial({ map: maple }));
+  // Only 19% of this second layer shows through the lit lacquer.
+  const undercoat = new Mesh(
+    floor,
+    isTV ? new MeshBasicMaterial({ map: maple }) : new MeshLambertMaterial({ map: maple }),
+  );
   undercoat.position.set(0, -0.436, 3.5);
   parent.add(wood, undercoat, backboard(venue));
 
