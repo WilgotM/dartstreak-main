@@ -141,7 +141,7 @@ export default function Match({
     else setOverlay("early");
   };
   return (
-    <div className="lava-match" data-complete={game.complete} data-automatic={automatic}>
+    <div className="lava-match" data-tv-playing={!game.complete} data-complete={game.complete} data-automatic={automatic}>
       <Board
         game={game}
         feedback={feedback}

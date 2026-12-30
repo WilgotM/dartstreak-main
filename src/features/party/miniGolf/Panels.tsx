@@ -14,7 +14,7 @@ import {
   type Hole,
 } from "./game";
 import { Compass } from "./Compass";
-import { miss, type Stroke } from "./physics";
+import { miss, neutralPutt, type Stroke } from "./physics";
 
 export function Panel(props: PanelProps) {
   return (
@@ -69,11 +69,14 @@ export function Editor({ game, missing, onClose, onEntry, onUndo }: EditorProps)
   const [aim, setAim] = useState<Stroke | null>(null);
   const before = missing ? game : turn && beforeStroke(turn, index);
   const original = turn?.darts[index];
+  const putting = !!before?.engine.puttRadius(courseOf(before), playerOf(before).pos);
   const shot =
     aim ??
-    (original?.power
+    (original && original.label !== miss.label
       ? original
-      : before && before.engine.defaultAim(courseOf(before), playerOf(before).pos));
+      : putting
+        ? neutralPutt
+        : before && before.engine.defaultAim(courseOf(before), playerOf(before).pos));
   return (
     <Panel
       className="mg-editor"
@@ -92,29 +95,32 @@ export function Editor({ game, missing, onClose, onEntry, onUndo }: EditorProps)
           </p>
           {!missing && (
             <div className="mg-throws">
-              {turn.darts.map((dart, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  aria-pressed={i === index}
-                  aria-label={
-                    t("trainingLastOrders.correct", { index: i + 1 }) +
-                    " · " +
-                    (dart.power ? dart.label : t("trainingMiniGolf.miss"))
-                  }
-                  onClick={() => {
-                    setIndex(i);
-                    setAim(null);
-                  }}
-                >
-                  {i + 1} · {dart.power ? dart.label : t("trainingMiniGolf.miss")}
-                </button>
-              ))}
+              {turn.darts.map((dart, i) => {
+                const label =
+                  dart.label === miss.label ? t("trainingMiniGolf.miss") : dart.label;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    aria-pressed={i === index}
+                    aria-label={
+                      t("trainingLastOrders.correct", { index: i + 1 }) + " · " + label
+                    }
+                    onClick={() => {
+                      setIndex(i);
+                      setAim(null);
+                    }}
+                  >
+                    {i + 1} · {label}
+                  </button>
+                );
+              })}
             </div>
           )}
           <div className="mg-entry">
             <Compass
               size={304}
+              putting={putting}
               aim={shot}
               onAim={setAim}
               onStroke={(stroke) => onEntry(index, stroke)}

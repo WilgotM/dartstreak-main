@@ -115,7 +115,7 @@ export default function useGolfSession<H extends Hole>(
       dispatch({ type: "process" });
       return;
     }
-    return solver.current.solve(courseOf(game), golfer.pos, strokeFor(game, input), (flight) => {
+    return solver.current.solve(courseOf(game), golfer.pos, strokeFor(input), (flight) => {
       dispatch({ type: "process", prepared: { game, input, flight } });
     });
   }, [locked, missing, play, input, queue, game, golfer.pos]);
@@ -173,9 +173,16 @@ export default function useGolfSession<H extends Hole>(
   const canAdvance = idle && !!game.darts.length && (!automatic || (!physical && !waiting));
   const hit = (input: Stroke) => dispatch({ type: "receive", input });
   const manual = idle && !automatic && !done;
+  // Hold the same view through a putt and its celebration while the
+  // player collects the darts. An ace should never zoom in on an empty cup.
+  const startPos =
+    play?.flight.frames[0] ??
+    (golfer.sunk && !bot && game.previous ? playerOf(game.previous).pos : golfer.pos);
+  const radius = game.engine.puttRadius(course, startPos);
   return {
     game,
     play,
+    putt: radius ? { start: startPos, radius } : null,
     speed,
     travelling,
     transition,

@@ -10,6 +10,13 @@ import {
   type Feature,
   type Point,
 } from "./courses";
+import {
+  blocksPutt,
+  launchSpeed,
+  puttingRadius,
+  rollStep as dt,
+  stopsInCup,
+} from "./putting";
 
 export type Stroke = { angle: number; power: number; label: string };
 export const miss: Stroke = { angle: 0, power: 0, label: "MISS" };
@@ -34,10 +41,70 @@ export const direction = (from: Point, to: Point) =>
 export const sectorAt = (angle: number) =>
   DARTBOARD_NUMBERS[((Math.round(((angle + Math.PI / 2) * 20) / turn) % 20) + 20) % 20];
 
-// Power is the radius on a regulation board. The entire double bed drives
-// at maximum power. The inner single is useful for short, controlled putts.
-export const powerPercent = ({ power }: Stroke) =>
-  Math.min(100, Math.round(((power * 170) / 162) * 100));
+// Keep the measured radius even on a double. Only drives saturate at 162 mm.
+export const powerPercent = ({ power }: Stroke, putting = false) =>
+  Math.min(100, Math.round((putting ? power : (power * 170) / 162) * 100));
+
+const beltHalfWidth = 21;
+const slingReach = ballRadius + 6;
+
+function stripBlocksPutt(
+  course: Course,
+  pos: Point,
+  strip: Extract<Feature, { length: number }>,
+) {
+  // Work in strip coordinates. Enclosing a long flipper in a single
+  // circle would cover the entire cup on Gravity and Orbit.
+  const { cup, cupRadius } = course;
+  const c = Math.cos(strip.angle),
+    s = Math.sin(strip.angle);
+  const along = (p: Point) => (p.x - strip.x) * c + (p.y - strip.y) * s;
+  const across = (p: Point) => (p.y - strip.y) * c - (p.x - strip.x) * s;
+  const px = along(pos),
+    py = across(pos);
+  const cx = along(cup),
+    cy = across(cup);
+  const half = strip.length / 2;
+  const reach = strip.kind === "belt" ? beltHalfWidth : slingReach;
+  // For the straight part, the closest approach is at one end of the
+  // roll, a crossing of the strip, or where the nearest end cap takes over.
+  if (Math.abs(px) <= half && Math.abs(py) <= reach) return true;
+  if (Math.abs(cx) <= half && Math.abs(cy) <= reach + cupRadius) return true;
+  if (py * cy < 0 && Math.abs(cx + ((px - cx) * cy) / (cy - py)) <= half) return true;
+  return (
+    blocksPutt(px - cx, py - cy, -half - cx, -cy, reach, cupRadius) ||
+    blocksPutt(px - cx, py - cy, half - cx, -cy, reach, cupRadius)
+  );
+}
+
+export function puttRadius(course: Course, pos: Point) {
+  const { cup, path } = course;
+  const board = puttingRadius(distance(pos, cup), 220);
+  if (!board) return null;
+  // A parallel return lane can be near the cup but separated by a rail.
+  if (nearestSegment(pos, [path.at(-2), cup]).distance > course.radius - ballRadius)
+    return null;
+  for (const f of course.features) {
+    if ("length" in f) {
+      if (stripBlocksPutt(course, pos, f)) return null;
+      continue;
+    }
+    const r = f.radius + (f.kind === "rock" || f.kind === "bumper" ? ballRadius : 0);
+    if (
+      blocksPutt(
+        pos.x - cup.x,
+        (pos.y - cup.y) / depth,
+        f.x - cup.x,
+        (f.y - cup.y) / depth,
+        r,
+        course.cupRadius,
+      )
+    )
+      return null;
+  }
+  return board;
+}
+
 export function rangeFor(power: number) {
   const ratio = clamp((power * 170) / 162, 0, 1);
   return 320 * ratio + 410 * ratio * ratio;
@@ -52,7 +119,7 @@ export function powerFor(length: number) {
 }
 
 export function strokeAt(angle: number, radius: number): Stroke {
-  const power = clamp(radius, 0.02, 1);
+  const power = clamp(radius, 0, 1);
   const mm = power * 170;
   const bed = mm >= 162 ? "D" : mm >= 99.4 && mm <= 107.4 ? "T" : "S";
   return {
@@ -62,21 +129,23 @@ export function strokeAt(angle: number, radius: number): Stroke {
   };
 }
 
-export function boardStroke(dart: BoardDart, bearing: number): Stroke {
+export const neutralPutt = strokeAt(sectorAngle(0), 0.5);
+
+export function boardStroke(dart: BoardDart): Stroke {
   if (dart.score === 0) return miss;
-  const sector = DARTBOARD_NUMBERS.indexOf(dart.segment);
-  const fallback = sector < 0 ? bearing : sectorAngle(sector);
-  // Board Manager supplies positions on the same 200 × 200 board as Dartbot.
-  // Very old managers can only report a bed, so use its centre.
+  // Even within the bull, preserve the measured offset from the centre.
+  // A dead-centre bull counts as a dart but has no roll in any direction.
   if (dart.point) {
     const { x, y, distance: mm } = dart.point;
-    const angle = mm < 1 ? fallback : Math.atan2(y - 100, x - 100);
     return {
-      angle,
-      power: dart.multiplier === 2 && sector >= 0 ? 1 : clamp(mm / 170, 0.02, 1),
+      angle: Math.atan2(y - 100, x - 100),
+      power: clamp(mm / 170, 0, 1),
       label: dart.label,
     };
   }
+  // Old managers only report a bed. Use its centre, with 20 as the
+  // neutral direction when the bull has no recorded bearing.
+  const sector = DARTBOARD_NUMBERS.indexOf(dart.segment);
   const mm =
     sector < 0
       ? dart.score === 50
@@ -87,11 +156,10 @@ export function boardStroke(dart: BoardDart, bearing: number): Stroke {
         : dart.multiplier === 3
           ? 103.4
           : 133;
-  return { angle: fallback, power: mm / 170, label: dart.label };
+  return { angle: sectorAngle(Math.max(0, sector)), power: mm / 170, label: dart.label };
 }
 
 const friction = 610;
-const dt = 1 / 240;
 const capture = { easy: 112, medium: 65, hard: 40 };
 
 // Fixed simulation steps are much smaller than the ball. Render frames are
@@ -108,9 +176,9 @@ export function simulate(
   const impacts: Impact[] = [];
   if (!stroke.power) return { frames, impacts, end: p, sunk: false, duration: 320 };
 
-  const tolerance =
-    course.difficulty === "easy" ? 29 : course.difficulty === "medium" ? 8 : 0;
-  let speed = Math.sqrt(2 * friction * rangeFor(stroke.power));
+  const board = puttRadius(course, start);
+  const range = board ? board * stroke.power : rangeFor(stroke.power);
+  let speed = launchSpeed(range, friction, !!board);
   let vx = Math.cos(stroke.angle) * speed,
     vy = Math.sin(stroke.angle) * speed;
   let time = 0,
@@ -152,7 +220,7 @@ export function simulate(
     return true;
   };
 
-  while (speed > 5 && step < 1200) {
+  while (speed > (board ? 0 : 5) && step < 1200) {
     step++;
     time += dt;
     p.x += vx * dt;
@@ -182,7 +250,7 @@ export function simulate(
         const along = x * c + y * s,
           across = -x * s + y * c;
         if (f.kind === "belt") {
-          if (Math.abs(along) > f.length / 2 || Math.abs(across) > 21) {
+          if (Math.abs(along) > f.length / 2 || Math.abs(across) > beltHalfWidth) {
             active.delete(i);
             continue;
           }
@@ -197,7 +265,7 @@ export function simulate(
         } else {
           const d = along - clamp(along, -f.length / 2, f.length / 2);
           const r = Math.hypot(d, across);
-          if (r > ballRadius + 6) {
+          if (r > slingReach) {
             active.delete(i);
             continue;
           }
@@ -205,7 +273,7 @@ export function simulate(
             bounce(
               (c * d - s * across) / (r || 1),
               (s * d + c * across) / (r || 1),
-              ballRadius + 6 - r,
+              slingReach - r,
               0.99,
             )
           ) {
@@ -246,14 +314,17 @@ export function simulate(
       active.add(i);
     }
 
-    const d = distance(p, course.cup);
-    const braking = (speed * speed) / (2 * friction);
-    const slow = braking <= capture[course.difficulty];
-    // On the gentler greens a shallow slope guides a dying putt into the cup.
-    // It only helps a ball approaching the flag. A fast pass still hops over.
-    const approaching = (course.cup.x - p.x) * vx + (course.cup.y - p.y) * vy > 0;
-    const lip = approaching ? tolerance * clamp(1 - braking / 96, 0, 1) : 0;
-    if (!inCup && slow && d <= course.cupRadius + lip) {
+    // The opening has the same elliptical footprint as the painted cup.
+    const dx = course.cup.x - p.x,
+      dy = course.cup.y - p.y;
+    const d = Math.hypot(dx, dy / depth);
+    if (
+      !inCup &&
+      d <= course.cupRadius &&
+      (board
+        ? stopsInCup(dx, dy, vx, vy, friction, course.cupRadius, depth)
+        : (speed * speed) / (2 * friction) <= capture[course.difficulty])
+    ) {
       sunk = true;
       const steps = Math.max(5, Math.round(d / 3.5));
       for (let i = 1; i <= steps; i++) {

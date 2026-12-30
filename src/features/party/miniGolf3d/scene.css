@@ -654,3 +654,41 @@ html.tv .mg3 .mg-scores {
   height: fit-content;
   max-height: calc(100% - var(--cap) - 74px - env(safe-area-inset-bottom));
 }
+
+/* The putting camera and the board use this same unobstructed rectangle. */
+.mg3-frame[data-putting="true"] {
+  container-type: size;
+  inset: var(--cap) calc(max(218px, 245 * var(--unit)) + var(--side)) var(--cap);
+}
+.mg3-frame .mg-aim {
+  left: 50%;
+  top: 50%;
+}
+@media (max-aspect-ratio: 23/20) {
+  .mg3-frame[data-putting="true"] {
+    inset: calc(var(--cap) + 154px) var(--side) max(54px, env(safe-area-inset-bottom));
+  }
+  .mg3 .mg-play:has(.mg3-frame[data-putting="true"])::before {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 23/20) and (max-height: 670px) {
+  .mg3-frame[data-putting="true"] {
+    top: calc(var(--cap) + 110px);
+  }
+}
+@media (aspect-ratio > 23/20) and (max-width: 900px) and (height > 580px) {
+  .mg3-frame[data-putting="true"] {
+    inset: calc(var(--cap) + 128px) var(--side) var(--cap) calc(245 * var(--unit) + var(--side));
+  }
+}
+@media (aspect-ratio > 23/20) and (max-height: 580px) {
+  .mg3-frame[data-putting="true"] {
+    inset-inline: 168px;
+  }
+}
+@media (aspect-ratio > 23/20) and (max-width: 640px) {
+  .mg3-frame[data-putting="true"] {
+    inset: 72px var(--side) var(--cap) 168px;
+  }
+}

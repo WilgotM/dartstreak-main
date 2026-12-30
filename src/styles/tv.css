@@ -3,6 +3,7 @@ html.tv {
   --content: 1184px;
   --gutter: 4vw;
   --muted-ink: #b6b8bf;
+  --tv-focus-scale: 1.025;
   scroll-padding: 24px;
 }
 .tv body {
@@ -146,9 +147,10 @@ html.tv .game-hub {
   height: 264px;
   object-fit: contain;
 }
-.tv-window {
+html.tv .tv-window {
   margin-inline: -12px;
   overflow: clip;
+  overflow-clip-margin: 3px;
   padding: 14px 0;
 }
 .tv .game-list {
@@ -172,7 +174,7 @@ html.tv .game-hub {
 html.tv .game-list .game-link:focus {
   outline: 5px solid white !important;
   outline-offset: 4px;
-  transform: scale(1.025);
+  transform: scale(var(--tv-focus-scale));
 }
 .tv .game-link .game-art {
   height: 98px;
@@ -263,8 +265,11 @@ html.tv .tv-window .game-link[data-current=true]:not(:focus) {
 .tv .account-row {
   font-size: 18px;
 }
-.tv .party-toolbar {
-  min-height: 64px;
+html.tv .party-toolbar {
+  min-height: 72px;
+}
+html.tv .party-tool {
+  padding-inline: 14px;
 }
 .tv .party-toolbar h1 {
   font-size: 22px;
@@ -347,9 +352,10 @@ html.tv .tv-pool button:focus[aria-pressed="true"] span {
 .tv .auth-legal {
   font-size: 16px;
 }
-.tv .party-setup {
+html.tv .party-setup {
   max-width: 1080px;
   margin-top: 20px;
+  padding-bottom: 32px;
 }
 .tv .party-intro .page-title {
   font-size: 50px;
@@ -583,7 +589,7 @@ html.tv :is(.mg-icon,.lo-icon,.four-icon,.lava-icon,.fh-icon,.party-tool,.circle
   min-height: 48px;
   border-radius: 28px;
 }
-html.tv :is(.mg-icon,.lo-icon,.four-icon,.lava-icon,.fh-icon,.party-tool,.circle-button):focus {
+html.tv :is(.mg-icon,.lo-icon,.four-icon,.lava-icon,.fh-icon,.party-tool,.circle-button):focus:not([data-tv-playing="true"]:not([data-tv-navigating]) :not(:is(dialog,[role=dialog],.mg-dimmer) *)) {
   background: white;
   color: #101216;
 }
@@ -729,7 +735,16 @@ html.tv .tv-options[open] {
   align-items: center;
 }
 html.tv .tv-options h2 { font-size: 46px; margin-bottom: 22px; }
-html.tv .tv-options > div:last-child { overflow: auto; max-height: 80vh; padding: 12px; }
+html.tv .tv-options > div:last-child { overflow: auto; max-height: 80vh; }
+/* Scroll containers clip both axes. Allow for the ring, shadow and half
+   the row's growth on each side without narrowing the buttons. */
+html.tv :is(.tv-options > div:last-child, .mg-course-list, .tv-pool, .seasons-list) {
+  --focus-gutter: calc(12px + 50% * (var(--tv-focus-scale) - 1));
+  padding: 12px var(--focus-gutter);
+  margin-inline: calc(-1 * var(--focus-gutter));
+  scroll-padding-block: 6px;
+}
+html.tv .tv-options > div:last-child { margin-inline: calc(12px - var(--focus-gutter)); }
 html.tv .tv-options button { margin-bottom: 12px; }
 html.tv .tv-options button:focus { background: var(--mint); color: var(--canvas); }
 html.tv .mg-dimmer:has(> [role=alert]) {
@@ -828,7 +843,7 @@ html.tv [data-party-panel] [role=dialog] > button.ghost-pill:focus {
     .party-form,.board-panel,.tv-options,.mg-choices,.lo-menu,.fh-choices,
     .four-setup,.lava-menu,[data-party-panel],.account-page,.league-view,
     .leagues-page,.score-page,.auth-content) :is(a,button):focus {
-    scale: 1.025;
+    scale: var(--tv-focus-scale);
   }
   html.tv :is(button,a):active:not(:disabled) { scale: .97; }
   html.tv .tv-pool button > span,
@@ -855,9 +870,16 @@ html.tv [data-party-panel] [role=dialog] > button.ghost-pill:focus {
 }
 
 /* Keep the logical target so the next direction still moves from the same place. */
-html.tv.tv-idle :is(.mg-match,.lava-match,.bowl-match,.fh-match,.four-match,.lo-match) button:focus:not([tabindex="-1"]) {
-  outline: none !important;
+html.tv [data-tv-playing="true"]:not([data-tv-navigating])
+  :focus:not(:is(dialog,[role=dialog],[role=alertdialog],[role=menu],[role=listbox],.mg-dimmer,.privacy-choice) *) {
+  outline-color: transparent !important;
   box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.tv [data-tv-playing="true"]:not([data-tv-navigating]) button:focus {
+    transition: outline-color 140ms var(--ease), box-shadow 140ms var(--ease),
+      background-color 140ms var(--ease), color 140ms var(--ease);
+  }
 }
 html.tv [data-party-panel] .mg-editor:has(.mg-entry) {
   width: min(940px, 94vw);

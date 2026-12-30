@@ -3,10 +3,10 @@ import { signatures, worlds, adventure, tours } from "./adventure";
 import { playerOf, strokeLimit, playStroke, visitOver, takeout } from "../miniGolf/game";
 import { sectorAt, strokeAt } from "../miniGolf/physics";
 import { reduceSession, session } from "../miniGolf/session";
-import { at, bowlDepth, skyIslands } from "./courses";
+import { at, cupRadius, radius, skyIslands } from "./courses";
 import { defaultAim, startSkyGolf } from "./game";
 import { simulate } from "./physics";
-import { assistedLaunch } from "./aim";
+import { puttRadius } from "./aim";
 
 const [mill, leap, loop, spiral, finale] = skyIslands;
 function drive(h: typeof mill) {
@@ -47,27 +47,36 @@ describe("Mini Golf 3D", () => {
       expect(f.sunk).toBe(fast.sunk);
       expect(f.lost).toBe(false);
       if (f.sunk) {
-        expect(f.frames.at(-1).y).toBeLessThan(h.cup.y - bowlDepth);
+        expect(f.frames.at(-1).y).toBeLessThan(h.cup.y - 2 * radius);
         return;
       }
       p = f.end;
     }
     throw new Error("Stroke limit reached");
   });
-  it("collects slow putts that miss the lip and allows hard hits to skip", () => {
+  it("leaves a slow putt outside the lip and lets an overhit putt skip", () => {
     const p = mill.cup.clone();
-    p.z += 3;
+    p.z += 1.4;
     const aim = defaultAim(mill, p);
-    for (const delta of [-0.31, 0.31]) {
-      const f = simulate(mill, p, strokeAt(aim.angle + delta, aim.power - 0.08));
-      expect(f.sunk).toBe(true);
-      expect(f.frames.some((pt) => pt.y < p.y - 0.25 && pt.z > mill.cup.z + 0.65)).toBe(
-        true,
-      );
+    const board = puttRadius(mill, p);
+    const short = simulate(
+      mill,
+      p,
+      strokeAt(aim.angle, (1.4 - cupRadius - 0.02) / board),
+    );
+    expect(short.sunk).toBe(false);
+    expect(short.end.distanceTo(mill.cup)).toBeCloseTo(cupRadius + 0.02, 3);
+    expect(short.frames.every((pt) => Math.abs(pt.y - p.y) < 0.001)).toBe(true);
+    for (const delta of [-0.36, 0.36]) {
+      const miss = simulate(mill, p, strokeAt(aim.angle + delta, aim.power));
+      expect(miss.sunk).toBe(false);
+      expect(miss.end.x).toBeCloseTo(1.4 * Math.sin(delta), 3);
+      expect(miss.end.z).toBeCloseTo(p.z - 1.4 * Math.cos(delta), 3);
     }
-    expect(
-      simulate(mill, p, strokeAt(aim.angle, 1)).impacts.some((i) => i.kind === "skip"),
-    ).toBe(true);
+    expect(simulate(mill, p, aim).sunk).toBe(true);
+    const hard = simulate(mill, p, strokeAt(aim.angle, 1));
+    expect(hard.sunk).toBe(false);
+    expect(hard.impacts.some((i) => i.kind === "skip")).toBe(true);
   });
   it("can bounce off the trampoline or fall through the open gap", () => {
     expect(drive(leap).impacts.map((i) => i.kind)).toContain("sling");
@@ -187,29 +196,59 @@ describe("World Tour", () => {
   });
 });
 
-describe("3D aim assistance", () => {
-  it("softens small direction and power errors even across the angle wrap", () => {
-    const tee = leap.path[0];
-    const aim = defaultAim(leap, tee);
-    const hit = strokeAt(aim.angle + Math.PI * 2 + 0.16, aim.power - 0.1);
-    const launch = assistedLaunch(leap, tee, hit);
-    expect(launch.angle - hit.angle).toBeCloseTo(-0.08);
-    expect(launch.power).toBeCloseTo(aim.power - 0.06);
-    expect(hit.power).toBeCloseTo(aim.power - 0.1);
-  });
-  it("preserves deliberate bank shots, misses and maximum drives", () => {
-    const tee = leap.path[0];
-    const aim = defaultAim(leap, tee);
-    for (const hit of [
-      aim,
-      strokeAt(aim.angle + 0.8, aim.power),
-      strokeAt(aim.angle, 0.2),
-      { ...aim, power: 0 },
-    ]) {
-      const launch = assistedLaunch(leap, tee, hit);
-      expect(launch.angle).toBe(hit.angle);
-      expect(launch.power).toBe(hit.power);
+describe("Mini Golf 3D putting", () => {
+  it.each(adventure)("maps the pin to the same point on the board on $name", (hole) => {
+    for (const back of [0.7, 1.3, 1.85]) {
+      const p = hole.cup.clone().addScaledVector(hole.route.at(-1).forward, -back);
+      const aim = defaultAim(hole, p);
+      const board = puttRadius(hole, p);
+      expect(aim.power * board).toBeCloseTo(back);
+      expect(aim.power).toBeLessThan(1);
+      expect(simulate(hole, p, aim).sunk).toBe(true);
+      expect(simulate(hole, p, aim, false).sunk).toBe(true);
     }
-    expect(assistedLaunch(leap, tee, strokeAt(aim.angle, 1)).power).toBe(1);
+  });
+
+  it("leaves a shot across the Dunes bunker in normal play", () => {
+    const dunes = tours.desert[1];
+    const p = dunes.cup.clone();
+    p.z += 2.9;
+    expect(puttRadius(dunes, p)).toBeNull();
+    expect(simulate(dunes, p, defaultAim(dunes, p)).impacts[0].kind).toBe("sand");
+  });
+
+  it("waits until the ball has cleared the slope at the end of the press", () => {
+    const press = tours.candy[0];
+    const p = press.cup.clone();
+    p.z += 4.3;
+    expect(puttRadius(press, p)).toBeNull();
+    p.z -= 0.05;
+    expect(puttRadius(press, p)).toBeGreaterThan(0);
+    expect(simulate(press, p, defaultAim(press, p)).sunk).toBe(true);
+  });
+
+  it("skips a glancing putt only when it would run past the far edge", () => {
+    const p = mill.cup.clone();
+    p.z += 1.4;
+    const putt = (offset: number) => {
+      const x = offset * cupRadius;
+      const z = mill.cup.z - offset * cupRadius - p.z;
+      const angle = Math.atan2(z, x) - mill.heading;
+      return simulate(mill, p, strokeAt(angle, Math.hypot(x, z) / puttRadius(mill, p)));
+    };
+    expect(putt(0.7).sunk).toBe(true);
+    const past = putt(0.72);
+    expect(past.sunk).toBe(false);
+    expect(past.impacts.some((hit) => hit.kind === "skip")).toBe(true);
+  });
+
+  it("retains small errors in both direction and power on drives", () => {
+    const tee = leap.path[0];
+    const aim = defaultAim(leap, tee);
+    const shot = strokeAt(aim.angle + 2 * Math.PI + 0.16, aim.power - 0.1);
+    const step = simulate(leap, tee, shot).frames[1].clone().sub(tee);
+    expect(Math.atan2(step.z, step.x)).toBeCloseTo(-Math.PI / 2 + 0.16);
+    const straight = simulate(leap, tee, strokeAt(aim.angle, shot.power));
+    expect(step.length()).toBeCloseTo(straight.frames[1].distanceTo(tee), 5);
   });
 });

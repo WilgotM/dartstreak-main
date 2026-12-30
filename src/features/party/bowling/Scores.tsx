@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { memo, useId, useLayoutEffect, useRef, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { ListOrdered, RotateCcw, Trophy } from "lucide-react";
 import { Logo } from "@/components/Logo";
@@ -9,6 +9,7 @@ import {
   playerOf,
   scorecard,
   standings,
+  type Bowler,
   type Game,
   type Frame,
 } from "./game";
@@ -29,6 +30,40 @@ function Marks({ frame, final }: { frame: Frame; final: boolean }) {
   );
 }
 
+// Aiming and animating a throw leave the other players' scorecards unchanged.
+const PlayerRow = memo(function PlayerRow({
+  player,
+  nameId,
+  activeFrame,
+}: {
+  player: Bowler;
+  nameId: string;
+  activeFrame: number | null;
+}) {
+  const { t } = useTranslation();
+  const { total, totals } = scorecard(player.frames);
+  return (
+    <span className="bowl-player" data-current={activeFrame !== null}>
+      <span className="bowl-name" id={nameId}>
+        <span>
+          <i style={{ background: player.color }} />
+          {player.name}
+        </span>
+        {activeFrame !== null && <small>{t("trainingMiniGolf.yourTurn")}</small>}
+        <strong>{total}</strong>
+      </span>
+      <span className="bowl-frames">
+        {player.frames.map((rolls, i) => (
+          <span className="bowl-cell" key={i} data-active={i === activeFrame}>
+            <Marks frame={rolls} final={i === player.frames.length - 1} />
+            <span data-hundreds={(totals[i] ?? 0) >= 100}>{totals[i]}</span>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+});
+
 export function Scores({
   game,
   mask,
@@ -43,50 +78,44 @@ export function Scores({
   const { t } = useTranslation();
   const turn = play?.start ?? game;
   const frame = frameOf(turn);
-  const activePlayer = useRef<HTMLButtonElement>(null);
-  const playerIndex = turn.current;
-  useLayoutEffect(() => {
-    const button = activePlayer.current;
-    const list = button?.parentElement;
-    if (list && list.scrollHeight > list.clientHeight) {
-      const offset = button.getBoundingClientRect().top - list.getBoundingClientRect().top;
-      if (offset < 0 || offset + button.offsetHeight > list.clientHeight)
-        list.scrollTop += offset - (list.clientHeight - button.offsetHeight) / 2;
-    }
-  }, [playerIndex]);
+  const scoreId = useId();
+  const layout = {
+    "--players": game.players.length,
+    "--regular-frames": turn.lanes.length - 1,
+  } as CSSProperties;
   const bonus = finalFrame(turn) && (frame[0]?.mark === "X" || frame[1]?.mark === "/");
   return (
     <>
-      <div className="bowl-players">
+      <div className="bowl-players" data-rolling={!!play}>
         <img src="/bowling/logo.webp" alt={t("trainingBowling.title")} />
         <div className="bowl-brand">
           <Logo />
         </div>
-        <div className="bowl-list">
-          {game.players.map((p, i) => {
-            const current = i === turn.current;
-            return (
-              <button
-                type="button"
-                className="bowl-player"
-                ref={current ? activePlayer : undefined}
-                key={p.id}
-                data-current={current}
-                onClick={onCard}
-              >
-                <span>
-                  <i style={{ background: p.color }} />
-                  {p.name}
-                </span>
-                <strong>{scorecard(p.frames).total}</strong>
-                <small>
-                  {current ? t("trainingMiniGolf.yourTurn") : t("trainingBowling.points")}
-                </small>
-                <Marks frame={p.frames[turn.frame]} final={finalFrame(turn)} />
-              </button>
-            );
-          })}
-        </div>
+        <button
+          type="button"
+          className="bowl-list"
+          style={layout}
+          aria-label={t("trainingBowling.scorecard")}
+          aria-describedby={game.players.map((_, i) => scoreId + i).join(" ")}
+          aria-haspopup="dialog"
+          onClick={onCard}
+        >
+          <span className="bowl-numbers">
+            {turn.lanes.map((_, index) => (
+              <span key={index} data-current={index === turn.frame}>
+                {index + 1}
+              </span>
+            ))}
+          </span>
+          {game.players.map((player, index) => (
+            <PlayerRow
+              key={player.id}
+              player={player}
+              nameId={scoreId + index}
+              activeFrame={index === turn.current ? turn.frame : null}
+            />
+          ))}
+        </button>
       </div>
       <aside className="bowl-frame">
         <span>

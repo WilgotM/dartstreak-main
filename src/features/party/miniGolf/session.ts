@@ -40,10 +40,8 @@ export function needsEntry<H extends Hole>({ play, pending, game }: Session<H>) 
   return !play && !visitOver(game) && pending[0] === "unread";
 }
 
-export function strokeFor<H extends Hole>(game: Game<H>, input: Stroke | BoardDart) {
-  return "score" in input
-    ? boardStroke(input, game.engine.bearing(courseOf(game), playerOf(game).pos))
-    : input;
+export function strokeFor(input: Stroke | BoardDart) {
+  return "score" in input ? boardStroke(input) : input;
 }
 
 // Separate the physical event stream from animation time. A player can throw
@@ -70,7 +68,7 @@ export function reduceSession<H extends Hole>(
         return { ...state, game: next, pending: playerOf(next).botLevelId ? [] : rest };
       }
       if (visitOver(game) || input === "unread") return { ...state, pending: rest };
-      const stroke = strokeFor(game, input);
+      const stroke = strokeFor(input);
       const flight = prepared?.flight ??
         game.engine.simulate(courseOf(game), playerOf(game).pos, stroke);
       return {

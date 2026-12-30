@@ -4,6 +4,7 @@ import {
   direction,
   miss,
   powerFor,
+  puttRadius,
   sectorAngle,
   simulate,
   strokeAt,
@@ -22,6 +23,7 @@ export function nextTarget(course: Course, pos: Point) {
 // the fairway, so a bot will travel away from the cup to clear a hairpin.
 export function chooseAim(course: Course, pos: Point): Stroke {
   const path = course.path;
+  const board = puttRadius(course, pos);
   const remaining = path.map(() => 0);
   for (let i = path.length - 2; i >= 0; i--)
     remaining[i] = remaining[i + 1] + distance(path[i], path[i + 1]);
@@ -45,7 +47,7 @@ export function chooseAim(course: Course, pos: Point): Stroke {
   }
   for (const target of [course.cup, nextTarget(course, pos)]) {
     const angle = direction(pos, target),
-      power = powerFor(distance(pos, target));
+      power = board ? distance(pos, target) / board : powerFor(distance(pos, target));
     if (tryShot(angle, power)) return best;
     for (const offset of [-0.24, -0.12, -0.06, 0.06, 0.12, 0.24]) {
       if (tryShot(angle + offset, power)) return best;
@@ -84,6 +86,9 @@ function bearing(course: Course, pos: Point) {
 }
 
 export function defaultAim(course: Course, pos: Point) {
+  const board = puttRadius(course, pos);
+  if (board)
+    return strokeAt(direction(pos, course.cup), distance(pos, course.cup) / board);
   const theta = bearing(course, pos);
   return strokeAt(theta, clamp(powerFor(distance(pos, course.cup)), 0.08, 0.75));
 }

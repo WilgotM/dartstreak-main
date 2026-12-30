@@ -11,15 +11,15 @@ import {
   PlaneGeometry,
   Quaternion,
   RingGeometry,
+  type Vector3,
 } from "three/webgpu";
 import {
   armAngle,
-  bowlDepth,
-  depression,
   at,
   cupRadius,
   radius,
   railHeight,
+  up,
   type Section,
   type SkyHole,
 } from "./courses";
@@ -192,52 +192,16 @@ function surface(textures: GolfTextures, hole: SkyHole, group: Group, detail: Ba
     if (strip.endRail) cap(sections.at(-1), 1);
     turf.start();
     timber.start();
-    const across = Array.from({ length: 63 }, (_, i) => (i - 31) / 32);
-    // Only the putting bowl needs dense transverse samples. The rest of
-    // the plank is planar across its width. Duplicate the join once to
-    // keep the two indexed ribbons independent and their UVs continuous.
-    const sparse =
-      isTV ||
-      ["pirate", "jurassic", "toybox", "carnival"].includes(hole.world);
-    const transition =
-      sparse && strip === hole.strips.at(-1)
-        ? sections.findIndex((s) => s.s >= hole.route.at(-1).s - 6)
-        : -1;
-    let dense = !sparse || transition === 0;
-    for (let i = 0; i < sections.length; i++) {
-      const s = sections[i];
+    for (const s of sections) {
       const w = s.width;
       const shade = s.surface === "loop" ? "#dcffcf" : "#ffffff";
-      for (const x of [
-        -w,
-        -w + 0.13,
-        -w + 0.35,
-        ...(dense ? across.map((f) => f * (w - 0.35)) : [0]),
-        w - 0.35,
-        w - 0.13,
-        w,
-      ]) {
+      for (const x of [-w, -w + 0.13, -w + 0.35, 0, w - 0.35, w - 0.13, w]) {
         const colour =
           Math.abs(x) === w ? "#829d9b" : w - Math.abs(x) < 0.2 ? "#d4dfcb" : shade;
-        const point = at(s, x);
-        const drop = depression(hole, point);
-        point.y -= drop;
-        turf.vertex(
-          point,
-          x / 2.15,
-          s.s / 2.15,
-          drop > 0 ? (drop > 0.39 ? "#95c77a" : "#eeffae") : colour,
-        );
+        turf.vertex(at(s, x), x / 2.15, s.s / 2.15, colour);
       }
       turf.next();
-      if (!dense && i === transition) {
-        turf.start();
-        dense = true;
-        i--;
-        continue;
-      }
-      const base = s.centre.distanceTo(hole.cup) < 3 ? -0.82 : -0.21;
-      timber.pair(at(s, w, base), at(s, -w, base), s.s / 0.8, "#a26548");
+      timber.pair(at(s, w, -0.21), at(s, -w, -0.21), s.s / 0.8, "#a26548");
     }
     for (const side of [-1, 1]) rail(sections, side);
     for (const edge of [sections[0], sections.at(-1)]) {
@@ -319,8 +283,8 @@ function boost(group: Group, textures: GolfTextures) {
   group.add(pad);
 }
 
-function flag(hole: SkyHole, group: Group, detail: Batch) {
-  const c = hole.cup.clone().setY(hole.cup.y - radius - bowlDepth);
+function flag(hole: SkyHole, group: Group) {
+  const c = hole.cup.clone().setY(hole.cup.y - radius);
   for (const [inner, outer, h, color] of [
     [0, cupRadius, 0.01, "#142529"],
     [cupRadius * 0.79, cupRadius, 0.016, "#304544"],
@@ -332,33 +296,55 @@ function flag(hole: SkyHole, group: Group, detail: Batch) {
     rim.rotation.x = -Math.PI / 2;
     group.add(rim);
   }
+  const pole = new Batch();
   for (let i = 0; i < 9; i++) {
-    detail.add(
+    pole.add(
       "cylinder",
       i % 2 ? "#e83d33" : "#fff9e7",
-      c.clone().add(v(0, 0.17 + i * 0.32)),
+      v(0, 0.17 + i * 0.32),
       v(0.041, 0.321, 0.041),
     );
   }
-  detail.add("orb", "#fff4d8", c.clone().add(v(0, 2.92)), v(0.102, 0.102, 0.102));
+  pole.add("orb", "#fff4d8", v(0, 2.92), v(0.102, 0.102, 0.102));
+  const pin = pole.build();
+  pin.position.copy(c);
+  pin.rotation.set(0, -hole.heading, 0, "YXZ");
+  group.add(pin);
   const fabric = new PlaneGeometry(1, 1, 20, 2);
   const position = fabric.getAttribute("position");
   const mesh = new Mesh(
     fabric,
     new MeshLambertMaterial({ color: "#ff3426", side: DoubleSide, emissive: "#590909" }),
   );
-  mesh.position.copy(c).y += 2.49;
+  mesh.position.y = 2.49;
   mesh.castShadow = true;
-  group.add(mesh);
-  const update = (t: number) => {
+  pin.add(mesh);
+  let previous: Vector3 | undefined;
+  const update = (t: number, start?: Vector3) => {
+    if (start !== previous) {
+      previous = start;
+      // Lean the pin into the overhead view. On a short return putt the
+      // pole or cloth can cross the ball, so lean away from it instead.
+      if (start) {
+        const offset = start.clone().sub(c).applyAxisAngle(up, hole.heading);
+        const across =
+          offset.z < 0 && offset.z > -1.3 && offset.x > -0.25 && offset.x < 1;
+        const turn = across ? (offset.x >= 0 ? 1 : -1) : 0;
+        pin.rotation.set(-1.05, turn - hole.heading, 0, "YXZ");
+        pin.scale.set(0.55, 0.39, 0.5);
+      } else {
+        pin.rotation.set(0, -hole.heading, 0, "YXZ");
+        pin.scale.setScalar(1);
+      }
+    }
     for (let i = 0; i < position.count; i++) {
       const u = (i % 21) / 20;
       const y = (1 - Math.floor(i / 21)) * (1 - u * 0.93);
       position.setXYZ(
         i,
-        u * 1.28 * Math.cos(hole.heading),
+        u * 1.28,
         0.39 * y + 0.065 * Math.sin(6 * u - 3 * t) * u,
-        u * 1.28 * Math.sin(hole.heading) + 0.16 * Math.sin(7 * u - 4 * t) * u,
+        0.16 * Math.sin(7 * u - 4 * t) * u,
       );
     }
     position.needsUpdate = true;
@@ -402,7 +388,7 @@ export function fairway(
     );
   } else surface(textures, hole, group, detail);
   const animate = obstacles(hole, group, detail);
-  const wave = flag(hole, group, detail);
+  const wave = flag(hole, group);
   if (hole.route.some((s) => s.surface === "boost")) boost(group, textures);
   for (const { centre: p, radius: r, kind } of hole.posts) {
     if (kind === "pier") continue;
@@ -501,8 +487,8 @@ export function fairway(
     }
   }
   group.add(detail.build());
-  return (time: number, phase: number) => {
-    wave(time);
+  return (time: number, phase: number, puttStart?: Vector3) => {
+    wave(time, puttStart);
     animate(phase);
   };
 }

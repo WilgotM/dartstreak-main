@@ -187,6 +187,63 @@ describe("Mini Golf course selection", () => {
 });
 
 describe("Mini Golf on a physical board", () => {
+  it("shows a dead-centre bull as a stroke with zero roll, including in corrections", () => {
+    lobby();
+    click("Tee off");
+    const drive = { ...soft, coordsX: -0.8 };
+    frame([drive]);
+    tick();
+    const target = () => document.querySelector(".mg-aim ellipse").getAttribute("cx");
+    const before = target();
+    frame([drive, { segmentNumber: 25, multiplier: 2, coordsX: 0, coordsY: 0 }]);
+    expect(screen.getByText("BULL · 0%")).toBeTruthy();
+    tick();
+    expect(totals()).toEqual([2, 0]);
+    expect(target()).toBe(before);
+    click("Game menu");
+    click("Correct dart");
+    expect(button(/^Correct dart 2 · BULL/)).toBeTruthy();
+    expect(button(/^Aim BULL, 0%/)).toBeTruthy();
+  });
+
+  it("rescales a missed putt and accepts the dart at the visible cup before handoff", () => {
+    lobby();
+    click("Tee off");
+    const drive = { ...soft, coordsX: -0.8 };
+    const short = { ...soft, coordsX: -0.52 };
+    const cup = () => {
+      const dial = document.querySelector('.mg-aim[data-putting="true"]');
+      expect(dial.querySelectorAll("text")).toHaveLength(20);
+      expect(dial.querySelector(".mg-shoot, .mg-readout")).toBeNull();
+      const lip = dial.querySelector("ellipse");
+      return {
+        coordsX: Number(lip.getAttribute("cx")) / 100,
+        coordsY: -Number(lip.getAttribute("cy")) / 100,
+      };
+    };
+    frame([drive]);
+    tick();
+    expect(cup().coordsX).toBeCloseTo(-0.94);
+    frame([drive, short]);
+    tick();
+    const target = cup();
+    expect(target.coordsX).toBeCloseTo(-0.624);
+    expect(target.coordsY).toBeCloseTo(0);
+    frame([drive, short, { ...soft, multiplier: 3, ...target }]);
+    tick();
+    expect(totals()).toEqual([3, 0]);
+    expect(document.querySelector(".mg-aim")).toBeNull();
+    expect(document.querySelector('.mg-field[data-putting="true"]')).toBeTruthy();
+    frame([]);
+    expect(current()).toContain("Player 2");
+    expect(document.querySelector('.mg-aim[data-putting="false"]')).toBeTruthy();
+    click("Game menu");
+    click("Correct dart");
+    click("Undo");
+    expect(totals()).toEqual([2, 0]);
+    expect(cup()).toEqual(target);
+  });
+
   it("requires a fresh board, ignores leftover darts, and waits for removal after an ace", () => {
     lobby();
     frame([miss]);
@@ -389,6 +446,27 @@ describe("Mini Golf on a physical board", () => {
 });
 
 describe("Mini Golf without hardware", () => {
+  it("starts a manual putt at neutral power with keyboard focus, without a predicted path", () => {
+    lobby(false);
+    click("Tee off");
+    const key = (key: string) => fireEvent.keyDown(manual(), { key, shiftKey: true });
+    key("ArrowUp");
+    key("Enter");
+    tick();
+    expect(manual()).toBe(document.activeElement);
+    expect(manual()).toBe(button(/^Aim S20, 50%/));
+    for (let i = 0; i < 5; i++) key("ArrowLeft");
+    for (let i = 0; i < 4; i++) key("ArrowUp");
+    expect(manual()).toBe(button(/^Aim S11, 90%/));
+    expect(
+      document.querySelector(".mg-readout, .mg-layer polyline[stroke-dasharray]"),
+    ).toBeNull();
+    key(" ");
+    tick(800);
+    expect(document.querySelector('.mg-call[data-sunk="true"]')).toBeTruthy();
+    expect(totals()).toEqual([2, 0]);
+  });
+
   it("focuses the moving aim control without scrolling the course or score panels", () => {
     lobby(false);
     const focus = vi.spyOn(HTMLElement.prototype, "focus");

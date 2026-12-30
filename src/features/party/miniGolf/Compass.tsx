@@ -1,6 +1,7 @@
 import { useTVAim } from "../useTVAim";
 import { isTV } from "@/tv";
 import {
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -11,6 +12,7 @@ import { useTranslation } from "react-i18next";
 import { DARTBOARD_NUMBERS } from "@/lib/trainingDartbot";
 import type { Course, Point } from "./courses";
 import {
+  neutralPutt,
   powerPercent,
   simulate,
   sectorAngle,
@@ -25,7 +27,9 @@ const labels = DARTBOARD_NUMBERS.map((number, i) => {
 });
 
 interface Props {
-  size: number;
+  size: number | string;
+  putting?: boolean;
+  cup?: { pin: Stroke; radius: number; depth: number };
   aim: Stroke;
   onAim: (shot: Stroke | null) => void;
   onStroke?: (shot: Stroke) => void;
@@ -36,6 +40,8 @@ interface Props {
 
 export function Compass({
   size,
+  putting = false,
+  cup,
   aim,
   onAim,
   onStroke,
@@ -52,7 +58,12 @@ export function Compass({
   const active = !!onStroke;
   const highlighted = preview || (active && (pointer || keyboard));
   const current = sectorAt(aim.angle);
-  const power = powerPercent(aim);
+  const power = powerPercent(aim, putting || !!cup);
+  const clip = useId();
+  const x = cup && 100 * cup.pin.power * Math.cos(cup.pin.angle);
+  const y = cup && 100 * cup.pin.power * Math.sin(cup.pin.angle);
+  const rx = cup && 100 * cup.radius;
+  const ry = cup && rx * cup.depth;
 
   // The field is measured after this control mounts and can still be panning.
   useLayoutEffect(() => {
@@ -64,7 +75,7 @@ export function Compass({
     const x = event.clientX - b.left - b.width / 2,
       y = event.clientY - b.top - b.height / 2;
     const radius = Math.hypot(x, y) / (b.width / 2.5);
-    return strokeAt(radius < 0.012 ? aim.angle : Math.atan2(y, x), radius);
+    return strokeAt(radius === 0 ? aim.angle : Math.atan2(y, x), radius);
   }
   function move(event: PointerEvent<HTMLButtonElement>) {
     if (!active) return;
@@ -103,7 +114,7 @@ export function Compass({
         r -= radial;
         break;
       case "Home":
-        r = 0.02;
+        r = 0;
         break;
       case "End":
         r = 1;
@@ -122,41 +133,72 @@ export function Compass({
   }
   const content = (
     <svg viewBox="-125 -125 250 250" aria-hidden="true">
-      <circle r="100" fill="#bdeaff" fillOpacity=".08" stroke="#fff9" strokeWidth=".8" />
-      {labels.map(({ number, angle }) => (
-        <path
-          key={number}
-          transform={`rotate(${angle})`}
-          fill={
-            highlighted && number === current
-              ? "#ffe96b99"
-              : angle % 36 === 0
-                ? "#ffffff19"
-                : "#ffffff55"
-          }
-          d="M0 0L-15.643 -98.769A100 100 0 0 1 15.643 -98.769Z"
+      {cup && (
+        <defs>
+          <mask
+            id={clip}
+            maskUnits="userSpaceOnUse"
+            x="-125"
+            y="-125"
+            width="250"
+            height="250"
+          >
+            <rect x="-125" y="-125" width="250" height="250" fill="white" />
+            <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="black" />
+            <circle r={rx / 3} fill="black" />
+          </mask>
+        </defs>
+      )}
+      <g mask={cup ? `url(#${clip})` : undefined}>
+        <circle
+          r="100"
+          fill="#bdeaff"
+          fillOpacity=".08"
+          stroke="#fff9"
+          strokeWidth=".8"
         />
-      ))}
-      {[
-        [97.65, 4.7],
-        [60.82, 4.7],
-        [7, 4.7],
-      ].map(([r, width]) => (
-        <circle key={r} r={r} fill="none" stroke="#f6ffff29" strokeWidth={width} />
-      ))}
-      {[95.3, 63.17, 58.47, 9.35, 3.74].map((r) => (
-        <circle key={r} r={r} fill="none" stroke="#fff9" strokeWidth=".55" />
-      ))}
-      {labels.map(({ number, x, y }) => (
-        <text
-          x={x}
-          y={y + 4.8}
-          key={number}
-          fill={highlighted && number === current ? "#ffe264" : "white"}
-        >
-          {number}
-        </text>
-      ))}
+        {labels.map(({ number, angle }) => (
+          <path
+            key={number}
+            transform={`rotate(${angle})`}
+            fill={
+              highlighted && number === current
+                ? "#ffe96b99"
+                : angle % 36 === 0
+                  ? "#ffffff19"
+                  : "#ffffff55"
+            }
+            d="M0 0L-15.643 -98.769A100 100 0 0 1 15.643 -98.769Z"
+          />
+        ))}
+        {[
+          [97.65, 4.7],
+          [60.82, 4.7],
+          [7, 4.7],
+        ].map(([r, width]) => (
+          <circle key={r} r={r} fill="none" stroke="#f6ffff29" strokeWidth={width} />
+        ))}
+        {[95.3, 63.17, 58.47, 9.35, 3.74].map((r) => (
+          <circle key={r} r={r} fill="none" stroke="#fff9" strokeWidth=".55" />
+        ))}
+      </g>
+      {labels.map(({ number, x: left, y: top }) => {
+        // Keep the number just outside the opening if the pin is near a double.
+        const scale =
+          cup && Math.hypot((left - x) / (rx + 8), (top - y) / (ry + 7)) < 1
+            ? Math.max(1, (100 * cup.pin.power + rx + 9) / 112)
+            : 1;
+        return (
+          <text
+            x={left * scale}
+            y={top * scale + 4.8}
+            key={number}
+            fill={highlighted && number === current ? "#ffe264" : "white"}
+          >
+            {number}
+          </text>
+        );
+      })}
       {highlighted && (
         <g transform={`rotate(${(aim.angle * 180) / Math.PI})`}>
           <path
@@ -183,7 +225,7 @@ export function Compass({
     </svg>
   );
   return (
-    <div className="mg-aim" style={{ width: size }}>
+    <div className="mg-aim" data-putting={!!cup} style={{ width: size }}>
       {content}
       {active && (
         <button
@@ -237,13 +279,39 @@ export function Compass({
           }}
         />
       )}
-      {highlighted && (
+      {highlighted && !cup && (
         <span className="mg-readout" aria-hidden>
           {aim.label} ·{" "}
           {isTV && active ? (aim.power * 170).toFixed(1) + " mm" : power + "%"}
         </span>
       )}
     </div>
+  );
+}
+
+// The cup is the target. Manual play starts at a neutral point, without
+// a preselected hole-out or a dotted line over the player's dart.
+export function PuttCompass({
+  size,
+  pin,
+  radius,
+  depth = 1,
+  onStroke,
+}: Pick<Props, "size" | "onStroke"> & {
+  pin: Stroke;
+  radius: number;
+  depth?: number;
+}) {
+  const [aim, setAim] = useState<Stroke | null>(null);
+  return (
+    <Compass
+      size={size}
+      cup={{ pin, radius, depth }}
+      aim={aim ?? neutralPutt}
+      onAim={setAim}
+      onStroke={onStroke}
+      autoFocus
+    />
   );
 }
 

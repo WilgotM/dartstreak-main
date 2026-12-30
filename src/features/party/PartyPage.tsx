@@ -31,6 +31,7 @@ import "@/features/party/party.css";
 
 interface PartyPageProps {
   game: PartyGame;
+  finished: boolean;
   stage: "setup" | "bull" | "match";
   children: ReactNode;
   onBack: () => void;
@@ -41,6 +42,7 @@ interface PartyPageProps {
 export default function PartyPage({
   game,
   stage,
+  finished,
   children,
   actions,
   rules,
@@ -99,6 +101,7 @@ export default function PartyPage({
       <div
         className="party"
         data-stage={stage}
+        data-tv-playing={stage === "match" && !finished}
         data-fullscreen={fullscreen}
         ref={screen}
         tabIndex={-1}

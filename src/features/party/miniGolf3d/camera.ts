@@ -2,7 +2,9 @@ import { Box3, PerspectiveCamera, type Vector3 } from "three/webgpu";
 import { clamp, mix } from "../miniGolf/courses";
 import { type Stroke } from "../miniGolf/physics";
 import { type Play } from "../miniGolf/session";
-import { at, closestSection, type SkyHole } from "./courses";
+import type { Putt } from "../miniGolf/putting";
+import { at, closestSection, radius, type SkyHole } from "./courses";
+import { puttFraction } from "./aim";
 
 import { v } from "./art";
 
@@ -17,6 +19,7 @@ export interface RoundView {
   colour: string;
   sunk: boolean;
   aim: Stroke | null;
+  putt?: Putt<Vector3> | null;
   play: Play<Vector3> | null;
   speed: number;
   others: { pos: Vector3; color: string }[];
@@ -201,6 +204,16 @@ function overhead(view: RoundView, aspect: number): Pose {
 // along the recorded flight so the rig leads even very fast shots.
 function follow(view: RoundView, p: Vector3, aspect: number, ahead: Vector3) {
   const h = view.hole;
+  if (view.putt) {
+    // Look straight down on the green so equal distances along either
+    // board axis give equal rolls, including on wide and portrait screens.
+    const target = view.putt.start.clone();
+    target.y = h.cup.y - radius;
+    const fov = 40;
+    const half = Math.tan((fov * Math.PI) / 360);
+    const distance = view.putt.radius / (2 * puttFraction * Math.min(1, aspect) * half);
+    return { eye: target.clone().setY(target.y + distance), target, fov };
+  }
   const section = closestSection(h, p);
   const remaining = h.route.at(-1).s - section.s;
   const near = ease((14 - remaining) / 6);
@@ -339,6 +352,8 @@ export function createCamera() {
   let moving: RoundView["transition"] = null;
   let began = 0;
   let departure: Pose;
+  let fixedPutt: RoundView["putt"];
+  let fixedAspect = 0;
   return {
     camera,
     focus: look,
@@ -351,6 +366,12 @@ export function createCamera() {
       reduced: boolean,
     ) {
       const mode = view.mode;
+      // The ball can roll without moving the putting camera. Reuse its
+      // pose until the next lie, a camera move or a change of aspect.
+      const putt = mode === "play" && !view.transition ? view.putt : null;
+      if (putt && fixedPutt === putt && fixedAspect === camera.aspect) return;
+      fixedPutt = putt;
+      fixedAspect = camera.aspect;
       let next =
         mode === "menu"
           ? preview(view.hole, camera.aspect, time)
@@ -358,7 +379,9 @@ export function createCamera() {
             ? overhead(view, camera.aspect)
             : follow(view, p, camera.aspect, ahead);
       const transition = mode === "play" ? view.transition : null;
-      const snap = !active || reduced || mode !== active || !!moving || !!transition;
+      const putting = mode === "play" && !!view.putt;
+      const snap =
+        !active || reduced || mode !== active || !!moving || !!transition || putting;
       if (transition !== moving) {
         moving = transition;
         began = time;
@@ -392,6 +415,11 @@ export function createCamera() {
       camera.position.lerp(next.eye, k);
       look.lerp(next.target, k);
       camera.fov = mix(camera.fov, next.fov, k);
+      // Looking straight down needs an explicit up vector. Keep 20 aligned
+      // with the same course heading as in the normal chase camera.
+      if (putting || transition === "handoff")
+        camera.up.set(Math.sin(view.hole.heading), 0, -Math.cos(view.hole.heading));
+      else camera.up.set(0, 1, 0);
       camera.lookAt(look);
       camera.updateProjectionMatrix();
     },

@@ -119,7 +119,7 @@ export default function Match({
   useTVBack(finished ? onMenu : overhead ? () => setOverhead(false) : null);
 
   return (
-    <div className="bowl-match">
+    <div className="bowl-match" data-tv-playing={!finished}>
       {finished ? (
         <Results
           game={game}

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { local } from "@/lib/preferences";
 import type { Hole } from "./game";
 import { clamp, type World } from "./courses";
-import type { Impact } from "./physics";
+import { miss, type Impact } from "./physics";
 import type { Play } from "./session";
 
 const tracks: Record<World, string> = {
@@ -264,7 +264,7 @@ export default function useGolfAudio(
       if (ctx && ctx.state === "running" && !document.hidden)
         sound(ctx, kind, x, stroke.power);
     };
-    cue(stroke.power ? "putt" : "miss");
+    cue(stroke.label === miss.label ? "miss" : "putt");
     const timers = flight.impacts.map((event) =>
       window.setTimeout(() => {
         cue(

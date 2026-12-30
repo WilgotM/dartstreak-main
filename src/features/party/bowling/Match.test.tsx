@@ -4,7 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n, { ready } from "@/i18n";
 import { selectBoard } from "@/features/scoring/useBoard";
 import Match from "./Match";
-import { makeLanes } from "./lane";
+import { Scores } from "./Scores";
+import { bowl, frameOf, makeRoll, startGame, takeout } from "./game";
+import { fullRack, makeLanes, recommended } from "./lane";
 import { useAlleySound } from "./sound";
 import { useRef } from "react";
 import type { View } from "./view";
@@ -77,6 +79,49 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
 });
+describe("Live scorecard", () => {
+  it.each([3, 5, 10] as const)("shows all %i frames in turn order for eight players", (length) => {
+    const players = Array.from({ length: 8 }, (_, i) => ({
+      id: String(i), name: "Player " + i, color: "",
+    }));
+    const game = startGame(players, makeLanes(length, "classic"));
+    const onCard = vi.fn();
+    render(<Scores game={game} mask={fullRack} play={null} onCard={onCard} />);
+    const card = button(i18n.t("trainingBowling.scorecard"));
+    const rows = card.querySelectorAll(".bowl-player");
+    expect(rows).toHaveLength(8);
+    rows.forEach((row, i) => {
+      expect(row.textContent).toContain(players[i].name);
+      expect(row.querySelectorAll(".bowl-cell")).toHaveLength(length);
+      expect(row.querySelectorAll(".bowl-cell:last-child b")).toHaveLength(3);
+    });
+    fireEvent.click(card);
+    expect(onCard).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the strike total blank until both bonus rolls have landed", () => {
+    let game = startGame([{ id: "1", name: "Rae", color: "" }], makeLanes(10, "classic"));
+    const shot = recommended(game.lanes[0], fullRack);
+    const roll = (after: number) => {
+      game = bowl(game, makeRoll(frameOf(game), shot, after));
+    };
+    roll(0);
+    game = takeout(game);
+    roll(7);
+    const card = () => <Scores game={game} mask={7} play={null} onCard={vi.fn()} />;
+    const view = render(card());
+    const cells = document.querySelectorAll(".bowl-cell");
+    expect(cells[0].textContent).toBe("X");
+    expect(cells[1].getAttribute("data-active")).toBe("true");
+    expect(score()).toEqual([24]);
+    roll(1);
+    view.rerender(card());
+    expect(cells[0].lastElementChild?.textContent).toBe("19");
+    expect(cells[1].lastElementChild?.textContent).toBe("28");
+    expect(score()).toEqual([28]);
+  });
+});
+
 describe("Bowling controls", () => {
   it("closes the camera before opening the menu and holds board input until resume", () => {
     selectBoard("board");
@@ -100,7 +145,10 @@ describe("Bowling controls", () => {
     expect(screen.getByText("Aim for T20 · 64%")).toBeTruthy();
     send([measured]);
     expect(score()).toEqual([0, 0]);
+    const board = document.querySelector(".bowl-players");
+    expect(board.getAttribute("data-rolling")).toBe("true");
     tick();
+    expect(board.getAttribute("data-rolling")).toBe("false");
     expect(score()).toEqual([10, 0]);
     expect(current()).toContain("Rae");
     send([]);

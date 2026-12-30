@@ -22,8 +22,8 @@ button.match-menu-trigger {
   padding: 0.2em 0.42em;
   border-radius: 5px;
 }
-button.match-menu-trigger:is(:hover, :focus-visible),
-html.tv button.match-menu-trigger:focus {
+html:not(.tv) button.match-menu-trigger:is(:hover, :focus-visible),
+html.tv button.match-menu-trigger:focus:not([data-tv-playing="true"]:not([data-tv-navigating]) *) {
   background: white;
   color: var(--canvas);
 }

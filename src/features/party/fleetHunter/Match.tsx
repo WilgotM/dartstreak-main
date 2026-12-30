@@ -86,7 +86,7 @@ export default function Match({
     </>
   );
   return (
-    <div className="fh-match" data-won={finished}>
+    <div className="fh-match" data-tv-playing={!finished} data-won={finished}>
       <div className="fh-play" inert={finished}>
         <FleetList game={game} />
         <div className="fh-centre">

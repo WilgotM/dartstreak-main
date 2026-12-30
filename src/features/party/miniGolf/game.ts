@@ -2,7 +2,7 @@ import type { PartyPlayer } from "../usePartyPlayers";
 import type { Course, Difficulty, Length, Point } from "./courses";
 import { buildRound, type Stage } from "./worlds";
 import { botStroke, defaultAim } from "./aim";
-import { direction, simulate, type Flight, type Stroke } from "./physics";
+import { puttRadius, simulate, type Flight, type Stroke } from "./physics";
 
 export const strokeLimit = (hole: Hole) =>
   hole.world === "jurassic" || hole.world === "toybox" || hole.world === "carnival"
@@ -45,7 +45,7 @@ export interface Solver<H extends Hole> {
 interface GolfEngine<H extends Hole> {
   createSolver?: () => Solver<H> | null;
   simulate(hole: H, position: Lie<H>, shot: Stroke, record?: boolean): Flight<Lie<H>>;
-  bearing(hole: H, position: Lie<H>): number;
+  puttRadius(hole: H, position: Lie<H>): number | null;
   defaultAim(hole: H, position: Lie<H>): Stroke;
   botStroke(hole: H, position: Lie<H>, level: number): Stroke;
   speed: number;
@@ -81,9 +81,9 @@ export function startGolf(
 ): Game {
   return createRound(players, buildRound(length, difficulty, tour), {
     simulate,
+    puttRadius,
     defaultAim,
     botStroke,
-    bearing: (hole, p) => direction(p, hole.cup),
     speed: 1.12,
   });
 }

@@ -79,22 +79,51 @@ export function gameNeighbor(index: number, key: string, count: number) {
 }
 
 export function startTVNavigation() {
+  const playing = '[data-tv-playing="true"]';
+  let dialogMatch: Element | null = null;
   let idleTimer: number;
-  function wake() {
-    document.documentElement.classList.remove("tv-idle");
+  let visibleMatch: Element | null = null;
+  function hideFocus() {
+    visibleMatch?.removeAttribute("data-tv-navigating");
+    visibleMatch = null;
     window.clearTimeout(idleTimer);
-    idleTimer = window.setTimeout(() => document.documentElement.classList.add("tv-idle"), 10000);
   }
-  document.addEventListener("keydown", wake, true);
-  document.addEventListener("pointerdown", wake, true);
-  document.addEventListener("focusin", wake);
-  wake();
+  function showFocus(match: Element) {
+    if (visibleMatch !== match) hideFocus();
+    visibleMatch = match;
+    match.setAttribute("data-tv-navigating", "");
+    window.clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(hideFocus, 3000);
+  }
+  document.addEventListener("keydown", (event) => {
+    const match = document.activeElement?.closest(playing);
+    if (!match || scope() !== document.body) return;
+    if (event.key === "Enter" && (visibleMatch !== match || event.repeat)) {
+      // A held OK must never activate the control we just revealed.
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    showFocus(match);
+  }, true);
+  document.addEventListener("pointerdown", (event) => {
+    const match = event.target instanceof Element && event.target.closest(playing);
+    if (match && scope() === document.body) showFocus(match);
+  }, true);
   let lastGame = "";
   let pathname = "";
   let frame = 0;
   function recover() {
     frame = 0;
+    if (visibleMatch && (!visibleMatch.isConnected || !visibleMatch.matches(playing)))
+      hideFocus();
     const root = scope();
+    // Restore the ring after a dialog, even if its timer elapsed while open.
+    if (root !== document.body) {
+      dialogMatch = document.querySelector(playing);
+    } else if (dialogMatch) {
+      if (dialogMatch.isConnected && dialogMatch.matches(playing)) showFocus(dialogMatch);
+      dialogMatch = null;
+    }
     const active = document.activeElement;
     const changed = pathname !== location.pathname;
     pathname = location.pathname;
@@ -265,6 +294,7 @@ export function startTVNavigation() {
       "aria-hidden",
       "open",
       "data-stage",
+      "data-tv-playing",
       "tabindex",
     ],
   });

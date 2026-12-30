@@ -160,7 +160,7 @@ function world(hole: SkyHole, compact: boolean, textures: GolfTextures) {
       }
       const phase = view.mode === "menu" ? elapsed : ball.phase;
       move(phase, elapsed, view, ball.pos);
-      wave(elapsed, phase);
+      wave(elapsed, phase, view.mode === "play" ? view.putt?.start : undefined);
       if (scene.fog instanceof Fog) {
         // Keep the entire route readable when overview pulls the lens back.
         const altitude = rig.camera.position.y - target.y;
@@ -170,7 +170,7 @@ function world(hole: SkyHole, compact: boolean, textures: GolfTextures) {
       ball.align(rig.camera);
     },
     placeNames(view: View, width: number, height: number) {
-      if (view.mode === "menu" || !view.labels) return;
+      if (view.mode === "menu" || !view.labels || view.putt) return;
       const tags = view.labels.children;
       for (let i = 0; i < tags.length; i++) {
         const tag = tags[i] as HTMLElement;
@@ -311,11 +311,11 @@ export function mountSky(
       }
       // Extend the frustum behind the HUD rather than covering the ball
       // with the dartboard on a phone.
-      if (lens && (newHole || changed || !pacing)) {
+      if (lens && (newHole || changed)) {
         active.camera.setViewOffset(
-          width,
+          Math.max(lens.clientWidth, 1),
           Math.max(lens.clientHeight, 1),
-          0,
+          -lens.offsetLeft,
           -lens.offsetTop,
           width,
           height,

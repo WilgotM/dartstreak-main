@@ -422,6 +422,7 @@ export default function TrainingTicTacToe() {
   ];
   return (
     <PartyPage
+      finished={!!roundResult}
       game={setup.game}
       stage={stage}
       onBack={() => setStage("setup")}

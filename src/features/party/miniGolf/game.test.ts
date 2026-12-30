@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { DARTBOARD_NUMBERS } from "@/lib/trainingDartbot";
 import { buildRound, green, greens } from "./worlds";
-import { chooseAim } from "./aim";
+import { chooseAim, defaultAim } from "./aim";
 import {
   worlds,
   signatures,
   difficulties,
+  depth,
   distance,
   fairway,
   finale,
@@ -30,6 +31,7 @@ import {
   direction,
   miss,
   powerFor,
+  puttRadius,
   rangeFor,
   sectorAngle,
   simulate,
@@ -53,10 +55,13 @@ function direct(course: Course) {
 describe("dart aim and rolling physics", () => {
   it("maps the 20 printed numbers clockwise and uses bed centres if coordinates are absent", () => {
     for (const [i, n] of DARTBOARD_NUMBERS.entries()) {
-      const hit = boardStroke(
-        { score: n, label: "S" + n, segment: n, multiplier: 1, isDouble: false },
-        Math.PI,
-      );
+      const hit = boardStroke({
+        score: n,
+        label: "S" + n,
+        segment: n,
+        multiplier: 1,
+        isDouble: false,
+      });
       expect(hit.angle).toBeCloseTo(sectorAngle(i));
       expect(strokeAt(hit.angle, hit.power).label).toBe("S" + n);
     }
@@ -72,30 +77,114 @@ describe("dart aim and rolling physics", () => {
       multiplier: 1 as const,
       isDouble: false,
     };
-    const a = boardStroke({ ...base, point: { x: 120, y: 99, distance: 41 } }, 0);
-    const b = boardStroke({ ...base, point: { x: 164, y: 106, distance: 132 } }, 0);
+    const a = boardStroke({ ...base, point: { x: 120, y: 99, distance: 41 } });
+    const b = boardStroke({ ...base, point: { x: 164, y: 106, distance: 132 } });
     expect(a.angle).toBeLessThan(0);
     expect(b.angle).toBeGreaterThan(0);
     expect(rangeFor(a.power)).toBeLessThan(rangeFor(b.power));
     expect(rangeFor(162 / 170)).toBe(rangeFor(1));
-    expect(boardStroke({ ...base, score: 0 }, 0)).toEqual(miss);
-    expect(
-      boardStroke(
-        { ...base, segment: 25, score: 50, point: { x: 100, y: 100, distance: 0 } },
-        1,
-      ),
-    ).toMatchObject({ angle: 1, power: 0.02 });
+    expect(boardStroke({ ...base, score: 0 })).toEqual(miss);
+  });
+  it("uses the measured bull offset even when the ball is on the lip", () => {
+    const c = fairway(0, "medium");
+    const p = { x: c.cup.x + c.cupRadius + 0.2, y: c.cup.y };
+    const bull = (mm: number) =>
+      boardStroke({
+        score: 50,
+        label: "BULL",
+        segment: 25,
+        multiplier: 2,
+        isDouble: true,
+        point: { x: 100 + (mm * 83) / 170, y: 100, distance: Math.abs(mm) },
+      });
+    expect(bull(0)).toEqual(strokeAt(0, 0));
+    expect(simulate(c, p, bull(0)).end).toEqual(p);
+    expect(simulate(c, p, bull(-0.5)).sunk).toBe(true);
+    const away = simulate(c, p, bull(0.5));
+    expect(away.sunk).toBe(false);
+    expect(away.end.x - p.x).toBeCloseTo((0.5 * puttRadius(c, p)) / 170, 2);
+    expect(away.end).toEqual(simulate(c, p, strokeAt(0, 0.5 / 170)).end);
   });
   it("lets a fast shot skip the cup but catches the same line at putting speed", () => {
     const c = fairway(0, "medium"),
-      start = { x: c.cup.x + 112, y: 0 };
+      start = { x: c.cup.x + 280, y: 0 };
     const fast = simulate(c, start, ace);
     expect(fast.impacts.map((e) => e.kind)).toContain("skip");
-    const soft = simulate(c, start, strokeAt(Math.PI, powerFor(112)));
+    const soft = simulate(c, start, strokeAt(Math.PI, powerFor(280)));
     expect(soft.sunk).toBe(true);
     expect(soft.end).toEqual(c.cup);
     expect(soft.impacts.map((e) => e.kind)).toEqual(["cup"]);
   });
+  it.each(difficulties)("uses the actual landing point on %s greens", (difficulty) => {
+    const c = fairway(0, difficulty);
+    for (const length of [48, 65, 102, 160, 215]) {
+      const p = { x: c.cup.x + length, y: 0 };
+      const aim = defaultAim(c, p);
+      const board = puttRadius(c, p);
+      expect(aim.power * board).toBeCloseTo(length);
+      expect(aim.power).toBeLessThan(1);
+      expect(simulate(c, p, aim).sunk).toBe(true);
+      const short = strokeAt(aim.angle, (length - c.cupRadius - 1) / board);
+      const flight = simulate(c, p, short);
+      expect(flight.sunk).toBe(false);
+      expect(flight.end.x).toBeCloseTo(c.cup.x + c.cupRadius + 1, 1);
+      expect(simulate(c, p, short, false).end).toEqual(flight.end);
+    }
+  });
+
+  it("retains the measured position inside the double ring", () => {
+    const dart = boardStroke({
+      score: 12,
+      label: "D6",
+      segment: 6,
+      multiplier: 2,
+      isDouble: true,
+      point: { x: 180, y: 100, distance: 164 },
+    });
+    expect(dart.power).toBeCloseTo(164 / 170);
+    expect(rangeFor(dart.power)).toBe(rangeFor(1));
+  });
+
+  it("uses the far edge of the painted ellipse for glancing putts", () => {
+    const c = fairway(0, "medium");
+    const p = { x: c.cup.x + 60, y: c.cup.y };
+    const putt = (offset: number) => {
+      const x = c.cup.x - offset * c.cupRadius - p.x;
+      const y = offset * c.cupRadius * depth;
+      const shot = strokeAt(Math.atan2(y, x), Math.hypot(x, y) / puttRadius(c, p));
+      return simulate(c, p, shot);
+    };
+    expect(putt(0.7).sunk).toBe(true);
+    const past = putt(0.72);
+    expect(past.sunk).toBe(false);
+    expect(past.impacts.map((hit) => hit.kind)).toEqual(["skip"]);
+  });
+
+  it("only switches to putting when both edges of the opening are clear", () => {
+    const c = finale("cyclone", "easy");
+    const start = { x: c.cup.x + 197, y: c.cup.y };
+    // The line to the pin clears the spinner, but the far side does not.
+    expect(puttRadius(c, start)).toBeNull();
+    expect(puttRadius(c, { x: c.cup.x + 60, y: c.cup.y })).toBeGreaterThan(0);
+    expect(puttRadius(c, c.cup)).toBeNull();
+  });
+
+  it.each(tables)("keeps the putting green open on %s", (table) => {
+    const c = finale(table, "easy");
+    for (const x of [-38, 38]) {
+      const start = { x: c.cup.x + x, y: c.cup.y };
+      expect(puttRadius(c, start)).toBeGreaterThan(0);
+      expect(simulate(c, start, defaultAim(c, start)).sunk).toBe(true);
+    }
+  });
+
+  it("keeps the flipper behind the Gravity cup in play on a return shot", () => {
+    const c = finale("gravity", "easy");
+    const start = { x: c.cup.x, y: c.cup.y - 93 };
+    expect(puttRadius(c, start)).toBeNull();
+    expect(simulate(c, start, defaultAim(c, start)).impacts[0].kind).toBe("sling");
+  });
+
   it("banks off rails and keeps collision results independent of render frames", () => {
     const c = fairway(3, "hard"),
       shot = strokeAt(Math.PI / 2, 1);

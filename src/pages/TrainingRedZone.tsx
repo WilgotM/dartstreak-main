@@ -50,6 +50,7 @@ export default function TrainingRedZone() {
 
   return (
     <PartyPage
+      finished={!!game?.winners}
       game={setup.game}
       stage={game ? "match" : bull ? "bull" : "setup"}
       onBack={() => {

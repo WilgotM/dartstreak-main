@@ -71,7 +71,7 @@ export default function Match({
 
   return (
     <div
-      className="four-match"
+      className="four-match" data-tv-playing={!result}
       style={{ "--player": current === 0 ? "var(--red)" : "var(--yellow)" } as CSSProperties}
       onClick={(event) => {
         // Pointer actions shouldn't leave Space bound to a menu or fullscreen.

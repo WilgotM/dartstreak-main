@@ -1546,18 +1546,17 @@
       },
       "aim": {
         "title": "Use the dartboard to aim",
-        "body": "The board matches the screen. 20 is up, 6 right and 11 left. Each hole has its own camera angle. The dots show the ball’s path. Aim assist softens small errors in direction and power near the suggested hit. Doubles give full power."
+        "body": "20 is up, 6 is right and 11 is left. Dots show the path of longer shots. On the green, the board appears around the ball. Aim for the spot on your dartboard where you see the cup on screen."
       },
       "ride": {
         "title": "On the course",
-        "body": "Play one world or all 40 holes on the World Tour. Each fifth hole is pinball. Obstacles move when you shoot. Sand slows you down, magnets curve your shot and arrows give you a boost. A fall costs a dart. Putt gently to let the bowl guide you in."
+        "body": "Play one world or all 40 holes on the World Tour. Each fifth hole is pinball. Obstacles move when you shoot. Sand slows you down, magnets curve your shot and arrows give you a boost. A fall costs a dart."
       },
       "manual": {
         "title": "Playing without a board",
         "body": "Tap the dartboard or drag and release. Left and right change direction, up and down adjust power. Hold Shift for larger steps. Shoot with Space or Enter. Press C for an overview."
       }
     },
-    "putt": "Putt gently into the bowl",
     "adventure": "World Tour"
   },
   "trainingMiniGolf": {
@@ -1599,7 +1598,7 @@
     "difficulty": {
       "easy": {
         "name": "Easy",
-        "hint": "Wide fairways and forgiving putts."
+        "hint": "Wide fairways and larger cups."
       },
       "medium": {
         "name": "Medium",
@@ -1623,7 +1622,7 @@
     "aim": "Aim {{hit}}, {{power}}% power. Arrow keys to adjust, Space to shoot.",
     "byNumber": "Aim by direction",
     "byClick": "Aim on the board",
-    "soft": "Near bull for a putt",
+    "putt": "Aim where the cup is",
     "power": "Doubles hit hardest",
     "bend": "Aim towards {{number}}",
     "yourTurn": "Your turn",
@@ -1649,7 +1648,7 @@
       "title": "How to play",
       "aim": {
         "title": "Aim around the ball",
-        "body": "Throw towards a number to roll that way. Aim near the bull to putt or hit a double for a full drive. A fast ball can skip right over the cup."
+        "body": "The number sets the direction. The farther from bull you hit, the farther the ball rolls. On the green, the board scales to fit the putt. Aim where you see the cup on the board. A hard shot can skip over the cup."
       },
       "turn": {
         "title": "Fewest strokes wins",

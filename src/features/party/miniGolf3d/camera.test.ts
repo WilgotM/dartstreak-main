@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { adventure, tours } from "./adventure";
+import { defaultAim, puttFraction, puttRadius } from "./aim";
 import { introTiming, createCamera, type RoundView } from "./camera";
-import { at, type SkyHole } from "./courses";
+import { at, radius, type SkyHole } from "./courses";
 
 function setup(hole: SkyHole, aspect = 16 / 9) {
   const rig = createCamera();
@@ -30,6 +31,47 @@ function setup(hole: SkyHole, aspect = 16 / 9) {
 }
 
 describe("Mini Golf 3D camera", () => {
+  it.each([
+    { width: 1280, height: 720, left: 248, top: 16, w: 784, h: 688 },
+    { width: 390, height: 844, left: 12, top: 170, w: 366, h: 620 },
+    { width: 568, height: 320, left: 168, top: 72, w: 390, h: 240 },
+  ])("aligns the ball and cup with the board at $width × $height", (frame) => {
+    const { width, height, left, top, w, h } = frame;
+    const scoringRadius = Math.min(w, h) * puttFraction;
+    for (const hole of adventure) {
+      const { view, update, camera } = setup(hole);
+      view.transition = null;
+      update(0);
+      camera.setViewOffset(w, h, -left, -top, width, height);
+      const last = hole.route.at(-1);
+      for (const offset of [-0.8, 0, 0.8]) {
+        view.pos = hole.cup
+          .clone()
+          .addScaledVector(last.forward, -1.2)
+          .addScaledVector(last.right, offset);
+        view.putt = { start: view.pos, radius: puttRadius(hole, view.pos) };
+        expect(view.putt.radius, hole.name).toBeGreaterThan(0);
+        update(1);
+        const centre = view.pos.clone().project(camera);
+        expect(((1 + centre.x) * width) / 2).toBeCloseTo(left + w / 2, 4);
+        expect(((1 - centre.y) * height) / 2).toBeCloseTo(top + h / 2, 4);
+        const pin = hole.cup
+          .clone()
+          .setY(hole.cup.y - radius)
+          .project(camera);
+        const shot = defaultAim(hole, view.pos);
+        expect(((pin.x - centre.x) * width) / 2).toBeCloseTo(
+          scoringRadius * shot.power * Math.cos(shot.angle),
+          4,
+        );
+        expect(((centre.y - pin.y) * height) / 2).toBeCloseTo(
+          scoringRadius * shot.power * Math.sin(shot.angle),
+          4,
+        );
+      }
+    }
+  });
+
   it.each([1.1, 16 / 9, 2.1])(
     "fits both rails and the flag on all 40 introductions at aspect %s",
     (aspect) => {

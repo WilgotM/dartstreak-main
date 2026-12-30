@@ -1,5 +1,5 @@
 import { Vector3 } from "three/webgpu";
-import { defaultAim } from "./aim";
+import { defaultAim, puttRadius } from "./aim";
 import { adventure } from "./adventure";
 import { simulate, type SkyFlight } from "./physics";
 import type { Stroke } from "../miniGolf/physics";
@@ -20,6 +20,9 @@ self.onmessage = ({ data }: MessageEvent<Request>) => {
   }
   const { id, start, stroke } = data;
   const flight = simulate(hole, new Vector3().fromArray(start), stroke);
-  const guide = flight.sunk ? undefined : simulate(hole, flight.end, defaultAim(hole, flight.end));
+  const guide =
+    flight.sunk || puttRadius(hole, flight.end)
+      ? undefined
+      : simulate(hole, flight.end, defaultAim(hole, flight.end));
   self.postMessage({ id, flight, guide } satisfies Reply);
 };

@@ -1,13 +1,13 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { Flag, Map, LocateFixed } from "lucide-react";
-import { Compass } from "../miniGolf/Compass";
+import { Compass, PuttCompass } from "../miniGolf/Compass";
 import { courseOf, playerOf } from "../miniGolf/game";
 import { powerPercent, sectorAt, type Stroke } from "../miniGolf/physics";
 import type { GolfSession } from "../miniGolf/useGolfSession";
-import { type View } from "./camera";
-import { closestSection, type SkyHole } from "./courses";
-import { defaultAim } from "./game";
+import type { View } from "./camera";
+import { closestSection, cupRadius, type SkyHole } from "./courses";
+import { defaultAim, puttFraction } from "./aim";
 
 export default function SkyField({
   match,
@@ -29,6 +29,7 @@ export default function SkyField({
     (p) => p !== player && !p.sunk && p.scores[game.hole] > 0,
   );
   const target = defaultAim(hole, start);
+  const putt = overview ? null : match.putt;
   const guide = !transition && !player.botLevelId && showGuide;
   const shot = aim ?? target;
   const remaining = hole.route.at(-1).s - closestSection(hole, start).s;
@@ -68,7 +69,8 @@ export default function SkyField({
       pos: player.pos,
       colour: player.color,
       sunk: player.sunk,
-      aim: guide ? shot : null,
+      putt,
+      aim: guide && !match.putt ? shot : null,
       labels: labels.current,
       others,
     };
@@ -86,8 +88,17 @@ export default function SkyField({
   );
   return (
     <>
-      <div className="mg3-frame" ref={frame} aria-hidden />
-      <div className="mg3-labels" aria-hidden ref={labels}>
+      <div className="mg3-frame" ref={frame} data-putting={!!putt}>
+        {guide && putt && (
+          <PuttCompass
+            size={puttFraction * 250 + "cqmin"}
+            pin={target}
+            radius={cupRadius / putt.radius}
+            onStroke={onStroke}
+          />
+        )}
+      </div>
+      <div className="mg3-labels" aria-hidden ref={labels} hidden={!!putt}>
         {[player, ...others].map((p) => (
           <span key={p.id} style={{ borderColor: p.color }}>
             {p.name}
@@ -108,8 +119,8 @@ export default function SkyField({
         </span>
         <strong>{t("trainingMiniGolf3d.course." + hole.name)}</strong>
         <div className="mg-guide">
-          {remaining < 10
-            ? t("trainingMiniGolf3d.putt")
+          {match.putt
+            ? t("trainingMiniGolf.putt")
             : remaining < 40 &&
                 (hole.world === "jurassic" ||
                   hole.world === "toybox" ||
@@ -130,7 +141,7 @@ export default function SkyField({
       >
         {overview || transition ? <LocateFixed aria-hidden /> : <Map aria-hidden />}
       </button>
-      {guide && (
+      {guide && !match.putt && (
         <div className="mg3-wheel" data-auto={automatic}>
           <div className="mg3-dial">
             <Compass

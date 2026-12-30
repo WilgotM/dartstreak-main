@@ -7,20 +7,22 @@ import {
   type CSSProperties,
   type RefObject,
 } from "react";
-import { mix, type Course, type Point } from "./courses";
+import { isTV } from "@/tv";
+import { depth, mix, type Course, type Point } from "./courses";
 import { camera, paintGround, preloadLandscape, terrainBounds } from "./landscape";
 import { Devices } from "./Devices";
-import { AimLine, Compass } from "./Compass";
+import { AimLine, Compass, PuttCompass } from "./Compass";
 import { defaultAim } from "./aim";
 import type { Stroke } from "./physics";
+import type { Putt } from "./putting";
 import type { Play } from "./session";
 
 const Ground = memo(function Ground({
   course,
-  quality,
+  scale,
 }: {
   course: Course;
-  quality: number;
+  scale: number;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const b = terrainBounds(course);
@@ -28,6 +30,14 @@ const Ground = memo(function Ground({
     top = Math.floor(b.top) - 42;
   const width = Math.ceil(b.width) + 64,
     height = Math.ceil(b.height) + (course.table ? 90 : 305);
+  // Keep the static TV course in one canvas through the zoom and player
+  // changes. Limit the largest pinball tables to 16 MiB of RGBA pixels.
+  const quality = Math.min(
+    2.6,
+    isTV
+      ? Math.sqrt((2048 * 2048) / (width * height))
+      : Math.max(1.35, Math.ceil(window.devicePixelRatio * scale * 2) / 2),
+  );
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || !window.CanvasRenderingContext2D) return;
@@ -81,12 +91,14 @@ function Ball({
   play,
   speed,
   scale,
+  putting,
 }: {
   pos: Point;
   colour: string;
   play: Play | null;
   speed: number;
   scale: number;
+  putting: boolean;
   name: string;
 }) {
   const ball = useRef<SVGGElement>(null);
@@ -96,10 +108,10 @@ function Ball({
   useLayoutEffect(() => {
     const flight = play?.flight;
     const place = (p: Point, height: number, size: number, rotation: number) => {
-      size *= Math.max(1, 0.58 / scale);
+      size *= putting ? 0.82 : Math.max(1, 0.58 / scale);
       ball.current?.setAttribute(
         "transform",
-        `translate(${p.x} ${p.y - 3 - height}) scale(${size})`,
+        `translate(${p.x} ${p.y - (putting ? 0 : 3) - height}) scale(${size})`,
       );
       shadow.current?.setAttribute(
         "transform",
@@ -139,7 +151,7 @@ function Ball({
     }
     update(started);
     return () => cancelAnimationFrame(id);
-  }, [pos, play, speed, scale]);
+  }, [pos, play, speed, scale, putting]);
   return (
     <>
       <defs>
@@ -270,6 +282,7 @@ export interface FieldProps {
   others: { id: string; name: string; color: string; pos: Point }[];
   infoRef: RefObject<HTMLElement>;
   course: Course;
+  putt: Putt<Point> | null;
   pos: Point;
   colour: string;
   play: Play | null;
@@ -283,6 +296,7 @@ export default function Field({
   others,
   infoRef,
   course,
+  putt,
   pos,
   colour,
   play,
@@ -318,10 +332,14 @@ export default function Field({
     if (infoRef.current) observer.observe(infoRef.current);
     return () => observer.disconnect();
   }, [infoRef]);
-  const view = camera(course, pos, area.w, area.h, area.stacked, area.info);
-  const quality = Math.min(
-    2.6,
-    Math.max(1.35, Math.ceil(window.devicePixelRatio * view.scale * 2) / 2),
+  const view = camera(
+    course,
+    putt?.start ?? pos,
+    area.w,
+    area.h,
+    area.stacked,
+    area.info,
+    putt?.radius ?? null,
   );
   const size = (2.5 * view.wheel) / view.scale;
   const viewTime = play ? play.flight.duration / speed : 420;
@@ -334,6 +352,7 @@ export default function Field({
     <div
       ref={ref}
       className="mg-field"
+      data-putting={!!putt}
       style={
         {
           "--ball": colour,
@@ -348,10 +367,20 @@ export default function Field({
           transitionDuration: (intro && !play ? 0 : viewTime) + "ms",
         }}
       >
-        <Ground course={course} quality={quality} />
+        <Ground course={course} scale={view.scale} />
         <Devices course={course} play={play} speed={speed} />
         {showGuide &&
-          (onStroke ? (
+          (putt ? (
+            <div className="mg-centre" style={{ left: putt.start.x, top: putt.start.y }}>
+              <PuttCompass
+                size={size}
+                pin={defaultAim(course, putt.start)}
+                radius={course.cupRadius / putt.radius}
+                depth={depth}
+                onStroke={onStroke}
+              />
+            </div>
+          ) : onStroke ? (
             <ManualAim
               pos={pos}
               dial={view.dial}
@@ -388,9 +417,10 @@ export default function Field({
               speed={speed}
               colour={colour}
               scale={view.scale}
+              putting={!!putt}
             />
           )}
-          {play && play.stroke.power > 0 && speed < 10 && !area.stacked && (
+          {play && play.stroke.power > 0 && speed < 10 && (putt || !area.stacked) && (
             <g
               transform={`translate(${play.flight.frames[0].x} ${play.flight.frames[0].y}) rotate(${(play.stroke.angle * 180) / Math.PI})`}
             >

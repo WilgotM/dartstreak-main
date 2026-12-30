@@ -12,12 +12,8 @@ import {
 } from "lucide-react";
 import { adventure, tours, type Tour } from "./adventure";
 import CourseImage from "./CourseImage";
-import { choices, courseImage, cover, type Selection } from "./menu";
+import { choices, courseImage, coverImage, type Selection } from "./menu";
 import "./tourMenu.css";
-
-function coverImage(key: Selection) {
-  return key === "adventure" ? adventure[0].name : tours[key][cover(key)].name;
-}
 
 interface Props {
   tour: Selection;
@@ -58,7 +54,7 @@ export default function TourMenu({
   if (!isTV)
     return (
       <section className="golf-picker golf-desktop">
-        <CourseImage name={course.name} />
+        <CourseImage tour={tour} preview={preview} />
         <img
           className="golf-mark"
           alt={t("trainingMiniGolf3d.title")}
@@ -135,7 +131,7 @@ export default function TourMenu({
 
   return (
     <section className="golf-picker">
-      <CourseImage name={course.name} />
+      <CourseImage tour={tour} preview={preview} track={holes ? "holes" : "worlds"} />
       <img
         className="golf-mark"
         alt={t("trainingMiniGolf3d.title")}

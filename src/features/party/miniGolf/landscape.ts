@@ -8,7 +8,7 @@ import {
   type World,
   type Point,
 } from "./courses";
-import { turn } from "./physics";
+import { puttRadius, turn } from "./physics";
 
 type Ctx = CanvasRenderingContext2D;
 const names = ["crag", "peak", "spire", "ivy", "stone"] as const;
@@ -51,7 +51,32 @@ export function camera(
   h: number,
   stacked: boolean,
   info: { width: number; height: number },
+  board = puttRadius(course, focus),
 ) {
+  if (board) {
+    // The full board and flag share the course on phones as well. Allow
+    // extra room for a number outside the lip and for the raised flag.
+    const bottom = stacked ? h : h - Math.min(64, h * 0.1);
+    // On a narrow landscape phone more space is available below the
+    // hole panel than between it and the player column.
+    const below = !stacked && bottom - info.height > w - info.width;
+    const width = stacked || below ? w : w - info.width;
+    const offset = below ? info.height : 0;
+    const side = board * 1.37;
+    const top = Math.max(side, focus.y - course.cup.y + 88);
+    const right = Math.max(side, course.cup.x - focus.x + 56);
+    const scale = Math.max(
+      0.04,
+      Math.min((width - 12) / (side + right), (bottom - offset - 12) / (top + side)),
+    );
+    return {
+      x: (width + (side - right) * scale) / 2 - focus.x * scale,
+      y: (bottom + offset + (top - side) * scale) / 2 - focus.y * scale,
+      scale,
+      wheel: board * scale,
+      dial: focus,
+    };
+  }
   const b = terrainBounds(course);
   const midX = (b.left + b.right) / 2,
     midY = (b.top + b.bottom) / 2;

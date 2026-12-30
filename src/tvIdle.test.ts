@@ -2,22 +2,46 @@
 import { expect, it, vi } from "vitest";
 import { startTVNavigation } from "./tvNavigation";
 
-it("hides idle TV focus after ten seconds and preserves the remote target", () => {
+it("reveals match focus for three seconds and consumes only the wake-up OK", () => {
   vi.useFakeTimers();
+  const match = document.createElement("div");
+  match.dataset.tvPlaying = "true";
   const button = document.createElement("button");
-  document.body.append(button);
+  match.append(button);
+  document.body.append(match);
+  const visible = () => match.hasAttribute("data-tv-navigating");
+  const press = (key = "Enter", repeat = false) =>
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent("keydown", { key, repeat, bubbles: true, cancelable: true }),
+    );
   try {
     startTVNavigation();
     button.focus();
-    vi.advanceTimersByTime(9999);
-    expect(document.documentElement.classList.contains("tv-idle")).toBe(false);
+    expect(visible()).toBe(false);
+    expect(press()).toBe(false);
+    expect(visible()).toBe(true);
+    expect(press("Enter", true)).toBe(false);
+    expect(press()).toBe(true);
+    vi.advanceTimersByTime(2999);
+    expect(visible()).toBe(true);
     vi.advanceTimersByTime(1);
-    expect(document.documentElement.classList.contains("tv-idle")).toBe(true);
+    expect(visible()).toBe(false);
     expect(document.activeElement).toBe(button);
-    button.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
-    expect(document.documentElement.classList.contains("tv-idle")).toBe(false);
+    press("ArrowRight");
+    expect(visible()).toBe(true);
+    vi.advanceTimersByTime(3000);
+    const dialog = document.createElement("dialog");
+    dialog.open = true;
+    dialog.append(document.createElement("button"));
+    match.append(dialog);
+    dialog.querySelector("button")!.focus();
+    expect(press()).toBe(true);
+    dialog.remove();
+    match.dataset.tvPlaying = "false";
+    button.focus();
+    expect(press()).toBe(true);
   } finally {
-    button.remove();
+    match.remove();
     vi.useRealTimers();
   }
 });

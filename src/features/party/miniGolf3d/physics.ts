@@ -1,19 +1,17 @@
 import { Vector3 } from "three/webgpu";
 import { clamp } from "../miniGolf/courses";
 import { rangeFor, type Flight, type Impact, type Stroke } from "../miniGolf/physics";
+import { launchSpeed, rollStep as dt, stopsInCup } from "../miniGolf/putting";
 import {
   moverAt,
   armAngle,
-  bowlDepth,
-  bowlRadius,
-  depression,
   closestSection,
   cupRadius,
   radius,
   up,
   type SkyHole,
 } from "./courses";
-import { assistedLaunch, shotScale } from "./aim";
+import { puttRadius, shotScale } from "./aim";
 import { ridePoint } from "./rides";
 import { contacts } from "./collisions";
 
@@ -27,7 +25,6 @@ export interface SkyFlight extends Flight {
 // The fastest launch advances less than a ball radius per substep.
 const gravity = 19.6;
 const resistance = 4.8;
-const dt = 1 / 240;
 
 export function simulate(
   hole: SkyHole,
@@ -41,22 +38,16 @@ export function simulate(
     return { frames, impacts, end: start, sunk: false, lost: false, duration: 320 };
 
   const p = start.clone();
-  // Contacts are solved on the undeformed deck. Integrate the horizontal
-  // component of gravity in the bowl and sample its height for playback.
-  const surfacePoint = () => {
-    const point = p.clone();
-    point.y -= depression(hole, p);
-    return point;
-  };
   const floor = closestSection(hole, p);
-  const launch = assistedLaunch(hole, start, shot);
-  const angle = launch.angle + hole.heading;
+  const board = puttRadius(hole, start);
+  const range = board
+    ? board * shot.power
+    : rangeFor(shot.power) * shotScale(hole, start);
+  const angle = shot.angle + hole.heading;
   const velocity = new Vector3(Math.cos(angle), 0, Math.sin(angle))
     .projectOnPlane(floor.normal)
     .normalize()
-    .multiplyScalar(
-      Math.sqrt(2 * resistance * rangeFor(launch.power) * shotScale(hole, start)),
-    );
+    .multiplyScalar(launchSpeed(range, resistance, !!board));
   const { ground, wall, sample } = contacts(hole);
   const n = new Vector3(),
     temp = new Vector3();
@@ -266,16 +257,9 @@ export function simulate(
         }
       }
       const speed = velocity.length();
-      const toCup = temp.subVectors(hole.cup, p);
-      const d = toCup.length();
-      const inBowl = d < bowlRadius;
-      const drag = inBowl
-        ? 3.3
-        : s.surface === "loop"
-          ? 0.78
-          : s.surface === "slide"
-            ? 2.1
-            : resistance;
+      const drag = s.surface === "loop" ? 0.78 : s.surface === "slide" ? 2.1 : resistance;
+      const vx = velocity.x,
+        vz = velocity.z;
       velocity.setLength(Math.max(0, speed - drag * dt));
 
       // Arrow strips provide one powered impulse per dart. A weak shot
@@ -290,19 +274,20 @@ export function simulate(
           .addScaledVector(s.right, -across * 0.75);
         hit("belt");
       }
-      if (inBowl && d > cupRadius) {
-        const slope = bowlDepth / (bowlRadius - cupRadius - 0.18);
-        velocity.addScaledVector(toCup, (gravity * slope * dt) / (d * (1 + slope * slope)));
-      }
+      const toCup = temp.subVectors(hole.cup, p);
+      const d = toCup.length();
       if (d < cupRadius) {
         const chord = toCup.dot(velocity) / Math.max(0.001, speed);
-        const capture = 5.65 + 1.15 * clamp(chord / cupRadius, 0, 1);
-        if (speed < 1 || (!overCup && speed <= capture)) {
-          const from = surfacePoint();
+        const capture = board
+          ? !overCup && stopsInCup(toCup.x, toCup.z, vx, vz, drag, cupRadius)
+          : speed < 1 ||
+            (!overCup && speed <= 5.65 + 1.15 * clamp(chord / cupRadius, 0, 1));
+        if (capture) {
+          const from = p.clone();
           for (let i = 1; i <= 14; i++) {
             const t = i / 14;
             p.lerpVectors(from, hole.cup, Math.min(1, t * 1.4));
-            p.y -= bowlDepth * Math.min(1, t * 1.4) + 0.45 * t * t;
+            p.y -= 0.45 * t * t;
             if (record) frames.push(p.clone());
           }
           elapsed += 14 / 60;
@@ -332,11 +317,7 @@ export function simulate(
         stationary = 0;
         support.copy(p);
       }
-      if (
-        (!inBowl && (still >= 6 || ++stationary >= 48)) ||
-        (!inBowl && elapsed >= 10) ||
-        elapsed >= 12
-      ) {
+      if (still >= 6 || ++stationary >= 48 || elapsed >= 10) {
         if (record) frames.push(p);
         return {
           frames,
@@ -351,7 +332,7 @@ export function simulate(
       still = stationary = 0;
       air += dt;
     }
-    if (record && step % 4 === 0) frames.push(surfacePoint());
+    if (record && step % 4 === 0) frames.push(p.clone());
   }
   // An out-of-bounds shot costs one dart. Replay shows the fall, then the
   // next shot starts at the last playable lie, including after correction.

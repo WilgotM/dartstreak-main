@@ -78,7 +78,7 @@ export default function GolfMatch<H extends Hole>({
   );
   return (
     <div
-      className="mg-match"
+      className="mg-match" data-tv-playing={!game.complete}
       data-world={world}
       data-night={night}
       data-complete={game.complete}

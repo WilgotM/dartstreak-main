@@ -216,7 +216,7 @@ export default function TrainingMiniGolf3D() {
                 launch={() => (setup.configured ? start() : setLobby(true))}
               />
             ) : (
-              <CourseImage name={courses[preview].name} />
+              <CourseImage tour={tour} preview={preview} />
             )}
             <Link
               to="/training"

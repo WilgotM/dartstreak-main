@@ -166,11 +166,11 @@
     --stack: 1;
     inset: calc(var(--top) + 149px) 0 42px;
   }
-  .mg-centre .mg-aim {
+  .mg-centre .mg-aim:not([data-putting="true"]) {
     background: #0b2947bc;
     box-shadow: 0 0 0 3px #fff6;
   }
-  .mg-centre .mg-aim::after {
+  .mg-centre .mg-aim:not([data-putting="true"])::after {
     content: "";
     position: absolute;
     top: 50%;
@@ -349,6 +349,9 @@
   }
 }
 @media (max-width: 379px) {
+  .mg-manual-hint {
+    display: none;
+  }
   .mg-choices {
     padding-inline: 10px;
   }

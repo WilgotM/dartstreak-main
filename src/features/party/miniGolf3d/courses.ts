@@ -4,15 +4,6 @@ import { clamp, mix } from "../miniGolf/courses";
 
 export const radius = 0.155;
 export const cupRadius = 0.46;
-export const bowlRadius = 2.05;
-export const bowlDepth = 0.56;
-// A conical green with a level lip. Work in horizontal distance so the
-// rendering and the height field used by the integrator agree.
-export function depression(hole: SkyHole, p: Vector3) {
-  if (Math.abs(p.y - hole.cup.y) > 1) return 0;
-  const d = Math.hypot(p.x - hole.cup.x, p.z - hole.cup.z);
-  return bowlDepth * clamp((bowlRadius - d) / (bowlRadius - cupRadius - 0.18), 0, 1);
-}
 export const railHeight = 0.44;
 export const up = new Vector3(0, 1, 0);
 const tau = Math.PI * 2;

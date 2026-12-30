@@ -66,11 +66,18 @@ function FlatField({ match }: { match: GolfSession<Course> }) {
           </div>
         </div>
       )}
-      <HoleInfo ref={infoRef} game={game} automatic={automatic} play={play} />
+      <HoleInfo
+        ref={infoRef}
+        game={game}
+        automatic={automatic}
+        play={play}
+        putting={!!match.putt}
+      />
       <Field
         key={game.hole}
         infoRef={infoRef}
         course={course}
+        putt={match.putt}
         pos={golfer.pos}
         name={golfer.name}
         others={game.players.filter(p => p !== golfer && !p.sunk && p.scores[game.hole] > 0)}

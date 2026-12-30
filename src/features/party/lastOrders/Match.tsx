@@ -205,7 +205,7 @@ export default function Match({ players, mode, paused, demo, tools, onRestart, o
   );
 
   return (
-    <div className="lo-match" style={{ "--active": player.color } as React.CSSProperties}>
+    <div className="lo-match" data-tv-playing={!won} style={{ "--active": player.color } as React.CSSProperties}>
       <Scoreboard
         game={game}
         waiting={waiting}

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fairway, finale } from "./courses";
 import { buildRound } from "./worlds";
 import { camera, terrainBounds } from "./landscape";
+import { defaultAim } from "./aim";
 
 describe("Mini Golf camera framing", () => {
   // Field sizes exclude the player column and bottom controls. The hole
@@ -18,6 +19,45 @@ describe("Mini Golf camera framing", () => {
     finale("orbit", "medium"),
     finale("voltage", "easy"),
   ];
+  it("places the cup at the dart's exact radius and angle on the green", () => {
+    const course = fairway(0, "easy");
+    const { cup } = course;
+    for (const { w, h, info, stacked } of [
+      ...fields.map((field) => ({ ...field, stacked: false })),
+      { w: 390, h: 580, info: { width: 250, height: 92 }, stacked: true },
+      { w: 320, h: 360, info: { width: 215, height: 80 }, stacked: true },
+      { w: 280, h: 365, info: { width: 167, height: 87 }, stacked: false },
+    ]) {
+      for (const [dx, dy] of [
+        [54, 0],
+        [52, -45],
+        [12, 72],
+        [186, 36],
+      ]) {
+        const pos = { x: cup.x + dx, y: cup.y + dy };
+        const { dial, x, y, scale, wheel } = camera(course, pos, w, h, stacked, info);
+        const aim = defaultAim(course, pos);
+        expect(dial).toEqual(pos);
+        expect((cup.x - dial.x) * scale).toBeCloseTo(
+          wheel * aim.power * Math.cos(aim.angle),
+        );
+        expect((cup.y - dial.y) * scale).toBeCloseTo(
+          wheel * aim.power * Math.sin(aim.angle),
+        );
+        const cx = x + dial.x * scale,
+          cy = y + dial.y * scale;
+        const outer = 1.36 * wheel;
+        expect(cx - outer).toBeGreaterThan(0);
+        expect(cx + outer).toBeLessThan(w);
+        expect(cy - outer).toBeGreaterThan(0);
+        expect(cy + outer).toBeLessThan(h);
+        expect(stacked || cx + outer < w - info.width || cy - outer > info.height).toBe(
+          true,
+        );
+        expect(y + (cup.y - 84) * scale).toBeGreaterThan(0);
+      }
+    }
+  });
   it.each(courses)(
     "keeps the flag and aiming numbers clear of the hole panel on $name",
     (course) => {

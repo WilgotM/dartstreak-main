@@ -7,7 +7,7 @@ import { strokeAt } from "../miniGolf/physics";
 import type { PartyPlayer } from "../usePartyPlayers";
 import { closestSection, skyIslands, type SkyHole } from "./courses";
 import { simulate } from "./physics";
-import { defaultAim, puttPower } from "./aim";
+import { defaultAim, puttPower, puttRadius } from "./aim";
 export { defaultAim } from "./aim";
 
 export function chooseAim(hole: SkyHole, p: Vector3) {
@@ -45,10 +45,10 @@ export function chooseAim(hole: SkyHole, p: Vector3) {
 export function startSkyGolf(players: PartyPlayer[], courses: SkyHole[] = skyIslands) {
   return createRound(players, courses, {
     simulate,
+    puttRadius,
     createSolver: isTV ? flightSolver : undefined,
     defaultAim,
     speed: 1.36,
-    bearing: (hole, p) => defaultAim(hole, p).angle,
     botStroke: (hole, p, level) => scatterStroke(chooseAim(hole, p), level),
   });
 }

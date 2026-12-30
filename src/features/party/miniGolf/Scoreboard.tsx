@@ -15,9 +15,9 @@ import {
   type Hole,
 } from "./game";
 import { terrainBounds } from "./landscape";
-import { clamp, depth, distance, type Course, type Point } from "./courses";
+import { clamp, depth, type Course, type Point } from "./courses";
 import { nextTarget } from "./aim";
-import { direction, powerPercent, sectorAt } from "./physics";
+import { direction, miss, powerPercent, sectorAt } from "./physics";
 import { Panel } from "./Panels";
 import type { Play } from "./session";
 
@@ -68,19 +68,20 @@ export function HoleInfo({
   game,
   automatic,
   play,
+  putting,
 }: {
   ref: Ref<HTMLElement>;
   game: Game;
   automatic: boolean;
   play: Play | null;
+  putting: boolean;
 }) {
   const { t } = useTranslation();
   const course = courseOf(game);
   const player = playerOf(game);
   const pos = play?.flight.frames[0] ?? player.pos;
   const target = nextTarget(course, pos);
-  const near = distance(pos, course.cup) < course.radius * 1.7;
-  const number = sectorAt(direction(pos, near ? course.cup : target));
+  const number = sectorAt(direction(pos, target));
   return (
     <aside ref={ref} className="mg-hole">
       <span>
@@ -91,15 +92,17 @@ export function HoleInfo({
       </span>
       <strong>{t("trainingMiniGolf.course." + course.name)}</strong>
       <div className="mg-guide">
-        {course.table ? (
-          t(near ? "trainingMiniGolf.soft" : "trainingMiniGolf.bend", { number })
+        {putting ? (
+          t("trainingMiniGolf.putt")
+        ) : course.table ? (
+          t("trainingMiniGolf.bend", { number })
         ) : (
           <>
             <span>
               {t(automatic ? "trainingMiniGolf.byNumber" : "trainingMiniGolf.byClick")}
             </span>
             <br />
-            {t(near ? "trainingMiniGolf.soft" : "trainingMiniGolf.power")}
+            {t("trainingMiniGolf.power")}
           </>
         )}
       </div>
@@ -280,6 +283,10 @@ export function Feedback({
   const [skipped, setSkipped] = useState(false);
   const [hits, setHits] = useState(0);
   const { stroke, flight } = play;
+  const power = powerPercent(
+    stroke,
+    !!game.engine.puttRadius(courseOf(game), flight.frames[0]),
+  );
   const n = playerOf(game).scores[game.hole];
   useEffect(() => {
     const timers = [window.setTimeout(() => setEnded(true), flight.duration / speed)];
@@ -305,13 +312,13 @@ export function Feedback({
           ? t(n === 1 ? "trainingMiniGolf.ace" : "trainingMiniGolf.sunk")
           : limit
             ? t("trainingMiniGolf.limit", { count: n })
-            : !stroke.power
+            : stroke.label === miss.label
               ? t("trainingMiniGolf.miss")
               : ended && flight.lost
                 ? t("trainingMiniGolf3d.lost")
                 : skipped
                   ? t("trainingMiniGolf.skip")
-                  : stroke.label + " · " + powerPercent(stroke) + "%"}
+                  : stroke.label + " · " + power + "%"}
       </strong>
       {sunk ? (
         <span>
@@ -321,7 +328,7 @@ export function Feedback({
         !!stroke.power &&
         !limit && (
           <div aria-hidden className="mg-power">
-            <i style={{ width: powerPercent(stroke) + "%" }} />
+            <i style={{ width: power + "%" }} />
           </div>
         )
       )}

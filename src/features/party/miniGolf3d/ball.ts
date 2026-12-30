@@ -245,7 +245,7 @@ export function golfBall(hole: SkyHole, group: Group, textures: GolfTextures) {
       ball.visible = moving || !view.sunk;
       const zoom = view.mode === "overview" ? 2 : 1;
       ball.scale.setScalar(zoom);
-      hint.visible = ball.visible;
+      hint.visible = ball.visible && !view.putt;
       hint.position.copy(pos);
       const height = delta.subVectors(pos, section.centre).dot(normal);
       shadow.visible = ball.visible && height >= radius - 0.04 && height < 1.65;
