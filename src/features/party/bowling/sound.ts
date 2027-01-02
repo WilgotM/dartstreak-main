@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { local } from "@/lib/preferences";
 import { clamp, deck, release } from "./lane";
+import type { Contact } from "./physics";
 import { timing, type Play } from "./session";
 
 const effects = [
@@ -17,6 +18,36 @@ const effects = [
 ] as const;
 type Cue = (typeof effects)[number];
 const key = "dartstreak.bowling.sound";
+
+// Keep the strongest impulse from each short burst of the same material.
+// A deck thump must never silence the two pins that collide just after it.
+export function contactCues(contacts: Contact[], reduced: boolean) {
+  const hits: Contact[] = [];
+  const previous = new Map<Contact["kind"], number>();
+  for (const hit of contacts) {
+    const index = previous.get(hit.kind);
+    const gap = reduced ? 92 : hit.kind === "pin" ? 12 : 28;
+    if (index !== undefined && hit.at - hits[index].at < gap) {
+      if (hit.force > hits[index].force) hits[index] = hit;
+    } else {
+      previous.set(hit.kind, hits.length);
+      hits.push(hit);
+    }
+  }
+  let firstBall = true;
+  return hits.sort((a, b) => a.at - b.at).map(({ kind, x, at, force }, i) => {
+    const cue: Cue = kind === "pin"
+      ? force < 1.65 ? "pin0" : force < 4.5 ? "pin1" : "pin2"
+      : kind === "ball" ? "impact" : kind === "floor" ? "drop" : "rail";
+    const volume = kind === "pin" ? 0.9 : kind === "ball" ? (firstBall ? 0.78 : 0.37)
+      : kind === "floor" ? 0.19 : 0.3;
+    if (kind === "ball") firstBall = false;
+    const gain = volume * clamp(Math.sqrt(force / 6), 0.2, 1.1) * (reduced ? 0.58 : 1);
+    // Small material variations, repeatable at the same spot in a replay.
+    const rate = 1 + 0.053 * Math.sin(x * 13 + i * 2.4 + force);
+    return { cue, at, gain, pan: x * 1.14, rate };
+  });
+}
 
 class AlleySound {
   private ctx?: AudioContext;
@@ -106,28 +137,8 @@ class AlleySound {
         pace,
       );
     }
-    let previous = -Infinity;
-    contacts.forEach(({ kind, x, at, force }, i) => {
-      if (at - previous < 15 && kind !== "ball") return;
-      previous = at;
-      const cue =
-        kind === "ball"
-          ? "impact"
-          : kind === "wall"
-            ? "rail"
-            : kind === "floor"
-              ? "drop"
-              : effects[3 + (i % 3)];
-      const intensity = clamp(Math.sqrt(force / 6), 0.2, 1.1);
-      const volume = kind === "ball" ? 0.88 : kind === "pin" ? 0.72 : 0.32;
-      this.play(
-        cue,
-        sec(at),
-        volume * intensity * (reduced ? 0.58 : 1),
-        x * 1.14,
-        pace * (0.91 + 0.036 * (i % 6)),
-      );
-    });
+    for (const hit of contactCues(contacts, reduced))
+      this.play(hit.cue, sec(hit.at), hit.gain, hit.pan, pace * hit.rate);
     if (!roll.after)
       this.play(
         "cheer",

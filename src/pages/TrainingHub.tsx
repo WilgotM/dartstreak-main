@@ -1,3 +1,4 @@
+import Course from "@/features/party/golf/Course";
 import TVShelf from "./TVShelf";
 import { isTV } from "@/tv";
 import { Footer } from "@/components/AppLayout";
@@ -73,6 +74,12 @@ export default function TrainingHub() {
       art: <img src="/last-orders/mode-party.webp" alt="" />,
     },
     {
+      slug: "golf",
+      title: t("trainingGolf.title"),
+      description: t("trainingGolf.summary"),
+      art: <Course hole={7} />,
+    },
+    {
       slug: "mini-golf",
       title: t("trainingMiniGolf.title"),
       description: t("trainingMiniGolf.summary"),
@@ -89,6 +96,18 @@ export default function TrainingHub() {
       title: t("trainingBowling.title"),
       description: t("trainingBowling.summary"),
       art: <img src="/bowling/logo.webp" alt="" />,
+    },
+    {
+      slug: "curling",
+      title: t("trainingCurling.title"),
+      description: t("trainingCurling.summary"),
+      art: <img src="/curling/logo.webp" alt="" />,
+    },
+    {
+      slug: "stack-attack",
+      title: t("trainingStackAttack.title"),
+      description: t("trainingStackAttack.summary"),
+      art: <img src="/stack-attack/logo.webp" alt="" />,
     },
     {
       slug: "4-in-a-row",
@@ -114,6 +133,8 @@ export default function TrainingHub() {
     "mini-golf",
     "mini-golf-3d",
     "bowling",
+    "curling",
+    "stack-attack",
     "the-board-is-lava",
     "fleet-hunter",
     "last-orders",

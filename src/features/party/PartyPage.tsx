@@ -35,6 +35,7 @@ interface PartyPageProps {
   stage: "setup" | "bull" | "match";
   children: ReactNode;
   onBack: () => void;
+  matchInfo?: ReactNode;
   rules: ReactNode;
   actions?: { label: string; icon: LucideIcon; onClick: () => void }[];
 }
@@ -45,6 +46,7 @@ export default function PartyPage({
   finished,
   children,
   actions,
+  matchInfo,
   rules,
   onBack,
 }: PartyPageProps) {
@@ -100,6 +102,7 @@ export default function PartyPage({
     <AppLayout hideNav={isTV || !setup || fullscreen}>
       <div
         className="party"
+        data-game={game}
         data-stage={stage}
         data-tv-playing={stage === "match" && !finished}
         data-fullscreen={fullscreen}
@@ -129,6 +132,7 @@ export default function PartyPage({
                   )}
                 </MatchMenu>
                 <h1>{t(game + ".title")}</h1>
+                {matchInfo}
               </>
             ) : (
               <>
@@ -195,12 +199,18 @@ export default function PartyPage({
           </header>
           <DialogContent className="party-rules">
             <DialogTitle>
-              {grid
-                ? t("trainingTicTacToe.help.title")
-                : t("trainingRedZone.rules.title")}
+              {game === "trainingGolf"
+                ? helpLabel
+                : grid
+                  ? t("trainingTicTacToe.help.title")
+                  : t("trainingRedZone.rules.title")}
             </DialogTitle>
             <DialogDescription>
-              {grid ? t("party.gridSummary") : t("party.zoneSummary")}
+              {game === "trainingGolf"
+                ? t("trainingGolf.summary")
+                : grid
+                  ? t("party.gridSummary")
+                  : t("party.zoneSummary")}
             </DialogDescription>
             {rules}
           </DialogContent>

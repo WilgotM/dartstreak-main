@@ -80,6 +80,24 @@ describe("TV renderer pacing", () => {
     expect(pacing.ratio(1920, 1080)).toBe(1);
   });
 
+  it("keeps the curling buffer at or above 900p under sustained pressure", () => {
+    vi.stubGlobal("devicePixelRatio", 2);
+    vi.stubGlobal("visualViewport", { scale: 0.75 });
+    try {
+      const pacing = createTVPacing(900);
+      expect(pacing.ratio(1280, 720)).toBe(1.5);
+      for (let i = 0; i < 120; i++) {
+        if (pacing.due(i * 40, false, false)) pacing.adapt(false);
+        expect(pacing.ratio(1280, 720)).toBeGreaterThanOrEqual(1.25);
+      }
+      expect(pacing.ratio(1280, 720)).toBe(1.25);
+      pacing.beginShot(true);
+      expect(pacing.ratio(1280, 720)).toBe(1.5);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("ignores an isolated stall and never penalizes play for a slow preview", () => {
     const pacing = createTVPacing();
     for (let i = 0; i < 100; i++) {

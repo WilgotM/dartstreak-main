@@ -5,6 +5,7 @@ import usePartyNames from "./usePartyNames";
 import { duplicateNames, partyCapacity, partyLimit } from "./partyNames";
 
 const slugs = {
+  trainingGolf: "golf",
   trainingRedZone: "red-zone",
   trainingTicTacToe: "tic-tac-toe",
   trainingFourInARow: "4-in-a-row",
@@ -12,6 +13,8 @@ const slugs = {
   trainingBoardIsLava: "the-board-is-lava",
   trainingLastOrders: "last-orders",
   trainingBowling: "bowling",
+  trainingStackAttack: "stack-attack",
+  trainingCurling: "curling",
   trainingMiniGolf3d: "mini-golf-3d",
   trainingMiniGolf: "mini-golf",
 };

@@ -26,13 +26,19 @@ function ColorPicker({
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
 
-  if (isTV) return (
-    <TVChoice title={label} value={value} onChange={onChange}
-      options={Object.entries(palette).map(([name, color]) => ({
-        value: color, label: t(colorKey(name)), color,
-      }))}
-    />
-  );
+  if (isTV)
+    return (
+      <TVChoice
+        title={label}
+        value={value}
+        onChange={onChange}
+        options={Object.entries(palette).map(([name, color]) => ({
+          value: color,
+          label: t(colorKey(name)),
+          color,
+        }))}
+      />
+    );
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
@@ -103,7 +109,13 @@ export default function PartySetup({
     <div className="party-setup">
       <section className="party-intro">
         <h1 className="page-title">{t(game + ".title")}</h1>
-        <p>{teams ? t("party.gridSummary") : t("party.zoneSummary")}</p>
+        <p>
+          {game === "trainingGolf"
+            ? t("trainingGolf.summary")
+            : teams
+              ? t("party.gridSummary")
+              : t("party.zoneSummary")}
+        </p>
         <div className="party-illustration" aria-hidden>
           {illustration}
         </div>

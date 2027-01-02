@@ -1,0 +1,313 @@
+.golf-info,
+.golf-row,
+.golf-darts,
+.golf-controls,
+.golf-options {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.golf-info {
+  flex: 1;
+  justify-content: space-between;
+  font-size: clamp(16px, 2vw, 26px);
+}
+.golf-info strong {
+  margin-inline: auto;
+}
+.golf-info span,
+.golf-status > span,
+.golf-status small,
+.golf-results span {
+  color: var(--muted-ink);
+}
+.golf-info > span {
+  font-size: 0.85em;
+}
+.golf-main {
+  display: grid;
+  grid-template-columns: 32% 68%;
+  align-items: center;
+  background: radial-gradient(ellipse 52% 72% at 68% 50%, #263836, transparent);
+  height: clamp(350px, 60dvh, 670px);
+}
+.golf-course {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: block;
+}
+.golf-ball {
+  transition: transform 0.48s var(--ease);
+}
+.golf-status {
+  font-size: clamp(20px, 2.4vw, 36px);
+  line-height: 1.2;
+  min-width: 0;
+}
+.golf-status h2,
+.golf-row strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.golf-status h2,
+.golf-best,
+.golf-outcome,
+.golf-row[aria-current="true"],
+.golf-results .golf-row:first-child {
+  color: var(--mint);
+}
+.golf-status h2 {
+  margin-bottom: 0.75em;
+  font-weight: 600;
+}
+.golf-status > strong {
+  display: block;
+  font-size: min(14vw, 24dvh);
+  line-height: 1;
+  letter-spacing: -0.07em;
+  margin-left: -0.04em;
+}
+.golf-darts {
+  margin: 0.65em 0;
+  gap: 0;
+}
+.golf-darts b {
+  min-width: 2.55em;
+}
+.golf-outcome {
+  min-height: 1.2em;
+  animation: golf-in 0.3s var(--ease);
+}
+.golf-status small {
+  display: block;
+  font-size: 0.7em;
+  min-height: 1.3em;
+  margin-top: 0.4em;
+}
+.golf-scores {
+  display: grid;
+  border-top: 1px solid var(--hairline);
+  padding-block: 15px;
+  row-gap: 12px;
+}
+.golf-row {
+  font-size: clamp(20px, 2.4vw, 36px);
+  font-variant-numeric: tabular-nums;
+  padding-inline: 1.4vw;
+  letter-spacing: -0.035em;
+}
+.golf-row b {
+  margin-left: auto;
+}
+.golf-scores .golf-row + .golf-row {
+  border-left: 1px solid var(--hairline);
+}
+.golf-results {
+  display: grid;
+  gap: 24px;
+  max-width: 860px;
+  margin: 4dvh auto;
+}
+.golf-results .golf-row {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.golf-results span {
+  margin-left: auto;
+  font-size: 0.8em;
+  white-space: nowrap;
+}
+.golf-results b {
+  margin: 0;
+  min-width: 3em;
+  text-align: right;
+}
+.golf-options,
+.golf-controls {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.golf-controls {
+  justify-content: center;
+}
+.golf-options [aria-pressed="true"] {
+  color: var(--mint);
+  box-shadow: inset 0 0 0 2px var(--mint);
+}
+html.tv .golf-results .golf-row {
+  font-size: 26px;
+}
+html.tv .golf-options button,
+html.tv .golf-options a {
+  font-size: 20px;
+  min-height: 52px;
+}
+@keyframes golf-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (max-width: 760px) {
+  .golf-main {
+    height: auto;
+    grid-template-columns: 42% 58%;
+    min-height: 310px;
+  }
+  .golf-status {
+    font-size: clamp(17px, 4vw, 22px);
+  }
+  .golf-status > strong {
+    font-size: 22vw;
+  }
+  .golf-scores {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .golf-row {
+    font-size: 18px;
+  }
+  .golf-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .golf-options button,
+  .golf-controls button {
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  .golf-info > span {
+    display: none;
+  }
+  .golf-info {
+    font-size: 15px;
+  }
+  .golf-outcome {
+    width: 160%;
+  }
+  .golf-darts b {
+    min-width: 2.35em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .golf-ball {
+    transition: none;
+  }
+  .golf-outcome {
+    animation: none;
+  }
+}
+.golf-spark,
+.golf-ripple {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .golf-flag {
+    animation: golf-wave 3s ease-in-out infinite alternate;
+  }
+  .golf-spark {
+    animation: golf-burst 0.65s 0.32s var(--ease);
+  }
+  .golf-ripple {
+    animation: golf-burst 0.48s var(--ease);
+  }
+}
+@keyframes golf-wave {
+  to {
+    transform: scaleX(0.92);
+  }
+}
+@keyframes golf-burst {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+html.tv .golf-scores {
+  row-gap: 6px;
+  padding-block: 10px;
+}
+html.tv .golf-scores .golf-row {
+  line-height: 1.2;
+}
+@media (max-width: 480px) {
+  .party-toolbar:has(.golf-info) h1 {
+    display: none;
+  }
+  .golf-scores .golf-row:only-child {
+    grid-column: 1/-1;
+  }
+}
+html.tv .party[data-game="trainingGolf"] {
+  .party-setup:has(.party-name:nth-child(6)) {
+    grid-template-columns: 31% 1fr;
+    gap: 36px;
+    .party-field:first-child {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .party-label,
+    .party-error {
+      grid-column: 1/-1;
+    }
+  }
+  .party-bull {
+    margin-top: 20px;
+    row-gap: 14px;
+    column-gap: 40px;
+    grid-template-columns: 44% 1fr;
+  }
+  .party-bull-control {
+    gap: 12px;
+  }
+  .party-bull-heading h2 {
+    font-size: 40px;
+  }
+  .party-bull-ranking li {
+    min-height: 34px;
+    padding-block: 3px;
+  }
+  .party-bull-ranking li strong {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .party-bull-ranking li > span:last-child {
+    font-size: 17px;
+  }
+  .golf-results {
+    margin-top: 18px;
+    gap: 14px;
+    max-width: 1060px;
+  }
+  .golf-results h2 {
+    font-size: 44px;
+  }
+  .golf-main {
+    height: 470px;
+  }
+  .board-menu ~ .golf-play .golf-main {
+    height: 398px;
+  }
+  .board-menu ~ .golf-play .golf-status > strong {
+    font-size: 128px;
+  }
+  .golf-scores:has(.golf-row:nth-child(4)) .golf-row {
+    font-size: 25px;
+  }
+}
+.golf-row b {
+  white-space: nowrap;
+}
+.golf-row small {
+  color: var(--muted-ink);
+}
+@media (max-width: 600px) {
+  .golf-results small {
+    display: block;
+  }
+}

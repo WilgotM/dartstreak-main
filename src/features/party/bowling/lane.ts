@@ -1,17 +1,11 @@
-import type { BoardDart } from "@/features/scoring/autodarts";
-import { DARTBOARD_NUMBERS, scoreDartbotPoint } from "@/lib/trainingDartbot";
+import { shotAt, type Shot } from "../dartPosition";
+export { boardShot, miss, shotAt, type Shot } from "../dartPosition";
 
 export const difficulties = ["easy", "classic", "pro"] as const;
 export type Difficulty = (typeof difficulties)[number];
 export const lengths = [3, 5, 10] as const;
 export type Length = (typeof lengths)[number];
 
-export interface Shot {
-  x: number;
-  y: number;
-  label: string;
-  estimated?: boolean;
-}
 export interface Lane {
   difficulty: Difficulty;
 }
@@ -31,38 +25,6 @@ export const pins = Array.from({ length: 10 }, (_, i) => {
 });
 export const count = (mask: number) => pins.filter((p) => p.bit & mask).length;
 export const clamp = (x: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, x));
-export const miss: Shot = { x: 0, y: 0, label: "MISS" };
-export function shotAt(x: number, y: number): Shot {
-  const hit = scoreDartbotPoint(x * 170, y * 170);
-  return hit.score ? { x, y, label: hit.label } : miss;
-}
-export function boardShot(dart: BoardDart): Shot {
-  if (!dart.score) return miss;
-  if (dart.point)
-    return {
-      x: (dart.point.x - 100) / 83,
-      y: (dart.point.y - 100) / 83,
-      label: dart.label,
-    };
-  const angle = (DARTBOARD_NUMBERS.indexOf(dart.segment) * Math.PI) / 10;
-  const r =
-    (dart.segment === 25
-      ? dart.score === 50
-        ? 0
-        : 11
-      : dart.multiplier === 2
-        ? 166
-        : dart.multiplier === 3
-          ? 103.4
-          : 133) / 170;
-  return {
-    x: dart.segment === 25 ? 0 : Math.sin(angle) * r,
-    y: dart.segment === 25 ? -r : -Math.cos(angle) * r,
-    label: dart.label,
-    estimated: true,
-  };
-}
-
 export const pocket = 0.075;
 export const sensitivity = { easy: 0.62, classic: 0.76, pro: 1.03 };
 export const targetRadius = 103.4 / 170;

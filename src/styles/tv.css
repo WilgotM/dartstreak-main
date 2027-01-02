@@ -100,9 +100,14 @@ html.tv .game-hub {
 }
 .tv .game-red-zone { --tint: #682b35; }
 .tv .game-last-orders { --tint: #613819; --scene: url(/tv/pub.webp); }
+html.tv .game-golf { --tint: #254c40; }
 .tv .game-mini-golf { --tint: #25513c; --scene: url(/tv/night.webp); }
 .tv .game-mini-golf-3d { --tint: #204751; --scene: url(/tv/night.webp); }
 .tv .game-bowling { --tint: #423b70; }
+html.tv .game-stack-attack { --tint: #573575; --scene: url(/stack-attack/city.webp); }
+html.tv .game-stack-attack .tv-landscape { background-size: auto, auto, cover, auto; }
+html.tv .game-curling { --tint: #17517e; --scene: url(/curling/valley.webp); }
+html.tv .game-curling .tv-landscape { background-size: auto, auto, cover, auto; }
 .tv .game-4-in-a-row { --tint: #263d75; }
 .tv .game-fleet-hunter { --tint: #173c60; --scene: url(/tv/ocean.webp); }
 .tv .game-the-board-is-lava { --tint: #702c20; --scene: url(/tv/crater.webp); }

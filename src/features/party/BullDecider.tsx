@@ -12,6 +12,7 @@ import type { PartyGame, PartyPlayer } from "@/features/party/usePartyPlayers";
 const tieToleranceMm = 1;
 
 interface BullDeciderProps {
+  playoff?: boolean;
   game: PartyGame;
   players: PartyPlayer[];
   onStart: (ranked: PartyPlayer[]) => void;
@@ -19,13 +20,16 @@ interface BullDeciderProps {
 
 export default function BullDecider({
   game,
-  players,
+  playoff,
+  players: roster,
   onStart,
 }: BullDeciderProps) {
   const { t, i18n } = useTranslation();
   const [throws, setThrows] = useState<DartboardClickPoint[]>([]);
   const [waiting, setWaiting] = useState(false);
   const [needsPoint, setNeedsPoint] = useState(false);
+  const [finalists, setFinalists] = useState<PartyPlayer[]>();
+  const players = finalists ?? roster;
   const current = players[throws.length];
   const botLevel = current?.botLevelId;
   const { automatic } = useBoard({
@@ -46,7 +50,8 @@ export default function BullDecider({
       setNeedsPoint(false);
     }
   }, [automatic]);
-  const prefix = game + ".bullDecider.";
+  const prefix =
+    (game === "trainingGolf" ? "trainingRedZone" : game) + ".bullDecider.";
   const marks = throws.map((point, index) => ({
     ...point,
     player: players[index],
@@ -82,8 +87,14 @@ export default function BullDecider({
   return (
     <section className="party-bull">
       <div className="party-bull-heading">
-        <h2>{t(prefix + "title")}</h2>
-        <p>{t(prefix + "subtitle")}</p>
+        <h2>
+          {playoff
+            ? t("trainingGolf.extra")
+            : game === "trainingGolf"
+              ? t("trainingGolf.order")
+              : t(prefix + "title")}
+        </h2>
+        <p>{playoff ? t("trainingGolf.bull") : t(prefix + "subtitle")}</p>
       </div>
       <div className="party-bull-face">
         <PartyBoard
@@ -122,10 +133,16 @@ export default function BullDecider({
           ) : (
             <h3 className="party-bull-result">
               {tied
-                ? t(prefix + "tie", {
-                    players: leaders.map((mark) => mark.player.name).join(", "),
-                  })
-                : t(prefix + "winner", { player: ranking[0].player.name })}
+                ? playoff
+                  ? t("trainingGolf.tied")
+                  : t(prefix + "tie", {
+                      players: leaders
+                        .map((mark) => mark.player.name)
+                        .join(", "),
+                    })
+                : t(playoff ? "trainingGolf.closest" : prefix + "winner", {
+                    player: ranking[0].player.name,
+                  })}
             </h3>
           )}
         </div>
@@ -135,17 +152,24 @@ export default function BullDecider({
             <button
               type="button"
               className="pill"
+              autoFocus={isTV && game === "trainingGolf"}
               onClick={
                 tied
-                  ? () => rewind(0)
+                  ? () => {
+                      if (playoff)
+                        setFinalists(leaders.map((mark) => mark.player));
+                      rewind(0);
+                    }
                   : () => onStart(ranking.map((mark) => mark.player))
               }
             >
               {tied
                 ? t(prefix + "rethrow")
-                : game === "trainingRedZone"
-                  ? t("trainingRedZone.bullDecider.startGame")
-                  : t("trainingTicTacToe.bullDecider.start")}
+                : playoff
+                  ? t("trainingGolf.next")
+                  : game === "trainingRedZone" || game === "trainingGolf"
+                    ? t("trainingRedZone.bullDecider.startGame")
+                    : t("trainingTicTacToe.bullDecider.start")}
               {tied ? (
                 <RotateCcw size={18} aria-hidden />
               ) : (

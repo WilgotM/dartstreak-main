@@ -28,11 +28,14 @@ const JoinLeague = lazy(() => import("@/pages/JoinLeague"));
 const Profile = lazy(tabs["/profile"]);
 const Stats = lazy(tabs["/stats"]);
 const Training = lazy(tabs["/training"]);
+const Golf = lazy(() => import("@/pages/TrainingGolf"));
 const TicTacToe = lazy(() => import("@/pages/TrainingTicTacToe"));
 const RedZone = lazy(() => import("@/pages/TrainingRedZone"));
 const LastOrders = lazy(() => import("@/pages/TrainingLastOrders"));
 const MiniGolf = lazy(() => import("@/pages/TrainingMiniGolf"));
 const Bowling = lazy(() => import("@/pages/TrainingBowling"));
+const StackAttack = lazy(() => import("@/pages/TrainingStackAttack"));
+const Curling = lazy(() => import("@/pages/TrainingCurling"));
 const MiniGolf3D = lazy(() => import("@/pages/TrainingMiniGolf3D"));
 const FourInARow = lazy(() => import("@/pages/TrainingFourInARow"));
 const FleetHunter = lazy(() => import("@/pages/TrainingFleetHunter"));
@@ -118,12 +121,15 @@ function AppRoutes() {
             <Route path="/league/:id" element={<League />} />
           </Route>
           <Route element={<Training key={pathname} />}>
+            <Route path="/training/golf" element={<Golf />} />
             <Route path="/training/tic-tac-toe" element={<TicTacToe />} />
             <Route path="/training/red-zone" element={<RedZone />} />
             <Route path="/training/last-orders" element={<LastOrders />} />
             <Route path="/training/mini-golf" element={<MiniGolf />} />
             <Route path="/training/mini-golf-3d" element={<MiniGolf3D />} />
             <Route path="/training/bowling" element={<Bowling />} />
+            <Route path="/training/stack-attack" element={<StackAttack />} />
+            <Route path="/training/curling" element={<Curling />} />
             <Route path="/training/4-in-a-row" element={<FourInARow />} />
             <Route path="/training/fleet-hunter" element={<FleetHunter />} />
             <Route path="/training/the-board-is-lava" element={<BoardIsLava />} />

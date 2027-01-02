@@ -1,4 +1,76 @@
 {
+  "trainingGolf": {
+    "title": "Golf",
+    "summary": "Three darts per hole. Only your best dart counts. Lowest total wins.",
+    "setup": {
+      "start": "Play golf",
+      "namesRequired": "Enter all names."
+    },
+    "rules": {
+      "title": "Golf rules",
+      "text": "Closest to bull starts. Aim at the hole number. Par is 4 per hole, 72 over 18. Treble scores 1, double 2, inner single 3 and outer single 4. Three outer singles score 3. Three misses score 7. Tied leaders play 19, then 20, then closest to bull."
+    },
+    "order": "Throw for order",
+    "board": "Autodarts",
+    "course": "Course",
+    "full": "18 holes",
+    "front": "Front 9",
+    "back": "Back 9",
+    "aim": "Aim for",
+    "hole": "Hole",
+    "extra": "Playoff",
+    "next": "Continue",
+    "again": "Play again",
+    "hub": "Back to games",
+    "won": "{{player}} wins",
+    "done": "Round complete",
+    "bonus": "Grouping bonus",
+    "strokes": "Strokes",
+    "bull": "Closest to bull wins.",
+    "closest": "{{player}} wins the playoff",
+    "tied": "Tied for closest. Throw again.",
+    "result": {
+      "1": "Hole-in-one",
+      "2": "Eagle",
+      "3": "Birdie",
+      "4": "Par",
+      "7": "Triple bogey"
+    },
+    "bed": {
+      "1": "Treble",
+      "2": "Double",
+      "3": "Inner single",
+      "4": "Outer single",
+      "7": "Miss"
+    }
+  },
+  "trainingStackAttack": {
+    "title": "Stack Attack",
+    "summary": "Build the tallest tower in town! Hit the bonus number for two extra floors.",
+    "setup": {
+      "launch": "Start building",
+      "count": "Players",
+      "manual": "Tap each hit after throwing.",
+      "namesRequired": "Enter all names."
+    },
+    "rules": {
+      "title": "How to play",
+      "a": "Throw three darts per visit. Singles, doubles and triples add one, two and three floors.",
+      "b": "The bonus number adds two extra floors. Outer bull builds four and inner bull five. A miss knocks one floor off.",
+      "c": "The tallest tower wins after the last round. Tied leaders share the win."
+    },
+    "rounds": "Rounds",
+    "bonus": "Bonus number",
+    "miss": "Miss",
+    "hit": "Hit {{number}}",
+    "floors": "Floors",
+    "won": "Winner",
+    "done": "Finished!",
+    "again": "Play again",
+    "retry": "Reload 3D view",
+    "replay": "Replay the build",
+    "loading": "Building the city…"
+  },
   "auth": {
     "accountCreated": "Account created! Welcome! 🎯",
     "byContinuing": "By continuing, you agree to our",
@@ -1335,6 +1407,75 @@
     "forget": "Disconnect Autodarts",
     "off": "Off",
     "manualGame": "Use manual scoring for this game"
+  },
+  "trainingCurling": {
+    "title": "Curling",
+    "summary": "Slide your stones onto the button and knock your friends out of the house.",
+    "setup": {
+      "count": "1–8 players",
+      "length": "Ends",
+      "mode": "Scoring",
+      "party": "Party",
+      "classic": "Classic",
+      "partyHint": "Every stone in the rings scores. The centre is worth 5.",
+      "classicHint": "Only stones closer than the nearest rival score.",
+      "launch": "Play curling",
+      "namesRequired": "Every player needs a name.",
+      "manual": "Tap the board to place a dart, or aim with the arrow keys and press Space."
+    },
+    "loading": "Preparing the ice…",
+    "player": "Player",
+    "total": "Total",
+    "complete": "Final scores",
+    "winner": "{{player}} wins!",
+    "solo_one": "{{count}} point",
+    "solo": "{{count}} points",
+    "solo_other": "{{count}} points",
+    "tie": "Shared victory!",
+    "again": "Play again",
+    "replaying": "Replay",
+    "replay": "Replay last stone",
+    "menu": "Main menu",
+    "scores": "Scorecard",
+    "end": "End {{index}} / {{total}}",
+    "stone": "Stone {{index}} of 3",
+    "miss": "Miss",
+    "button": "On the button!",
+    "out": "Out of play!",
+    "takeout": "Takeout!",
+    "bump": "Contact!",
+    "in": "In the house!",
+    "outside": "Outside the house",
+    "estimate": "{{hit}} · estimated",
+    "overview": "View the house from above",
+    "return": "Back to the stone",
+    "guide": "Bull aims for the centre",
+    "tap": "Tap or drag to throw",
+    "aim": "Aim at {{hit}}. Adjust with the arrow keys and throw with Space or Enter.",
+    "missing": "Mark the unread dart",
+    "bot": "Dartbot is aiming…",
+    "undo": "Undo last dart",
+    "live": "Scores include this end and can change until the last stone stops.",
+    "discard": "Scores will be cleared. Players and settings will stay the same.",
+    "rules": {
+      "title": "How to play",
+      "aim": {
+        "title": "One dart, one stone",
+        "body": "Aim for bull to reach the centre. Higher throws travel farther. Aim left or right to steer. The dots show how the stone curls."
+      },
+      "turn": {
+        "title": "Three stones each",
+        "body": "Throw three darts, then take them out. A miss costs a stone. Knock rivals aside before the end is scored. The first player rotates each end."
+      },
+      "party": {
+        "title": "Party",
+        "body": "The centre of each stone decides its score. From the middle out, the rings are worth 5, 3, 2 and 1 point."
+      },
+      "classic": {
+        "title": "Classic",
+        "body": "Score one point per stone touching the house and closer than every rival. Tied stones score nothing. Playing solo, every stone in the house counts."
+      }
+    }
   },
   "trainingBowling": {
     "title": "Bowling 3D",

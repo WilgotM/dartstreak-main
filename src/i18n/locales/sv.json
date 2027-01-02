@@ -1,4 +1,76 @@
 {
+  "trainingGolf": {
+    "title": "Golf",
+    "summary": "Tre pilar per hål. Bara din bästa pil räknas. Lägst totalsumma vinner.",
+    "setup": {
+      "start": "Spela golf",
+      "namesRequired": "Ange alla namn."
+    },
+    "rules": {
+      "title": "Golfregler",
+      "text": "Närmast bull börjar. Sikta på hålets nummer. Par är 4 per hål, 72 på 18 hål. Trippel ger 1 slag, dubbel 2, inre enkel 3 och yttre enkel 4. Tre yttre enkla ger 3 slag. Tre missar ger 7. Vid delad ledning spelas hål 19, sedan 20 och till sist närmast bull."
+    },
+    "order": "Kasta om startordningen",
+    "board": "Autodarts",
+    "course": "Bana",
+    "full": "18 hål",
+    "front": "Första 9",
+    "back": "Sista 9",
+    "aim": "Sikta på",
+    "hole": "Hål",
+    "extra": "Särspel",
+    "next": "Fortsätt",
+    "again": "Spela igen",
+    "hub": "Tillbaka till spel",
+    "won": "{{player}} vinner",
+    "done": "Rundan är klar",
+    "bonus": "Grupperingsbonus",
+    "strokes": "Slag",
+    "bull": "Närmast bull vinner.",
+    "closest": "{{player}} vinner särspelet",
+    "tied": "Lika nära. Kasta igen.",
+    "result": {
+      "1": "Hole-in-one",
+      "2": "Eagle",
+      "3": "Birdie",
+      "4": "Par",
+      "7": "Trippelbogey"
+    },
+    "bed": {
+      "1": "Trippel",
+      "2": "Dubbel",
+      "3": "Inre enkel",
+      "4": "Yttre enkel",
+      "7": "Miss"
+    }
+  },
+  "trainingStackAttack": {
+    "title": "Stack Attack",
+    "summary": "Bygg högst i stan! Träffa bonusnumret för två extra våningar.",
+    "setup": {
+      "launch": "Börja bygga",
+      "count": "Spelare",
+      "manual": "Tryck på träffen efter varje kast.",
+      "namesRequired": "Ange alla namn."
+    },
+    "rules": {
+      "title": "Så spelar ni",
+      "a": "Kasta tre pilar per tur. Enkel, dubbel och trippel bygger en, två och tre våningar.",
+      "b": "Bonusnumret ger två extra våningar. Yttre bull ger fyra och inre bull fem. En miss river en våning.",
+      "c": "Högst torn efter sista omgången vinner. Lika höga torn delar segern."
+    },
+    "rounds": "Omgångar",
+    "bonus": "Bonusnummer",
+    "miss": "Miss",
+    "hit": "Träff på {{number}}",
+    "floors": "Våningar",
+    "won": "Vinnare",
+    "done": "Klart!",
+    "again": "Spela igen",
+    "retry": "Ladda om 3D-vyn",
+    "replay": "Se bygget igen",
+    "loading": "Bygger staden…"
+  },
   "auth": {
     "accountCreated": "Konto skapat! Välkommen! 🎯",
     "byContinuing": "Genom att fortsätta godkänner du våra",
@@ -1335,6 +1407,75 @@
     "forget": "Koppla från Autodarts",
     "off": "Av",
     "manualGame": "Ange poäng manuellt i det här spelet"
+  },
+  "trainingCurling": {
+    "title": "Curling",
+    "summary": "Glid in mot mitten och knuffa ut kompisarnas stenar ur boet.",
+    "setup": {
+      "count": "1–8 spelare",
+      "length": "Omgångar",
+      "mode": "Poängläge",
+      "party": "Party",
+      "classic": "Klassisk",
+      "partyHint": "Alla stenar i ringarna ger poäng. Mitten ger 5.",
+      "classicHint": "Bara stenar närmare mitten än bästa motståndaren ger poäng.",
+      "launch": "Spela curling",
+      "namesRequired": "Alla spelare behöver ett namn.",
+      "manual": "Tryck på tavlan för att markera en träff eller sikta med piltangenterna och kasta med mellanslag."
+    },
+    "loading": "Spolar isen…",
+    "player": "Spelare",
+    "total": "Totalt",
+    "complete": "Slutresultat",
+    "winner": "{{player}} vinner!",
+    "solo_one": "{{count}} poäng",
+    "solo": "{{count}} poäng",
+    "solo_other": "{{count}} poäng",
+    "tie": "Delad seger!",
+    "again": "Spela igen",
+    "replaying": "Repris",
+    "replay": "Visa repris",
+    "menu": "Till menyn",
+    "scores": "Protokoll",
+    "end": "Omgång {{index}} / {{total}}",
+    "stone": "Sten {{index}} av 3",
+    "miss": "Miss",
+    "button": "Mitt i prick!",
+    "out": "Utanför banan!",
+    "takeout": "Utslagning!",
+    "bump": "Krock!",
+    "in": "I boet!",
+    "outside": "Utanför boet",
+    "estimate": "{{hit}} · uppskattad",
+    "overview": "Visa boet ovanifrån",
+    "return": "Tillbaka till stenen",
+    "guide": "Bull ger en mittträff",
+    "tap": "Tryck eller dra för att kasta",
+    "aim": "Sikta på {{hit}}. Justera med piltangenterna och kasta med mellanslag eller Enter.",
+    "missing": "Markera den olästa pilen",
+    "bot": "Dartbot siktar…",
+    "undo": "Ångra senaste pilen",
+    "live": "Poängen inkluderar pågående omgång och kan ändras tills sista stenen stannat.",
+    "discard": "Poängen nollställs. Spelare och inställningar behålls.",
+    "rules": {
+      "title": "Så spelar du",
+      "aim": {
+        "title": "En pil, en sten",
+        "body": "Sikta på bull för att nå mitten. Ju högre träff, desto längre glider stenen. Styr åt vänster eller höger med pilen. Prickarna visar stenens böjda bana."
+      },
+      "turn": {
+        "title": "Tre stenar var",
+        "body": "Kasta tre pilar och ta sedan ut dem. En miss kostar en sten. Knuffa undan motståndarna innan poängen räknas. Ni turas om att börja varje omgång."
+      },
+      "party": {
+        "title": "Party",
+        "body": "Stenens mitt avgör poängen. Från mitten och utåt ger ringarna 5, 3, 2 och 1 poäng."
+      },
+      "classic": {
+        "title": "Klassisk",
+        "body": "Få en poäng per sten som rör boet och ligger närmare mitten än alla motståndares stenar. Lika avstånd ger ingen poäng. Spelar du själv räknas alla stenar i boet."
+      }
+    }
   },
   "trainingBowling": {
     "title": "Bowling 3D",

@@ -202,6 +202,8 @@ it.each([
   "trainingLastOrders",
   "trainingMiniGolf",
   "trainingMiniGolf3d",
+  "trainingStackAttack",
+  "trainingCurling",
   "trainingBoardIsLava",
   "trainingFleetHunter",
   "trainingFourInARow",
@@ -313,7 +315,10 @@ it("updates the TV shelf focus immediately and only previews the last rapid sele
   try {
     const { container } = render(<TrainingHub />, { wrapper: MemoryRouter });
     const tiles = container.querySelectorAll<HTMLAnchorElement>(".game-link");
-    expect(tiles.length).toBe(9);
+    expect(tiles.length).toBe(12);
+    expect(container.querySelector(".game-golf")?.getAttribute("href")).toBe("/training/golf");
+    expect(container.querySelector(".game-stack-attack")?.getAttribute("href")).toBe("/training/stack-attack");
+    expect(container.querySelector(".game-curling")?.getAttribute("href")).toBe("/training/curling");
     const title = () => container.querySelector(".tv-feature h2")?.textContent;
     const initial = title();
     act(() => tiles[2].focus());

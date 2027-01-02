@@ -9,6 +9,7 @@ import {
 } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import i18n, { ready } from "@/i18n";
+import TrainingGolf from "@/pages/TrainingGolf";
 import TrainingTicTacToe from "@/pages/TrainingTicTacToe";
 import TrainingRedZone from "@/pages/TrainingRedZone";
 import { selectBoard, type BoardDart } from "@/features/scoring/useBoard";
@@ -234,4 +235,23 @@ it("accepts keyboard placement for missing coordinates and undoes a bot reply wi
   expect(screen.getByText("Registered throws: 2 / 2")).toBeTruthy();
   click("trainingRedZone.actions.undo");
   expect(screen.getByText("A throws now")).toBeTruthy();
+});
+
+it("keeps all three Golf darts until takeout and advances once for a grouping bonus", () => {
+  render(<TrainingGolf />, { wrapper: MemoryRouter });
+  click("trainingGolf.setup.start");
+  expect(document.querySelector(".golf-controls")).toBeNull();
+  const outer = { x: 100, y: 162, distance: 127 };
+  dart(1, outer);
+  dart(1, outer);
+  expect(screen.getByText("Par · 4")).toBeTruthy();
+  dart(1, outer);
+  dart(1, undefined, 3);
+  expect(screen.getByText("Grouping bonus · 3")).toBeTruthy();
+  clear();
+  clear();
+  expect(document.querySelector(".golf-status > strong")?.textContent).toBe("2");
+  expect(document.querySelector(".golf-scores b")?.textContent).toBe("-1");
+  dart(2, { x: 100, y: 130, distance: 61 });
+  expect(screen.getByText("Birdie · 3")).toBeTruthy();
 });

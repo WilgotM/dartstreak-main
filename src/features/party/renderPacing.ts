@@ -1,5 +1,5 @@
 // Use rAF time for scheduling only. Game clocks keep advancing across skipped frames.
-export function createTVPacing() {
+export function createTVPacing(minimumHeight: 720 | 900 = 720) {
   let interval = 0;
   let deadline = 0;
   let last = 0;
@@ -7,7 +7,7 @@ export function createTVPacing() {
   let halfRate = false;
   let healthyFrames = 0;
   // Full HD, 900p, 720p. Resize the 3D canvas only, never the DOM overlay.
-  const scales = [1, 5 / 6, 2 / 3];
+  const scales = minimumHeight === 900 ? [1, 5 / 6] : [1, 5 / 6, 2 / 3];
   let level = 0;
   let resize = false;
   let previousCallback = -1;
